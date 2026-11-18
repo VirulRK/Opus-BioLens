@@ -163,3 +163,32 @@ class ChatMessageModel {
     this.hasDisclaimer = true,
   });
 }
+
+class UserProfileModel {
+  String fullName;
+  String username;
+  String password;
+  String email;
+  String age;
+  String gender;
+  String weight;
+  String? profileImage; // image URL, preset key, or custom asset
+
+  UserProfileModel({
+    required this.fullName,
+    required this.username,
+    required this.password,
+    this.email = "randinu@example.com",
+    this.age = "28",
+    this.gender = "Male",
+    this.weight = "68",
+    this.profileImage,
+  });
+
+  String get initials {
+    final parts = fullName.trim().split(' ');
+    if (parts.isEmpty) return 'BL';
+    if (parts.length == 1) return parts[0].isNotEmpty ? parts[0][0].toUpperCase() : 'BL';
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }
+}

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/biolens_theme.dart';
 import '../models/biolens_models.dart';
+import 'avatar_widget.dart';
 
 class AppHeaderWidget extends StatelessWidget {
   final BioLensAppState appState;
   final VoidCallback onOpenNotifications;
   final VoidCallback onOpenSupport;
   final VoidCallback onOpenSettings;
+  final VoidCallback onOpenProfile;
 
   const AppHeaderWidget({
     super.key,
@@ -15,6 +17,7 @@ class AppHeaderWidget extends StatelessWidget {
     required this.onOpenNotifications,
     required this.onOpenSupport,
     required this.onOpenSettings,
+    required this.onOpenProfile,
   });
 
   @override
@@ -32,29 +35,47 @@ class AppHeaderWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // User Greeting
+              // User Profile Avatar & Greeting
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      appState.isSwitchedMode
-                          ? "Viewing ${appState.switchedProfile!.name.split(' ').first}'s Profile"
-                          : "Hello, Randinu",
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: BioLensColors.textPrimary,
-                        letterSpacing: -0.5,
-                      ),
+                    // Circular Profile Picture Window
+                    BioLensAvatar(
+                      user: appState.currentUser,
+                      size: 46,
+                      showBadge: true,
+                      onTap: onOpenProfile,
                     ),
-                    const SizedBox(height: 3),
-                    const Text(
-                      "Take care of your health, it's the real wealth.",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: BioLensColors.textMuted,
-                        fontWeight: FontWeight.w500,
+                    const SizedBox(width: 12),
+
+                    // Greeting Column
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            appState.isSwitchedMode
+                                ? "Viewing ${appState.switchedProfile!.name.split(' ').first}'s Profile"
+                                : "Hello, ${appState.currentUser.fullName.split(' ').first}",
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              color: BioLensColors.textPrimary,
+                              letterSpacing: -0.5,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            "Take care of your health, it's the real wealth.",
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: BioLensColors.textMuted,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
                     ),
                   ],

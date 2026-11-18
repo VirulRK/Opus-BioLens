@@ -1,1 +1,0 @@
-# BioLens - Mobile Application

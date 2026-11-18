@@ -38,21 +38,29 @@ class TrendLineChartWidget extends StatelessWidget {
           // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.trending_up, size: 18, color: BioLensColors.primaryDark),
-                  const SizedBox(width: 6),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: BioLensColors.textPrimary,
+              // Use Expanded to prevent the title from pushing the Ref chip off-screen
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.trending_up, size: 18, color: BioLensColors.primaryDark),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: BioLensColors.textPrimary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -99,21 +107,25 @@ class TrendLineChartWidget extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                RichText(
-                  text: TextSpan(
-                    style: const TextStyle(fontSize: 12, color: BioLensColors.textMuted),
-                    children: [
-                      const TextSpan(text: "Direction: "),
-                      TextSpan(
-                        text: directionText,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: BioLensColors.textPrimary,
+                // Use Expanded here to allow text to wrap on very narrow screens
+                Expanded(
+                  child: RichText(
+                    text: TextSpan(
+                      style: const TextStyle(fontSize: 12, color: BioLensColors.textMuted),
+                      children: [
+                        const TextSpan(text: "Direction: "),
+                        TextSpan(
+                          text: directionText,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: BioLensColors.textPrimary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 RichText(
                   text: TextSpan(
                     style: const TextStyle(fontSize: 12, color: BioLensColors.textMuted),
@@ -155,20 +167,21 @@ class _ChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const double minY = 60;
     const double maxY = 140;
+    // Add horizontal padding so outer labels don't get clipped by the container edge
+    const double hPadding = 16.0; 
 
     double getY(double val) {
       double clamped = val.clamp(minY, maxY);
       double fraction = (clamped - minY) / (maxY - minY);
-      // Top is 15px down for value labels, bottom is 25px up for date labels
       return (size.height - 25) - fraction * (size.height - 45);
     }
 
     double getX(int index) {
-      double step = size.width / (values.length - 1);
-      return index * step;
+      // Calculate steps based on the width minus padding on both sides
+      double step = (size.width - (hPadding * 2)) / (values.length - 1);
+      return hPadding + (index * step);
     }
 
-    // 1. Draw Reference Band (Green shaded box between refMin and refMax)
     double refTopY = getY(refMax);
     double refBottomY = getY(refMin);
 
@@ -176,10 +189,10 @@ class _ChartPainter extends CustomPainter {
       ..color = const Color(0xFFD6F5E7).withValues(alpha: 0.8)
       ..style = PaintingStyle.fill;
 
+    // Draw reference band extending full width
     final bandRect = Rect.fromLTRB(0, refTopY, size.width, refBottomY);
     canvas.drawRRect(RRect.fromRectAndRadius(bandRect, const Radius.circular(4)), bandPaint);
 
-    // Dashed line at the top of reference band
     final dashedPaint = Paint()
       ..color = BioLensColors.primary.withValues(alpha: 0.7)
       ..strokeWidth = 1.2
@@ -191,7 +204,6 @@ class _ChartPainter extends CustomPainter {
       startX += dashWidth + dashSpace;
     }
 
-    // 2. Draw connecting trend line
     final linePaint = Paint()
       ..color = BioLensColors.primaryDark
       ..strokeWidth = 3
@@ -210,7 +222,6 @@ class _ChartPainter extends CustomPainter {
     }
     canvas.drawPath(path, linePaint);
 
-    // 3. Draw Dots and Labels
     final dotOuterPaint = Paint()..color = BioLensColors.warning;
     final dotInnerPaint = Paint()..color = Colors.white;
 
@@ -218,12 +229,9 @@ class _ChartPainter extends CustomPainter {
       double x = getX(i);
       double y = getY(values[i]);
 
-      // Outer circle
       canvas.drawCircle(Offset(x, y), 5, dotOuterPaint);
-      // Inner circle
       canvas.drawCircle(Offset(x, y), 2, dotInnerPaint);
 
-      // Value text above dot
       final valSpan = TextSpan(
         text: values[i].toInt().toString(),
         style: const TextStyle(
@@ -238,7 +246,6 @@ class _ChartPainter extends CustomPainter {
       )..layout();
       valPainter.paint(canvas, Offset(x - valPainter.width / 2, y - 18));
 
-      // Date label below on X-axis
       final dateSpan = TextSpan(
         text: labels[i],
         style: const TextStyle(

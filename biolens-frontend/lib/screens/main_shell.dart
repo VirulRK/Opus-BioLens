@@ -4,6 +4,8 @@ import '../theme/biolens_theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/notification_sheet.dart';
+import '../widgets/settings_modal.dart';
+import '../widgets/profile_modal.dart';
 import 'home/home_tab.dart';
 import 'reports/reports_tab.dart';
 import 'chat/ai_chat_tab.dart';
@@ -15,53 +17,6 @@ class MainShell extends StatelessWidget {
   final BioLensAppState appState;
 
   const MainShell({super.key, required this.appState});
-
-  void _showSettingsDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            Icon(Icons.shield_outlined, color: BioLensColors.primaryDark),
-            SizedBox(width: 8),
-            Text(
-              "Privacy & Account Center",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Account Owner: Randinu Perera\nEmail: randinu@example.com\nCompliance: Sri Lanka PDPA Compliant",
-              style: TextStyle(fontSize: 12, height: 1.4),
-            ),
-            SizedBox(height: 12),
-            Divider(color: BioLensColors.border),
-            SizedBox(height: 8),
-            Text(
-              "Automatic Anonymization (sanitizePII):",
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BioLensColors.primaryDark),
-            ),
-            SizedBox(height: 4),
-            Text(
-              "Before sending text to AI analysis models, full names, NIC numbers, and phone numbers are stripped from OCR text pipelines.",
-              style: TextStyle(fontSize: 11.5, color: BioLensColors.textSecondary, height: 1.3),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Close", style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +56,8 @@ class MainShell extends StatelessWidget {
                   appState: appState,
                   onOpenNotifications: () => NotificationsModalSheet.show(context),
                   onOpenSupport: () => CustomerSupportModal.show(context, appState),
-                  onOpenSettings: () => _showSettingsDialog(context),
+                  onOpenSettings: () => SettingsModalSheet.show(context, appState),
+                  onOpenProfile: () => ProfileDetailModalSheet.show(context, appState),
                 ),
 
                 // Active Tab Screen Content

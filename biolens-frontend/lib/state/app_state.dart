@@ -2,6 +2,131 @@ import 'package:flutter/material.dart';
 import '../models/biolens_models.dart';
 
 class BioLensAppState extends ChangeNotifier {
+  // --- User Profile & Authentication ---
+  final List<UserProfileModel> _registeredAccounts = [
+    UserProfileModel(
+      fullName: "Randinu Perera",
+      username: "randinu",
+      password: "password123",
+      email: "randinu@example.com",
+      age: "28",
+      gender: "Male",
+      weight: "68",
+      profileImage: null,
+    ),
+  ];
+
+  late UserProfileModel _currentUser = _registeredAccounts.first;
+  UserProfileModel get currentUser => _currentUser;
+
+  String get userName => _currentUser.fullName;
+  String get userEmail => _currentUser.email;
+
+  /// Authenticate an existing account with username and password.
+  /// Returns null on success, or an error message describing the failure.
+  String? loginUser({required String username, required String password}) {
+    final cleanUser = username.trim().toLowerCase();
+    final cleanPass = password.trim();
+
+    if (cleanUser.isEmpty) {
+      return "Please enter your username.";
+    }
+    if (cleanPass.isEmpty) {
+      return "Please enter your password.";
+    }
+
+    final accountIndex = _registeredAccounts.indexWhere(
+      (acc) =>
+          acc.username.toLowerCase() == cleanUser ||
+          acc.fullName.toLowerCase() == cleanUser,
+    );
+
+    if (accountIndex == -1) {
+      return "Account does not exist. Please check your username or sign up.";
+    }
+
+    final account = _registeredAccounts[accountIndex];
+    if (account.password != cleanPass) {
+      return "Incorrect password. Please try again.";
+    }
+
+    _currentUser = account;
+    _switchedProfile = null;
+    _currentTab = 0;
+    notifyListeners();
+    return null;
+  }
+
+  /// Register a brand new account and log them in immediately.
+  /// Returns null on success, or an error message describing the failure.
+  String? registerUser({
+    required String fullName,
+    required String username,
+    required String password,
+    String? age,
+    String? gender,
+    String? weight,
+    String? profileImage,
+  }) {
+    final cleanName = fullName.trim();
+    final cleanUser = username.trim().toLowerCase();
+    final cleanPass = password.trim();
+
+    if (cleanName.isEmpty) {
+      return "Please enter your full name.";
+    }
+    if (cleanUser.isEmpty) {
+      return "Please enter a username.";
+    }
+    if (cleanPass.isEmpty) {
+      return "Please enter a password.";
+    }
+    if (cleanPass.length < 4) {
+      return "Password must be at least 4 characters long.";
+    }
+
+    final exists = _registeredAccounts.any(
+      (acc) => acc.username.toLowerCase() == cleanUser,
+    );
+    if (exists) {
+      return "Username '$username' is already registered. Please log in or choose another.";
+    }
+
+    final newAccount = UserProfileModel(
+      fullName: cleanName,
+      username: username.trim(),
+      password: cleanPass,
+      email: "${cleanUser.replaceAll(' ', '')}@example.com",
+      age: age?.trim().isNotEmpty == true ? age!.trim() : "25",
+      gender: gender?.trim().isNotEmpty == true ? gender!.trim() : "Not Specified",
+      weight: weight?.trim().isNotEmpty == true ? weight!.trim() : "65",
+      profileImage: profileImage,
+    );
+
+    _registeredAccounts.add(newAccount);
+    _currentUser = newAccount;
+    _switchedProfile = null;
+    _currentTab = 0;
+    notifyListeners();
+    return null;
+  }
+
+  void updateProfileImage(String? image) {
+    _currentUser.profileImage = image;
+    notifyListeners();
+  }
+
+  void updateUserName(String name) {
+    _currentUser.fullName = name;
+    notifyListeners();
+  }
+
+  void logout() {
+    _switchedProfile = null;
+    _currentTab = 0;
+    notifyListeners();
+  }
+
   // --- Navigation ---
   int _currentTab = 0;
   int get currentTab => _currentTab;
