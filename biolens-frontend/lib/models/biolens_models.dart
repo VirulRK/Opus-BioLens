@@ -1,9 +1,4 @@
-enum AccessRole {
-  self,
-  viewOnly,
-  privileged,
-  dependent,
-}
+enum AccessRole { self, viewOnly, privileged, dependent }
 
 class BiomarkerData {
   final String name;
@@ -188,7 +183,8 @@ class UserProfileModel {
   String get initials {
     final parts = fullName.trim().split(' ');
     if (parts.isEmpty) return 'BL';
-    if (parts.length == 1) return parts[0].isNotEmpty ? parts[0][0].toUpperCase() : 'BL';
+    if (parts.length == 1)
+      return parts[0].isNotEmpty ? parts[0][0].toUpperCase() : 'BL';
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }
 }

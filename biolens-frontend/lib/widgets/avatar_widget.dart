@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/biolens_models.dart';
 import '../theme/biolens_theme.dart';
 
@@ -128,11 +129,7 @@ class BioLensAvatar extends StatelessWidget {
         return Container(
           color: preset.backgroundColor,
           child: Center(
-            child: Icon(
-              preset.icon,
-              color: Colors.white,
-              size: size * 0.52,
-            ),
+            child: Icon(preset.icon, color: Colors.white, size: size * 0.52),
           ),
         );
       }
@@ -181,4 +178,3 @@ class BioLensAvatar extends StatelessWidget {
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../state/app_state.dart';
 import '../theme/biolens_theme.dart';
 import 'avatar_widget.dart';
@@ -18,7 +19,8 @@ class ProfileDetailModalSheet extends StatefulWidget {
   }
 
   @override
-  State<ProfileDetailModalSheet> createState() => _ProfileDetailModalSheetState();
+  State<ProfileDetailModalSheet> createState() =>
+      _ProfileDetailModalSheetState();
 }
 
 class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
@@ -61,7 +63,8 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 ...kAvatarPresets.map((preset) {
-                  final isSelected = widget.appState.currentUser.profileImage == preset.key;
+                  final isSelected =
+                      widget.appState.currentUser.profileImage == preset.key;
                   return InkWell(
                     onTap: () {
                       widget.appState.updateProfileImage(preset.key);
@@ -74,7 +77,9 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isSelected ? BioLensColors.primary : Colors.transparent,
+                          color: isSelected
+                              ? BioLensColors.primary
+                              : Colors.transparent,
                           width: 2.5,
                         ),
                       ),
@@ -163,7 +168,11 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.account_circle_outlined, color: BioLensColors.primaryDark, size: 22),
+                  Icon(
+                    Icons.account_circle_outlined,
+                    color: BioLensColors.primaryDark,
+                    size: 22,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     "Profile Details",
@@ -176,7 +185,11 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.close, size: 20, color: BioLensColors.textMuted),
+                icon: const Icon(
+                  Icons.close,
+                  size: 20,
+                  color: BioLensColors.textMuted,
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -193,11 +206,7 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
                   Center(
                     child: Stack(
                       children: [
-                        BioLensAvatar(
-                          user: user,
-                          size: 80,
-                          showBadge: true,
-                        ),
+                        BioLensAvatar(user: user, size: 80, showBadge: true),
                         Positioned(
                           right: -2,
                           bottom: -2,
@@ -209,9 +218,16 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
                               decoration: BoxDecoration(
                                 color: BioLensColors.primaryDark,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 2),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2,
+                                ),
                               ),
-                              child: const Icon(Icons.camera_alt_outlined, size: 14, color: Colors.white),
+                              child: const Icon(
+                                Icons.camera_alt_outlined,
+                                size: 14,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
@@ -242,7 +258,10 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
 
                   // Verified Badge
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: BioLensColors.primaryLight,
                       borderRadius: BorderRadius.circular(12),
@@ -250,7 +269,11 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.verified, size: 14, color: BioLensColors.primary),
+                        Icon(
+                          Icons.verified,
+                          size: 14,
+                          color: BioLensColors.primary,
+                        ),
                         SizedBox(width: 5),
                         Text(
                           "Primary Health Profile • Sri Lanka PDPA Verified",
@@ -308,7 +331,11 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.track_changes_rounded, size: 16, color: BioLensColors.primaryDark),
+                            Icon(
+                              Icons.track_changes_rounded,
+                              size: 16,
+                              color: BioLensColors.primaryDark,
+                            ),
                             SizedBox(width: 6),
                             Text(
                               "Health Target & Tracking",
@@ -356,7 +383,10 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -386,7 +416,10 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(fontSize: 10.5, color: BioLensColors.textMuted),
+            style: const TextStyle(
+              fontSize: 10.5,
+              color: BioLensColors.textMuted,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -409,7 +442,10 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11.5, color: BioLensColors.textSecondary),
+          style: const TextStyle(
+            fontSize: 11.5,
+            color: BioLensColors.textSecondary,
+          ),
         ),
         Text(
           value,
@@ -423,4 +459,3 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/biolens_theme.dart';
 
 class BioLensBottomNavBar extends StatelessWidget {
@@ -33,11 +34,7 @@ class BioLensBottomNavBar extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildNavItem(
-              index: 0,
-              label: "Home",
-              icon: Icons.home_rounded,
-            ),
+            _buildNavItem(index: 0, label: "Home", icon: Icons.home_rounded),
             _buildNavItem(
               index: 1,
               label: "Reports",
@@ -110,7 +107,9 @@ class BioLensBottomNavBar extends StatelessWidget {
                 color: BioLensColors.primaryDark,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? BioLensColors.primaryLight : Colors.transparent,
+                  color: isSelected
+                      ? BioLensColors.primaryLight
+                      : Colors.transparent,
                   width: 2,
                 ),
                 boxShadow: [
@@ -133,7 +132,9 @@ class BioLensBottomNavBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color: isSelected ? BioLensColors.primary : BioLensColors.textMuted,
+                color: isSelected
+                    ? BioLensColors.primary
+                    : BioLensColors.textMuted,
               ),
             ),
           ],

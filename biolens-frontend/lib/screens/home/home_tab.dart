@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
 import '../../widgets/trend_line_chart.dart';
@@ -8,10 +9,7 @@ import '../reports/report_detail_screen.dart';
 class HomeTab extends StatefulWidget {
   final BioLensAppState appState;
 
-  const HomeTab({
-    super.key,
-    required this.appState,
-  });
+  const HomeTab({super.key, required this.appState});
 
   @override
   State<HomeTab> createState() => _HomeTabState();
@@ -86,7 +84,11 @@ class _HomeTabState extends State<HomeTab> {
                 // Top Badge
                 Row(
                   children: [
-                    const Icon(Icons.auto_awesome, size: 14, color: BioLensColors.warning),
+                    const Icon(
+                      Icons.auto_awesome,
+                      size: 14,
+                      color: BioLensColors.warning,
+                    ),
                     const SizedBox(width: 4),
                     const Text(
                       "Longitudinal AI Insight (Last 3 Reports)",
@@ -122,7 +124,10 @@ class _HomeTabState extends State<HomeTab> {
                       },
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: BioLensColors.mintBackground,
                           borderRadius: BorderRadius.circular(20),
@@ -142,7 +147,9 @@ class _HomeTabState extends State<HomeTab> {
                             ),
                             const SizedBox(width: 4),
                             Icon(
-                              _mealTipsExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                              _mealTipsExpanded
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
                               size: 16,
                               color: BioLensColors.textPrimary,
                             ),
@@ -165,14 +172,23 @@ class _HomeTabState extends State<HomeTab> {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: BioLensColors.primaryDark,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
                       child: const Row(
                         children: [
-                          Text("Open Report", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                          Text(
+                            "Open Report",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           SizedBox(width: 4),
                           Icon(Icons.arrow_forward_rounded, size: 14),
                         ],
@@ -196,17 +212,29 @@ class _HomeTabState extends State<HomeTab> {
                       children: [
                         Text(
                           "• Sri Lankan Meal Swap: Replace polished white rice with red nadu rice or kurakkan pittu.",
-                          style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: BioLensColors.textSecondary,
+                            height: 1.3,
+                          ),
                         ),
                         SizedBox(height: 4),
                         Text(
                           "• Healthy Fats: Reduce coconut milk in curries; opt for tempered spices and more gotukola mallum.",
-                          style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: BioLensColors.textSecondary,
+                            height: 1.3,
+                          ),
                         ),
                         SizedBox(height: 4),
                         Text(
                           "• Clinical Advice: Discuss an HbA1c test with your doctor during your next scheduled consult.",
-                          style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: BioLensColors.textSecondary,
+                            height: 1.3,
+                          ),
                         ),
                       ],
                     ),
@@ -237,7 +265,11 @@ class _HomeTabState extends State<HomeTab> {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.adjust_rounded, size: 16, color: BioLensColors.primary),
+                            Icon(
+                              Icons.adjust_rounded,
+                              size: 16,
+                              color: BioLensColors.primary,
+                            ),
                             SizedBox(width: 6),
                             Text(
                               "Goals & Pinned Biomarker Trend",
@@ -263,11 +295,16 @@ class _HomeTabState extends State<HomeTab> {
                       onTap: () => GoalSettingModal.show(context, state),
                       borderRadius: BorderRadius.circular(16),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: BioLensColors.mintBackground,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: BioLensColors.primary.withValues(alpha: 0.3),
+                          ),
                         ),
                         child: const Row(
                           children: [
@@ -343,7 +380,9 @@ class _HomeTabState extends State<HomeTab> {
                           value: goal.progressFraction,
                           minHeight: 10,
                           backgroundColor: const Color(0xFFCDE8DC),
-                          valueColor: const AlwaysStoppedAnimation<Color>(BioLensColors.primary),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            BioLensColors.primary,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -352,15 +391,22 @@ class _HomeTabState extends State<HomeTab> {
                         children: [
                           Text(
                             "Start: ${goal.startValue.toInt()}",
-                            style: const TextStyle(fontSize: 11, color: BioLensColors.textMuted),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: BioLensColors.textMuted,
+                            ),
                           ),
                           RichText(
                             text: TextSpan(
-                              style: const TextStyle(fontSize: 11, color: BioLensColors.textMuted),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: BioLensColors.textMuted,
+                              ),
                               children: [
                                 const TextSpan(text: "Current: "),
                                 TextSpan(
-                                  text: "${goal.currentValue.toInt()} ${goal.unit}",
+                                  text:
+                                      "${goal.currentValue.toInt()} ${goal.unit}",
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: BioLensColors.warning,
@@ -455,10 +501,14 @@ class _HomeTabState extends State<HomeTab> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? BioLensColors.primaryDark : BioLensColors.mintBackground,
+          color: isSelected
+              ? BioLensColors.primaryDark
+              : BioLensColors.mintBackground,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? BioLensColors.primaryDark : BioLensColors.border,
+            color: isSelected
+                ? BioLensColors.primaryDark
+                : BioLensColors.border,
           ),
         ),
         child: Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/biolens_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
@@ -38,7 +39,11 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.medical_services_outlined, size: 13, color: BioLensColors.primaryDark),
+                Icon(
+                  Icons.medical_services_outlined,
+                  size: 13,
+                  color: BioLensColors.primaryDark,
+                ),
                 SizedBox(width: 4),
                 Text(
                   "UNBIASED CLINICAL SHARING",
@@ -81,11 +86,18 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                 Expanded(
                   child: RichText(
                     text: const TextSpan(
-                      style: TextStyle(fontSize: 11.5, color: BioLensColors.textSecondary, height: 1.35),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: BioLensColors.textSecondary,
+                        height: 1.35,
+                      ),
                       children: [
                         TextSpan(
                           text: "Official Lab Data Only: ",
-                          style: TextStyle(fontWeight: FontWeight.bold, color: BioLensColors.primaryDark),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: BioLensColors.primaryDark,
+                          ),
                         ),
                         TextSpan(
                           text: "Shared passes display verified laboratory PDFs and biomarker tables only (no AI commentary) so your doctor's clinical opinion remains uninfluenced.",
@@ -119,7 +131,9 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isChecked ? BioLensColors.primary : BioLensColors.border,
+                  color: isChecked
+                      ? BioLensColors.primary
+                      : BioLensColors.border,
                   width: isChecked ? 1.5 : 1,
                 ),
               ),
@@ -130,15 +144,26 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                 child: CheckboxListTile(
                   value: isChecked,
                   activeColor: BioLensColors.primaryDark,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 2,
+                  ),
                   title: Text(
                     report.title,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   subtitle: Text(
                     "${report.date} • ${report.labName}",
-                    style: const TextStyle(fontSize: 11, color: BioLensColors.textMuted),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: BioLensColors.textMuted,
+                    ),
                   ),
                   onChanged: (val) {
                     setState(() {
@@ -175,13 +200,18 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                 if (state.isViewOnlyMode) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text("🔒 Generating doctor passes is restricted in View-Only mode."),
+                      content: Text(
+                        "🔒 Generating doctor passes is restricted in View-Only mode.",
+                      ),
                       backgroundColor: BioLensColors.warning,
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
                 } else {
-                  state.generateDoctorPass(_selectedReportIds.length, _selectedDuration);
+                  state.generateDoctorPass(
+                    _selectedReportIds.length,
+                    _selectedDuration,
+                  );
                   QrPassDialog.show(context, state.doctorPasses.first);
                 }
               },
@@ -212,7 +242,9 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
           ),
           const SizedBox(height: 10),
 
-          ...state.doctorPasses.map((pass) => _buildActivePassCard(context, state, pass)),
+          ...state.doctorPasses.map(
+            (pass) => _buildActivePassCard(context, state, pass),
+          ),
         ],
       ),
     );
@@ -234,11 +266,19 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.cancel_outlined, color: BioLensColors.danger, size: 18),
+            const Icon(
+              Icons.cancel_outlined,
+              color: BioLensColors.danger,
+              size: 18,
+            ),
             const SizedBox(width: 8),
             Text(
               "${pass.token} — Revoked",
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BioLensColors.textMuted),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: BioLensColors.textMuted,
+              ),
             ),
           ],
         ),
@@ -291,7 +331,10 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
           const SizedBox(height: 2),
           Text(
             "${pass.token} • ${pass.reportsCount} Official Lab Reports (No AI Bias)",
-            style: const TextStyle(fontSize: 11, color: BioLensColors.textMuted),
+            style: const TextStyle(
+              fontSize: 11,
+              color: BioLensColors.textMuted,
+            ),
           ),
           const SizedBox(height: 14),
 
@@ -304,11 +347,17 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     side: const BorderSide(color: BioLensColors.border),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: const Text(
                     "Show QR",
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BioLensColors.primaryDark),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: BioLensColors.primaryDark,
+                    ),
                   ),
                 ),
               ),
@@ -318,13 +367,17 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const DoctorViewScreen()),
+                      MaterialPageRoute(
+                        builder: (context) => const DoctorViewScreen(),
+                      ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: BioLensColors.primaryDark,
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: const Text(
                     "Doctor View",
@@ -340,11 +393,17 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                     backgroundColor: BioLensColors.dangerLight,
                     side: BorderSide.none,
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                   child: const Text(
                     "Revoke",
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BioLensColors.danger),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: BioLensColors.danger,
+                    ),
                   ),
                 ),
               ),
@@ -371,20 +430,28 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
             color: isSelected ? BioLensColors.primaryDark : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isSelected ? BioLensColors.primaryDark : BioLensColors.border,
+              color: isSelected
+                  ? BioLensColors.primaryDark
+                  : BioLensColors.border,
             ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 13, color: isSelected ? Colors.white : BioLensColors.textSecondary),
+              Icon(
+                icon,
+                size: 13,
+                color: isSelected ? Colors.white : BioLensColors.textSecondary,
+              ),
               const SizedBox(width: 4),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : BioLensColors.textSecondary,
+                  color: isSelected
+                      ? Colors.white
+                      : BioLensColors.textSecondary,
                 ),
               ),
             ],

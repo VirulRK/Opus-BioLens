@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/biolens_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
@@ -33,7 +34,8 @@ class _ReportsTabState extends State<ReportsTab> {
     final filteredReports = state.reports.where((report) {
       if (_searchQuery.isNotEmpty) {
         final q = _searchQuery.toLowerCase();
-        final matches = report.title.toLowerCase().contains(q) ||
+        final matches =
+            report.title.toLowerCase().contains(q) ||
             report.labName.toLowerCase().contains(q) ||
             report.biomarkers.any((b) => b.name.toLowerCase().contains(q));
         if (!matches) return false;
@@ -83,7 +85,9 @@ class _ReportsTabState extends State<ReportsTab> {
                   if (state.isViewOnlyMode) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text("🔒 Upload is restricted in View-Only caregiver mode."),
+                        content: Text(
+                          "🔒 Upload is restricted in View-Only caregiver mode.",
+                        ),
                         backgroundColor: BioLensColors.warning,
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -93,10 +97,16 @@ class _ReportsTabState extends State<ReportsTab> {
                   }
                 },
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text("Upload", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                label: const Text(
+                  "Upload",
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: BioLensColors.primaryDark,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -122,10 +132,20 @@ class _ReportsTabState extends State<ReportsTab> {
               },
               decoration: const InputDecoration(
                 hintText: "Search by test, biomarker (Glucose), or lab...",
-                hintStyle: TextStyle(fontSize: 12, color: BioLensColors.textMuted),
-                prefixIcon: Icon(Icons.search, size: 18, color: BioLensColors.textMuted),
+                hintStyle: TextStyle(
+                  fontSize: 12,
+                  color: BioLensColors.textMuted,
+                ),
+                prefixIcon: Icon(
+                  Icons.search,
+                  size: 18,
+                  color: BioLensColors.textMuted,
+                ),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
               ),
             ),
           ),
@@ -138,9 +158,15 @@ class _ReportsTabState extends State<ReportsTab> {
               children: [
                 _buildFilterChip("All Reports"),
                 const SizedBox(width: 8),
-                _buildFilterChip("Needs Attention", icon: Icons.warning_amber_rounded),
+                _buildFilterChip(
+                  "Needs Attention",
+                  icon: Icons.warning_amber_rounded,
+                ),
                 const SizedBox(width: 8),
-                _buildFilterChip("Lab Delivered", icon: Icons.local_hospital_outlined),
+                _buildFilterChip(
+                  "Lab Delivered",
+                  icon: Icons.local_hospital_outlined,
+                ),
               ],
             ),
           ),
@@ -154,15 +180,14 @@ class _ReportsTabState extends State<ReportsTab> {
                 left: 14,
                 top: 20,
                 bottom: 20,
-                child: Container(
-                  width: 2,
-                  color: const Color(0xFFC7EDE0),
-                ),
+                child: Container(width: 2, color: const Color(0xFFC7EDE0)),
               ),
 
               // Timeline Items
               Column(
-                children: filteredReports.map((report) => _buildTimelineCard(context, report)).toList(),
+                children: filteredReports
+                    .map((report) => _buildTimelineCard(context, report))
+                    .toList(),
               ),
             ],
           ),
@@ -224,7 +249,10 @@ class _ReportsTabState extends State<ReportsTab> {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: BioLensColors.mintBackground,
                           borderRadius: BorderRadius.circular(10),
@@ -275,9 +303,14 @@ class _ReportsTabState extends State<ReportsTab> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: isAbnormal ? BioLensColors.attentionLight : BioLensColors.successLight,
+                          color: isAbnormal
+                              ? BioLensColors.attentionLight
+                              : BioLensColors.successLight,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isAbnormal
@@ -292,7 +325,9 @@ class _ReportsTabState extends State<ReportsTab> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: isAbnormal ? BioLensColors.attention : BioLensColors.success,
+                            color: isAbnormal
+                                ? BioLensColors.attention
+                                : BioLensColors.success,
                           ),
                         ),
                       ),
@@ -310,14 +345,23 @@ class _ReportsTabState extends State<ReportsTab> {
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: BioLensColors.primaryDark,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
                         child: const Row(
                           children: [
-                            Text("Open", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            Text(
+                              "Open",
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             SizedBox(width: 4),
                             Icon(Icons.arrow_forward_rounded, size: 14),
                           ],
@@ -349,7 +393,9 @@ class _ReportsTabState extends State<ReportsTab> {
           color: isSelected ? BioLensColors.primaryDark : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? BioLensColors.primaryDark : BioLensColors.border,
+            color: isSelected
+                ? BioLensColors.primaryDark
+                : BioLensColors.border,
           ),
         ),
         child: Row(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../state/app_state.dart';
 import '../theme/biolens_theme.dart';
 import '../screens/login_screen.dart';
@@ -51,7 +52,11 @@ class SettingsModalSheet extends StatelessWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.shield_outlined, color: BioLensColors.primary, size: 22),
+                    Icon(
+                      Icons.shield_outlined,
+                      color: BioLensColors.primary,
+                      size: 22,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       "Privacy Policy",
@@ -64,7 +69,11 @@ class SettingsModalSheet extends StatelessWidget {
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, size: 20, color: BioLensColors.textMuted),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 20,
+                    color: BioLensColors.textMuted,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -79,29 +88,25 @@ class SettingsModalSheet extends StatelessWidget {
                     _buildInfoSection(
                       icon: Icons.gavel_rounded,
                       title: "1. Sri Lanka PDPA Compliance",
-                      description:
-                          "BioLens complies with the Sri Lanka Personal Data Protection Act (PDPA) No. 9 of 2022. Your personal identifiable information is securely stored, never sold, and processed strictly for health timeline analysis.",
+                      description: "BioLens complies with the Sri Lanka Personal Data Protection Act (PDPA) No. 9 of 2022. Your personal identifiable information is securely stored, never sold, and processed strictly for health timeline analysis.",
                     ),
                     const SizedBox(height: 16),
                     _buildInfoSection(
                       icon: Icons.auto_fix_high_rounded,
                       title: "2. Automatic AI Anonymization (sanitizePII)",
-                      description:
-                          "Prior to sending optical character recognition (OCR) text to AI models for medical summarization, all sensitive data—including full patient names, National Identity Card (NIC) numbers, addresses, and phone numbers—are automatically detected and stripped.",
+                      description: "Prior to sending optical character recognition (OCR) text to AI models for medical summarization, all sensitive data—including full patient names, National Identity Card (NIC) numbers, addresses, and phone numbers—are automatically detected and stripped.",
                     ),
                     const SizedBox(height: 16),
                     _buildInfoSection(
                       icon: Icons.lock_outline_rounded,
                       title: "3. End-to-End Data Security",
-                      description:
-                          "All uploaded biometric reports, trends, and laboratory parameters are stored with AES-256 bit encryption at rest and TLS 1.3 encryption in transit.",
+                      description: "All uploaded biometric reports, trends, and laboratory parameters are stored with AES-256 bit encryption at rest and TLS 1.3 encryption in transit.",
                     ),
                     const SizedBox(height: 16),
                     _buildInfoSection(
                       icon: Icons.key_rounded,
                       title: "4. Doctor Sharing & Access Controls",
-                      description:
-                          "External physicians can only access specified reports when you generate an explicit time-limited QR/PIN pass. Doctor access logs are auditable, and permissions can be revoked at any second from your dashboard.",
+                      description: "External physicians can only access specified reports when you generate an explicit time-limited QR/PIN pass. Doctor access logs are auditable, and permissions can be revoked at any second from your dashboard.",
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -147,7 +152,11 @@ class SettingsModalSheet extends StatelessWidget {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.description_outlined, color: BioLensColors.primary, size: 22),
+                    Icon(
+                      Icons.description_outlined,
+                      color: BioLensColors.primary,
+                      size: 22,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       "Terms & Conditions",
@@ -160,7 +169,11 @@ class SettingsModalSheet extends StatelessWidget {
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, size: 20, color: BioLensColors.textMuted),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 20,
+                    color: BioLensColors.textMuted,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -175,29 +188,25 @@ class SettingsModalSheet extends StatelessWidget {
                     _buildInfoSection(
                       icon: Icons.health_and_safety_outlined,
                       title: "1. Medical Informational Disclaimer",
-                      description:
-                          "BioLens provides digital health timeline visualization, laboratory trend tracking, and artificial intelligence-assisted educational explanations. BioLens does NOT replace professional medical diagnosis, clinical treatment plans, or emergency healthcare services. Always consult a qualified medical physician regarding lab test interpretations.",
+                      description: "BioLens provides digital health timeline visualization, laboratory trend tracking, and artificial intelligence-assisted educational explanations. BioLens does NOT replace professional medical diagnosis, clinical treatment plans, or emergency healthcare services. Always consult a qualified medical physician regarding lab test interpretations.",
                     ),
                     const SizedBox(height: 16),
                     _buildInfoSection(
                       icon: Icons.folder_shared_outlined,
                       title: "2. Health Records Ownership",
-                      description:
-                          "You retain full ownership of all lab reports uploaded to BioLens. You may export, share, or delete your health records and associated biomarker histories at any time.",
+                      description: "You retain full ownership of all lab reports uploaded to BioLens. You may export, share, or delete your health records and associated biomarker histories at any time.",
                     ),
                     const SizedBox(height: 16),
                     _buildInfoSection(
                       icon: Icons.supervisor_account_outlined,
                       title: "3. Family & Dependent Delegation",
-                      description:
-                          "By granting family members 'Privileged' or 'View-Only' roles, you consent to their ability to view or upload lab records on behalf of your profile as specified in the Family Tab.",
+                      description: "By granting family members 'Privileged' or 'View-Only' roles, you consent to their ability to view or upload lab records on behalf of your profile as specified in the Family Tab.",
                     ),
                     const SizedBox(height: 16),
                     _buildInfoSection(
                       icon: Icons.verified_user_outlined,
                       title: "4. User Responsibilities",
-                      description:
-                          "Users are responsible for ensuring that uploaded laboratory documents are legitimate and that credentials used to access the application remain confidential.",
+                      description: "Users are responsible for ensuring that uploaded laboratory documents are legitimate and that credentials used to access the application remain confidential.",
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -227,14 +236,21 @@ class SettingsModalSheet extends StatelessWidget {
         ),
         content: const Text(
           "Are you sure you want to log out of your BioLens account? You will need to log back in to access your health data.",
-          style: TextStyle(fontSize: 13, color: BioLensColors.textSecondary, height: 1.4),
+          style: TextStyle(
+            fontSize: 13,
+            color: BioLensColors.textSecondary,
+            height: 1.4,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
             child: const Text(
               "Cancel",
-              style: TextStyle(color: BioLensColors.textSecondary, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: BioLensColors.textSecondary,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           ElevatedButton(
@@ -263,7 +279,10 @@ class SettingsModalSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
-            child: const Text("Log Out", style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              "Log Out",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -308,7 +327,11 @@ class SettingsModalSheet extends StatelessWidget {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.settings_outlined, color: BioLensColors.primaryDark, size: 22),
+                  Icon(
+                    Icons.settings_outlined,
+                    color: BioLensColors.primaryDark,
+                    size: 22,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     "Settings & Account",
@@ -321,7 +344,11 @@ class SettingsModalSheet extends StatelessWidget {
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.close, size: 20, color: BioLensColors.textMuted),
+                icon: const Icon(
+                  Icons.close,
+                  size: 20,
+                  color: BioLensColors.textMuted,
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -365,7 +392,10 @@ class SettingsModalSheet extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: BioLensColors.primaryLight,
                               borderRadius: BorderRadius.circular(8),
@@ -392,7 +422,11 @@ class SettingsModalSheet extends StatelessWidget {
                       const SizedBox(height: 6),
                       const Row(
                         children: [
-                          Icon(Icons.verified, size: 13, color: BioLensColors.primary),
+                          Icon(
+                            Icons.verified,
+                            size: 13,
+                            color: BioLensColors.primary,
+                          ),
                           SizedBox(width: 4),
                           Text(
                             "Sri Lanka PDPA Verified Account",
@@ -444,12 +478,18 @@ class SettingsModalSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 color: BioLensColors.dangerLight,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: BioLensColors.danger.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: BioLensColors.danger.withValues(alpha: 0.3),
+                ),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.logout_rounded, color: BioLensColors.danger, size: 20),
+                  Icon(
+                    Icons.logout_rounded,
+                    color: BioLensColors.danger,
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     "Log Out",
@@ -469,10 +509,7 @@ class SettingsModalSheet extends StatelessWidget {
           const Center(
             child: Text(
               "BioLens v1.0.0 • Longitudinal Biometric Platform",
-              style: TextStyle(
-                fontSize: 11,
-                color: BioLensColors.textMuted,
-              ),
+              style: TextStyle(fontSize: 11, color: BioLensColors.textMuted),
             ),
           ),
         ],
@@ -532,7 +569,11 @@ class SettingsModalSheet extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: BioLensColors.textMuted, size: 22),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: BioLensColors.textMuted,
+              size: 22,
+            ),
           ],
         ),
       ),
@@ -592,4 +633,3 @@ class SettingsModalSheet extends StatelessWidget {
     );
   }
 }
-

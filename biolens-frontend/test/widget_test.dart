@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_calculator/main.dart';
 
 void main() {
-  testWidgets('BioLens onboarding to dashboard navigation test', (WidgetTester tester) async {
+  testWidgets('BioLens onboarding to dashboard navigation test', (
+    WidgetTester tester,
+  ) async {
     // Build BioLens app and trigger a frame.
     await tester.pumpWidget(const BioLensApp());
 

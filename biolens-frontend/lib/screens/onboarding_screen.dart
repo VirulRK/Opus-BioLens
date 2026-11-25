@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../theme/biolens_theme.dart';
 
 class OnboardingScreen extends StatelessWidget {
   final VoidCallback onContinue;
 
-  const OnboardingScreen({
-    super.key,
-    required this.onContinue,
-  });
+  const OnboardingScreen({super.key, required this.onContinue});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +34,10 @@ class OnboardingScreen extends StatelessWidget {
                     onTap: onContinue,
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
@@ -53,7 +54,11 @@ class OnboardingScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 4),
-                          Icon(Icons.arrow_forward, size: 14, color: BioLensColors.textSecondary),
+                          Icon(
+                            Icons.arrow_forward,
+                            size: 14,
+                            color: BioLensColors.textSecondary,
+                          ),
                         ],
                       ),
                     ),
@@ -183,7 +188,11 @@ class OnboardingScreen extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 8),
-                      Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: Colors.white,
+                      ),
                     ],
                   ),
                 ),
@@ -273,10 +282,7 @@ class OnboardingScreen extends StatelessWidget {
     return Container(
       width: 6,
       height: 6,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/biolens_models.dart';
 import '../../theme/biolens_theme.dart';
 
@@ -56,7 +57,10 @@ class QrPassDialog extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               "${pass.reportsCount} Official Lab Reports • ${pass.expiryText}",
-              style: const TextStyle(fontSize: 12, color: BioLensColors.textMuted),
+              style: const TextStyle(
+                fontSize: 12,
+                color: BioLensColors.textMuted,
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -125,13 +129,19 @@ class QrPassDialog extends StatelessWidget {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text("🔗 Shareable doctor link copied to clipboard!"),
+                          content: Text(
+                            "🔗 Shareable doctor link copied to clipboard!",
+                          ),
                           backgroundColor: BioLensColors.primaryDark,
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
                     },
-                    icon: const Icon(Icons.link, size: 16, color: BioLensColors.primaryDark),
+                    icon: const Icon(
+                      Icons.link,
+                      size: 16,
+                      color: BioLensColors.primaryDark,
+                    ),
                     label: const Text(
                       "Copy Link",
                       style: TextStyle(
@@ -162,7 +172,10 @@ class QrPassDialog extends StatelessWidget {
                     ),
                     child: const Text(
                       "Done",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -184,25 +197,49 @@ class _QrCodePainter extends CustomPainter {
 
     // Corner box 1 (Top-Left)
     canvas.drawRect(const Rect.fromLTWH(5, 5, 45, 45), paint);
-    canvas.drawRect(const Rect.fromLTWH(15, 15, 25, 25), Paint()..color = Colors.white);
+    canvas.drawRect(
+      const Rect.fromLTWH(15, 15, 25, 25),
+      Paint()..color = Colors.white,
+    );
     canvas.drawRect(const Rect.fromLTWH(20, 20, 15, 15), paint);
 
     // Corner box 2 (Top-Right)
     canvas.drawRect(Rect.fromLTWH(size.width - 50, 5, 45, 45), paint);
-    canvas.drawRect(Rect.fromLTWH(size.width - 40, 15, 25, 25), Paint()..color = Colors.white);
+    canvas.drawRect(
+      Rect.fromLTWH(size.width - 40, 15, 25, 25),
+      Paint()..color = Colors.white,
+    );
     canvas.drawRect(Rect.fromLTWH(size.width - 35, 20, 15, 15), paint);
 
     // Corner box 3 (Bottom-Left)
     canvas.drawRect(Rect.fromLTWH(5, size.height - 50, 45, 45), paint);
-    canvas.drawRect(Rect.fromLTWH(15, size.height - 40, 25, 25), Paint()..color = Colors.white);
+    canvas.drawRect(
+      Rect.fromLTWH(15, size.height - 40, 25, 25),
+      Paint()..color = Colors.white,
+    );
     canvas.drawRect(Rect.fromLTWH(20, size.height - 35, 15, 15), paint);
 
     // Center & Bottom-Right stylized matrix dots
-    canvas.drawRect(Rect.fromLTWH(size.width - 45, size.height - 45, 12, 12), paint);
-    canvas.drawRect(Rect.fromLTWH(size.width - 25, size.height - 45, 12, 12), paint);
-    canvas.drawRect(Rect.fromLTWH(size.width - 45, size.height - 25, 12, 12), paint);
-    canvas.drawRect(Rect.fromLTWH(size.width - 25, size.height - 25, 12, 12), paint);
-    canvas.drawRect(Rect.fromLTWH(size.width / 2 - 6, size.height / 2 - 6, 12, 12), paint);
+    canvas.drawRect(
+      Rect.fromLTWH(size.width - 45, size.height - 45, 12, 12),
+      paint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(size.width - 25, size.height - 45, 12, 12),
+      paint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(size.width - 45, size.height - 25, 12, 12),
+      paint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(size.width - 25, size.height - 25, 12, 12),
+      paint,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(size.width / 2 - 6, size.height / 2 - 6, 12, 12),
+      paint,
+    );
   }
 
   @override

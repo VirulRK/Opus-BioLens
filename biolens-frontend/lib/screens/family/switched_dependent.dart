@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
 
@@ -8,7 +9,8 @@ class SwitchedDependentWidget extends StatefulWidget {
   const SwitchedDependentWidget({super.key, required this.appState});
 
   @override
-  State<SwitchedDependentWidget> createState() => _SwitchedDependentWidgetState();
+  State<SwitchedDependentWidget> createState() =>
+      _SwitchedDependentWidgetState();
 }
 
 class _SwitchedDependentWidgetState extends State<SwitchedDependentWidget> {
@@ -95,14 +97,22 @@ class _SwitchedDependentWidgetState extends State<SwitchedDependentWidget> {
             const SizedBox(height: 6),
             const Text(
               "Because you created and manage this dependent sub-profile (no separate email required), you have full permission to edit their details:",
-              style: TextStyle(fontSize: 12, color: BioLensColors.textMuted, height: 1.3),
+              style: TextStyle(
+                fontSize: 12,
+                color: BioLensColors.textMuted,
+                height: 1.3,
+              ),
             ),
             const SizedBox(height: 18),
 
             // Input: Dependent Full Name
             const Text(
               "DEPENDENT FULL NAME",
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: BioLensColors.textMuted),
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: BioLensColors.textMuted,
+              ),
             ),
             const SizedBox(height: 6),
             TextFormField(
@@ -110,7 +120,10 @@ class _SwitchedDependentWidgetState extends State<SwitchedDependentWidget> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: BioLensColors.mintBackground,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: const BorderSide(color: BioLensColors.border),
@@ -132,7 +145,11 @@ class _SwitchedDependentWidgetState extends State<SwitchedDependentWidget> {
                     children: [
                       const Text(
                         "DATE OF BIRTH",
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: BioLensColors.textMuted),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: BioLensColors.textMuted,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
@@ -140,14 +157,21 @@ class _SwitchedDependentWidgetState extends State<SwitchedDependentWidget> {
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: BioLensColors.mintBackground,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: BioLensColors.border),
+                            borderSide: const BorderSide(
+                              color: BioLensColors.border,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: BioLensColors.border),
+                            borderSide: const BorderSide(
+                              color: BioLensColors.border,
+                            ),
                           ),
                         ),
                       ),
@@ -161,7 +185,11 @@ class _SwitchedDependentWidgetState extends State<SwitchedDependentWidget> {
                     children: [
                       const Text(
                         "RELATIONSHIP",
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: BioLensColors.textMuted),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: BioLensColors.textMuted,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
@@ -169,14 +197,21 @@ class _SwitchedDependentWidgetState extends State<SwitchedDependentWidget> {
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: BioLensColors.mintBackground,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: BioLensColors.border),
+                            borderSide: const BorderSide(
+                              color: BioLensColors.border,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: BioLensColors.border),
+                            borderSide: const BorderSide(
+                              color: BioLensColors.border,
+                            ),
                           ),
                         ),
                       ),

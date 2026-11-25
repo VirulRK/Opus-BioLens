@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/biolens_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
@@ -22,7 +23,9 @@ class UploadReportModal extends StatefulWidget {
 }
 
 class _UploadReportModalState extends State<UploadReportModal> {
-  final _titleCtrl = TextEditingController(text: "HbA1c & Fasting Lipid Profile");
+  final _titleCtrl = TextEditingController(
+    text: "HbA1c & Fasting Lipid Profile",
+  );
   final _labCtrl = TextEditingController(text: "Lanka Hospitals Diagnostics");
   bool _isProcessing = false;
   int _processingStage = 0; // 1 to 5
@@ -141,7 +144,11 @@ class _UploadReportModalState extends State<UploadReportModal> {
                   color: BioLensColors.mintBackground,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close, size: 18, color: BioLensColors.textSecondary),
+                child: const Icon(
+                  Icons.close,
+                  size: 18,
+                  color: BioLensColors.textSecondary,
+                ),
               ),
             ),
           ],
@@ -186,7 +193,10 @@ class _UploadReportModalState extends State<UploadReportModal> {
           decoration: InputDecoration(
             filled: true,
             fillColor: BioLensColors.mintBackground,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(color: BioLensColors.border),
@@ -214,7 +224,10 @@ class _UploadReportModalState extends State<UploadReportModal> {
           decoration: InputDecoration(
             filled: true,
             fillColor: BioLensColors.mintBackground,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(color: BioLensColors.border),
@@ -233,7 +246,9 @@ class _UploadReportModalState extends State<UploadReportModal> {
           decoration: BoxDecoration(
             color: BioLensColors.mintBackground,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: BioLensColors.primary.withValues(alpha: 0.3),
+            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,11 +258,18 @@ class _UploadReportModalState extends State<UploadReportModal> {
               Expanded(
                 child: RichText(
                   text: const TextSpan(
-                    style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: BioLensColors.textSecondary,
+                      height: 1.3,
+                    ),
                     children: [
                       TextSpan(
                         text: "Your Privacy is Protected: ",
-                        style: TextStyle(fontWeight: FontWeight.bold, color: BioLensColors.primaryDark),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: BioLensColors.primaryDark,
+                        ),
                       ),
                       TextSpan(
                         text: "Personal credentials (Name, NIC, Phone) are automatically stripped prior to AI processing.",
@@ -278,10 +300,18 @@ class _UploadReportModalState extends State<UploadReportModal> {
               children: [
                 Text(
                   "Start Honest 5-Stage Processing",
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
                 SizedBox(width: 6),
-                Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: Colors.white,
+                ),
               ],
             ),
           ),
@@ -312,7 +342,10 @@ class _UploadReportModalState extends State<UploadReportModal> {
 
         _buildStageItem(1, "1. Report received"),
         _buildStageItem(2, "2. Extracting medical information (OCR)"),
-        _buildStageItem(3, "3. Protecting personal information (Stripping PII: Name, NIC, Phone)"),
+        _buildStageItem(
+          3,
+          "3. Protecting personal information (Stripping PII: Name, NIC, Phone)",
+        ),
         _buildStageItem(4, "4. Storing health data securely"),
         _buildStageItem(5, "5. Preparing AI analysis & biomarker ranges"),
         const SizedBox(height: 16),
@@ -328,17 +361,28 @@ class _UploadReportModalState extends State<UploadReportModal> {
     Color textColor;
 
     if (isDone) {
-      icon = const Icon(Icons.check_circle_rounded, color: BioLensColors.primary, size: 20);
+      icon = const Icon(
+        Icons.check_circle_rounded,
+        color: BioLensColors.primary,
+        size: 20,
+      );
       textColor = BioLensColors.textPrimary;
     } else if (isCurrent) {
       icon = const SizedBox(
         width: 18,
         height: 18,
-        child: CircularProgressIndicator(strokeWidth: 2, color: BioLensColors.warning),
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: BioLensColors.warning,
+        ),
       );
       textColor = BioLensColors.primaryDark;
     } else {
-      icon = const Icon(Icons.hourglass_empty_rounded, color: BioLensColors.border, size: 20);
+      icon = const Icon(
+        Icons.hourglass_empty_rounded,
+        color: BioLensColors.border,
+        size: 20,
+      );
       textColor = BioLensColors.textMuted;
     }
 

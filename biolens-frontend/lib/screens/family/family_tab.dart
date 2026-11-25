@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/biolens_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
@@ -42,7 +43,9 @@ class FamilyTab extends StatelessWidget {
           ),
           const SizedBox(height: 10),
 
-          ...appState.familyProfiles.map((profile) => _buildProfileCard(context, profile)),
+          ...appState.familyProfiles.map(
+            (profile) => _buildProfileCard(context, profile),
+          ),
           const SizedBox(height: 8),
 
           // Two Action Buttons: + Request Access | + Add Dependent
@@ -69,10 +72,18 @@ class FamilyTab extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _showAddDependentModal(context),
-                  icon: const Icon(Icons.person_add_alt, size: 16, color: BioLensColors.primaryDark),
+                  icon: const Icon(
+                    Icons.person_add_alt,
+                    size: 16,
+                    color: BioLensColors.primaryDark,
+                  ),
                   label: const Text(
                     "Add Dependent",
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BioLensColors.primaryDark),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: BioLensColors.primaryDark,
+                    ),
                   ),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -104,7 +115,9 @@ class FamilyTab extends StatelessWidget {
               decoration: BoxDecoration(
                 color: BioLensColors.attentionLight,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: BioLensColors.warning.withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: BioLensColors.warning.withValues(alpha: 0.4),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,16 +129,24 @@ class FamilyTab extends StatelessWidget {
                       Expanded(
                         child: RichText(
                           text: TextSpan(
-                            style: const TextStyle(fontSize: 13, color: BioLensColors.textPrimary),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: BioLensColors.textPrimary,
+                            ),
                             children: [
                               TextSpan(
                                 text: appState.pendingRequest!,
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               const TextSpan(text: " requested "),
                               const TextSpan(
                                 text: "Privileged Access",
-                                style: TextStyle(fontWeight: FontWeight.bold, color: BioLensColors.primaryDark),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: BioLensColors.primaryDark,
+                                ),
                               ),
                               const TextSpan(text: " to your profile."),
                             ],
@@ -143,7 +164,9 @@ class FamilyTab extends StatelessWidget {
                           appState.approvePendingRequest();
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text("Request approved! Nimal Perera added to profiles."),
+                              content: Text(
+                                "Request approved! Nimal Perera added to profiles.",
+                              ),
                               backgroundColor: BioLensColors.primaryDark,
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -151,12 +174,21 @@ class FamilyTab extends StatelessWidget {
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: BioLensColors.primaryDark,
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        child: const Text("Approve", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          "Approve",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 10),
                       OutlinedButton(
@@ -164,7 +196,10 @@ class FamilyTab extends StatelessWidget {
                           appState.denyPendingRequest();
                         },
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 8,
+                          ),
                           side: const BorderSide(color: BioLensColors.border),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
@@ -172,7 +207,11 @@ class FamilyTab extends StatelessWidget {
                         ),
                         child: const Text(
                           "Deny",
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BioLensColors.textSecondary),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: BioLensColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -207,7 +246,10 @@ class FamilyTab extends StatelessWidget {
                 },
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: BioLensColors.primaryLight,
                     borderRadius: BorderRadius.circular(14),
@@ -241,12 +283,19 @@ class FamilyTab extends StatelessWidget {
                   children: [
                     Text(
                       "Kamala Perera (Mother)",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: BioLensColors.textPrimary),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: BioLensColors.textPrimary,
+                      ),
                     ),
                     SizedBox(height: 2),
                     Text(
                       "👁️ View-Only",
-                      style: TextStyle(fontSize: 11, color: BioLensColors.textMuted),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: BioLensColors.textMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -262,7 +311,11 @@ class FamilyTab extends StatelessWidget {
                   },
                   child: const Text(
                     "Revoke",
-                    style: TextStyle(color: BioLensColors.danger, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: TextStyle(
+                      color: BioLensColors.danger,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -326,7 +379,10 @@ class FamilyTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: badgeBg,
                     borderRadius: BorderRadius.circular(8),
@@ -356,7 +412,10 @@ class FamilyTab extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Text("Switch", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                Text(
+                  "Switch",
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
                 SizedBox(width: 4),
                 Icon(Icons.arrow_forward_rounded, size: 14),
               ],
@@ -388,14 +447,20 @@ class FamilyTab extends StatelessWidget {
             const SizedBox(height: 12),
             const Text(
               "You have full authorized access to upload reports, set goals, and consult AI Chat on behalf of this family member.",
-              style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+              style: TextStyle(
+                fontSize: 12,
+                color: BioLensColors.textSecondary,
+                height: 1.3,
+              ),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () => appState.switchBackToSelf(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: BioLensColors.primaryDark,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
               ),
               child: const Text("Switch Back to My Account"),
             ),

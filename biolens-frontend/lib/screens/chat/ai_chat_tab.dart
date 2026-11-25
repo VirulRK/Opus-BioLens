@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/biolens_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
@@ -54,7 +55,9 @@ class _AiChatTabState extends State<AiChatTab> {
           decoration: BoxDecoration(
             color: const Color(0xFFD6F5E7),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.2)),
+            border: Border.all(
+              color: BioLensColors.primary.withValues(alpha: 0.2),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,7 +67,11 @@ class _AiChatTabState extends State<AiChatTab> {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.auto_awesome, size: 14, color: BioLensColors.primaryDark),
+                      Icon(
+                        Icons.auto_awesome,
+                        size: 14,
+                        color: BioLensColors.primaryDark,
+                      ),
                       SizedBox(width: 6),
                       Text(
                         "BioLens Conversational AI",
@@ -81,7 +88,10 @@ class _AiChatTabState extends State<AiChatTab> {
                       onTap: () => state.setChatContext(null),
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
@@ -89,11 +99,18 @@ class _AiChatTabState extends State<AiChatTab> {
                         ),
                         child: const Row(
                           children: [
-                            Icon(Icons.close, size: 12, color: BioLensColors.textMuted),
+                            Icon(
+                              Icons.close,
+                              size: 12,
+                              color: BioLensColors.textMuted,
+                            ),
                             SizedBox(width: 4),
                             Text(
                               "Clear Context",
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
@@ -113,7 +130,11 @@ class _AiChatTabState extends State<AiChatTab> {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  const Icon(Icons.attach_file, size: 13, color: BioLensColors.primary),
+                  const Icon(
+                    Icons.attach_file,
+                    size: 13,
+                    color: BioLensColors.primary,
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
@@ -141,17 +162,20 @@ class _AiChatTabState extends State<AiChatTab> {
           child: Row(
             children: [
               _buildStarterChip("Explain abnormal results", () {
-                _messageController.text = "Explain my latest abnormal results in simple terms.";
+                _messageController.text =
+                    "Explain my latest abnormal results in simple terms.";
                 _handleSend();
               }),
               const SizedBox(width: 8),
               _buildStarterChip("Sri Lankan meal tips", () {
-                _messageController.text = "What Sri Lankan meals can help lower my glucose?";
+                _messageController.text =
+                    "What Sri Lankan meals can help lower my glucose?";
                 _handleSend();
               }),
               const SizedBox(width: 8),
               _buildStarterChip("Doctor visit questions", () {
-                _messageController.text = "What questions should I ask my doctor about my HbA1c?";
+                _messageController.text =
+                    "What questions should I ask my doctor about my HbA1c?";
                 _handleSend();
               }),
             ],
@@ -181,16 +205,26 @@ class _AiChatTabState extends State<AiChatTab> {
             decoration: BoxDecoration(
               color: BioLensColors.attentionLight,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: BioLensColors.warning.withValues(alpha: 0.4)),
+              border: Border.all(
+                color: BioLensColors.warning.withValues(alpha: 0.4),
+              ),
             ),
             child: const Row(
               children: [
-                Icon(Icons.lock_outline, size: 18, color: BioLensColors.attention),
+                Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: BioLensColors.attention,
+                ),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     "🔒 AI Chat is restricted in View-Only mode. Request Privileged Access or switch back to your own account.",
-                    style: TextStyle(fontSize: 11, color: BioLensColors.attention, height: 1.3),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: BioLensColors.attention,
+                      height: 1.3,
+                    ),
                   ),
                 ),
               ],
@@ -201,7 +235,9 @@ class _AiChatTabState extends State<AiChatTab> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             decoration: const BoxDecoration(
               color: Colors.white,
-              border: Border(top: BorderSide(color: BioLensColors.border, width: 1)),
+              border: Border(
+                top: BorderSide(color: BioLensColors.border, width: 1),
+              ),
             ),
             child: SafeArea(
               top: false,
@@ -218,10 +254,17 @@ class _AiChatTabState extends State<AiChatTab> {
                         controller: _messageController,
                         onSubmitted: (_) => _handleSend(),
                         decoration: const InputDecoration(
-                          hintText: "Ask about your biomarkers, trends, or meals...",
-                          hintStyle: TextStyle(fontSize: 12, color: BioLensColors.textMuted),
+                          hintText:
+                              "Ask about your biomarkers, trends, or meals...",
+                          hintStyle: TextStyle(
+                            fontSize: 12,
+                            color: BioLensColors.textMuted,
+                          ),
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                     ),
@@ -237,7 +280,11 @@ class _AiChatTabState extends State<AiChatTab> {
                         color: BioLensColors.primaryDark,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.arrow_upward_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],
@@ -280,13 +327,16 @@ class _AiChatTabState extends State<AiChatTab> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: BioLensColors.primaryDark,
-            borderRadius: BorderRadius.circular(18).copyWith(
-              bottomRight: const Radius.circular(2),
-            ),
+            borderRadius: BorderRadius.circular(18)
+                .copyWith(bottomRight: const Radius.circular(2)),
           ),
           child: Text(
             msg.text,
-            style: const TextStyle(fontSize: 13, color: Colors.white, height: 1.3),
+            style: const TextStyle(
+              fontSize: 13,
+              color: Colors.white,
+              height: 1.3,
+            ),
           ),
         ),
       );
@@ -298,9 +348,8 @@ class _AiChatTabState extends State<AiChatTab> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18).copyWith(
-          topLeft: const Radius.circular(2),
-        ),
+        borderRadius: BorderRadius.circular(18)
+            .copyWith(topLeft: const Radius.circular(2)),
         border: Border.all(color: BioLensColors.border),
       ),
       child: Column(
@@ -314,7 +363,9 @@ class _AiChatTabState extends State<AiChatTab> {
                 decoration: BoxDecoration(
                   color: BioLensColors.mintBackground,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: BioLensColors.primary.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: const Text(
                   "Using your BioLens Health Records",
@@ -351,7 +402,11 @@ class _AiChatTabState extends State<AiChatTab> {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   "• $b",
-                  style: const TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: BioLensColors.textSecondary,
+                    height: 1.3,
+                  ),
                 ),
               ),
             ),

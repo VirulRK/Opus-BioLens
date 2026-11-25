@@ -1,5 +1,7 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
+
 import '../state/app_state.dart';
 import '../theme/biolens_theme.dart';
 import '../widgets/avatar_widget.dart';
@@ -29,7 +31,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    _usernameCtrl = TextEditingController(text: widget.appState.currentUser.username);
+    _usernameCtrl = TextEditingController(
+      text: widget.appState.currentUser.username,
+    );
     _passwordCtrl = TextEditingController();
     _fullNameCtrl = TextEditingController();
     _ageCtrl = TextEditingController();
@@ -73,7 +77,9 @@ class _LoginScreenState extends State<LoginScreen> {
       // Successful login
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => MainShell(appState: widget.appState)),
+        MaterialPageRoute(
+          builder: (context) => MainShell(appState: widget.appState),
+        ),
       );
     } else {
       // 2. Register brand new account with optional profile picture
@@ -102,7 +108,9 @@ class _LoginScreenState extends State<LoginScreen> {
       // Successful registration
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => MainShell(appState: widget.appState)),
+        MaterialPageRoute(
+          builder: (context) => MainShell(appState: widget.appState),
+        ),
       );
     }
   }
@@ -115,7 +123,9 @@ class _LoginScreenState extends State<LoginScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (pickerCtx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(pickerCtx).viewInsets.bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(pickerCtx).viewInsets.bottom,
+        ),
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           decoration: const BoxDecoration(
@@ -139,7 +149,11 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 16),
               const Row(
                 children: [
-                  Icon(Icons.add_a_photo_outlined, color: BioLensColors.primary, size: 20),
+                  Icon(
+                    Icons.add_a_photo_outlined,
+                    color: BioLensColors.primary,
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     "Profile Picture (Optional)",
@@ -175,7 +189,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isSelected ? BioLensColors.primary : Colors.transparent,
+                            color: isSelected
+                                ? BioLensColors.primary
+                                : Colors.transparent,
                             width: 2.5,
                           ),
                         ),
@@ -186,7 +202,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             shape: BoxShape.circle,
                             color: preset.backgroundColor,
                           ),
-                          child: Icon(preset.icon, color: Colors.white, size: 24),
+                          child: Icon(
+                            preset.icon,
+                            color: Colors.white,
+                            size: 24,
+                          ),
                         ),
                       ),
                     );
@@ -203,17 +223,29 @@ class _LoginScreenState extends State<LoginScreen> {
                   hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
                   filled: true,
                   fillColor: BioLensColors.mintBackground,
-                  prefixIcon: const Icon(Icons.link, size: 20, color: Colors.grey),
+                  prefixIcon: const Icon(
+                    Icons.link,
+                    size: 20,
+                    color: Colors.grey,
+                  ),
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.check_circle, color: BioLensColors.primary),
+                    icon: const Icon(
+                      Icons.check_circle,
+                      color: BioLensColors.primary,
+                    ),
                     onPressed: () {
                       if (urlCtrl.text.trim().isNotEmpty) {
-                        setState(() => _selectedProfileImage = urlCtrl.text.trim());
+                        setState(
+                          () => _selectedProfileImage = urlCtrl.text.trim(),
+                        );
                       }
                       Navigator.pop(pickerCtx);
                     },
                   ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -226,10 +258,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       setState(() => _selectedProfileImage = null);
                       Navigator.pop(pickerCtx);
                     },
-                    icon: const Icon(Icons.delete_outline, color: BioLensColors.danger, size: 16),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: BioLensColors.danger,
+                      size: 16,
+                    ),
                     label: const Text(
                       "Remove Selected Picture",
-                      style: TextStyle(color: BioLensColors.danger, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: BioLensColors.danger,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -249,7 +289,11 @@ class _LoginScreenState extends State<LoginScreen> {
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFFE6F4EE), Color(0xFFF2F7F5), Color(0xFFDDF0E8)],
+                colors: [
+                  Color(0xFFE6F4EE),
+                  Color(0xFFF2F7F5),
+                  Color(0xFFDDF0E8),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -265,7 +309,10 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Container(
                 width: 250,
                 height: 250,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFA7F3D0).withOpacity(0.5)),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFA7F3D0).withOpacity(0.5),
+                ),
               ),
             ),
           ),
@@ -277,7 +324,10 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Container(
                 width: 250,
                 height: 250,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF6EE7B7).withOpacity(0.3)),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFF6EE7B7).withOpacity(0.3),
+                ),
               ),
             ),
           ),
@@ -303,16 +353,26 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.monitor_heart, color: Colors.white, size: 36),
+                    child: const Icon(
+                      Icons.monitor_heart,
+                      color: Colors.white,
+                      size: 36,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   Text(
                     _isLogin ? 'Welcome to BioLens' : 'Create Account',
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.black87),
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _isLogin ? 'Your personal longitudinal health timeline.' : 'Join to start tracking your biomarkers.',
+                    _isLogin
+                        ? 'Your personal longitudinal health timeline.'
+                        : 'Join to start tracking your biomarkers.',
                     style: const TextStyle(fontSize: 13, color: Colors.grey),
                   ),
                   const SizedBox(height: 26),
@@ -326,7 +386,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.75),
                           borderRadius: BorderRadius.circular(32),
-                          border: Border.all(color: Colors.white.withOpacity(0.9), width: 1.5),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.9),
+                            width: 1.5,
+                          ),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withOpacity(0.05),
@@ -353,18 +416,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                             height: 72,
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
-                                              color: BioLensColors.mintBackground,
-                                              border: Border.all(color: BioLensColors.primary, width: 2),
+                                              color:
+                                                  BioLensColors.mintBackground,
+                                              border: Border.all(
+                                                color: BioLensColors.primary,
+                                                width: 2,
+                                              ),
                                               boxShadow: [
                                                 BoxShadow(
-                                                  color: BioLensColors.primary.withValues(alpha: 0.15),
+                                                  color: BioLensColors.primary
+                                                      .withValues(alpha: 0.15),
                                                   blurRadius: 8,
                                                   offset: const Offset(0, 3),
                                                 ),
                                               ],
                                             ),
                                             child: ClipOval(
-                                              child: _buildSelectedAvatarPreview(),
+                                              child:
+                                                  _buildSelectedAvatarPreview(),
                                             ),
                                           ),
                                           Positioned(
@@ -400,40 +469,104 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
 
-                              _buildTextField('Full Name', 'Enter your full name', Icons.badge_outlined, controller: _fullNameCtrl),
+                              _buildTextField(
+                                'Full Name',
+                                'Enter your full name',
+                                Icons.badge_outlined,
+                                controller: _fullNameCtrl,
+                              ),
                               const SizedBox(height: 14),
                               Row(
                                 children: [
-                                  Expanded(child: _buildTextField('Age', 'Yrs', Icons.cake_outlined, isNumber: true, controller: _ageCtrl)),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      'Age',
+                                      'Yrs',
+                                      Icons.cake_outlined,
+                                      isNumber: true,
+                                      controller: _ageCtrl,
+                                    ),
+                                  ),
                                   const SizedBox(width: 10),
-                                  Expanded(child: _buildTextField('Gender', 'M/F/O', Icons.person_outline, controller: _genderCtrl)),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      'Gender',
+                                      'M/F/O',
+                                      Icons.person_outline,
+                                      controller: _genderCtrl,
+                                    ),
+                                  ),
                                   const SizedBox(width: 10),
-                                  Expanded(child: _buildTextField('Weight', 'kg', Icons.monitor_weight_outlined, isNumber: true, controller: _weightCtrl)),
+                                  Expanded(
+                                    child: _buildTextField(
+                                      'Weight',
+                                      'kg',
+                                      Icons.monitor_weight_outlined,
+                                      isNumber: true,
+                                      controller: _weightCtrl,
+                                    ),
+                                  ),
                                 ],
                               ),
                               const SizedBox(height: 14),
                             ],
 
-                            _buildTextField('Username', 'Enter your username', Icons.person_outline, controller: _usernameCtrl),
+                            _buildTextField(
+                              'Username',
+                              'Enter your username',
+                              Icons.person_outline,
+                              controller: _usernameCtrl,
+                            ),
                             const SizedBox(height: 14),
 
-                            const Text('Password', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black54)),
+                            const Text(
+                              'Password',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black54,
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             TextField(
                               controller: _passwordCtrl,
                               obscureText: _obscurePassword,
                               decoration: InputDecoration(
                                 hintText: 'Enter your password',
-                                hintStyle: const TextStyle(fontSize: 13, color: Colors.grey),
+                                hintStyle: const TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey,
+                                ),
                                 filled: true,
                                 fillColor: Colors.white.withOpacity(0.9),
-                                prefixIcon: const Icon(Icons.lock_outline, color: Colors.grey, size: 20),
-                                suffixIcon: IconButton(
-                                  icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: Colors.grey, size: 20),
-                                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                prefixIcon: const Icon(
+                                  Icons.lock_outline,
+                                  color: Colors.grey,
+                                  size: 20,
                                 ),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF0E7A50), width: 1.5)),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                    color: Colors.grey,
+                                    size: 20,
+                                  ),
+                                  onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: BorderSide.none,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF0E7A50),
+                                    width: 1.5,
+                                  ),
+                                ),
                               ),
                             ),
 
@@ -442,7 +575,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
                                   onPressed: () {},
-                                  child: const Text('Forgot Password?', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0E7A50))),
+                                  child: const Text(
+                                    'Forgot Password?',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF0E7A50),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ] else
@@ -452,16 +592,27 @@ class _LoginScreenState extends State<LoginScreen> {
                             if (_errorMessage != null) ...[
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
                                 margin: const EdgeInsets.only(bottom: 14),
                                 decoration: BoxDecoration(
                                   color: BioLensColors.dangerLight,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: BioLensColors.danger.withValues(alpha: 0.3)),
+                                  border: Border.all(
+                                    color: BioLensColors.danger.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                  ),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.error_outline, color: BioLensColors.danger, size: 16),
+                                    const Icon(
+                                      Icons.error_outline,
+                                      color: BioLensColors.danger,
+                                      size: 16,
+                                    ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
@@ -486,14 +637,22 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF0E7A50),
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
                                   elevation: 4,
-                                  shadowColor: const Color(0xFF0E7A50).withOpacity(0.4),
+                                  shadowColor: const Color(0xFF0E7A50)
+                                      .withOpacity(0.4),
                                 ),
                                 child: Text(
                                   _isLogin ? 'Log In' : 'Create Account',
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ),
@@ -503,7 +662,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               const Center(
                                 child: Text(
                                   "Demo Login: randinu / password123",
-                                  style: TextStyle(fontSize: 11, color: BioLensColors.textMuted, fontStyle: FontStyle.italic),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: BioLensColors.textMuted,
+                                    fontStyle: FontStyle.italic,
+                                  ),
                                 ),
                               ),
                             ],
@@ -518,8 +681,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        _isLogin ? "Don't have an account?" : "Already have an account?",
-                        style: const TextStyle(fontSize: 12, color: Colors.black54),
+                        _isLogin
+                            ? "Don't have an account?"
+                            : "Already have an account?",
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.black54,
+                        ),
                       ),
                       TextButton(
                         onPressed: () {
@@ -531,7 +699,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                         child: Text(
                           _isLogin ? 'Sign Up' : 'Log In',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0E7A50)),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0E7A50),
+                          ),
                         ),
                       ),
                     ],
@@ -547,7 +719,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildSelectedAvatarPreview() {
     if (_selectedProfileImage != null && _selectedProfileImage!.isNotEmpty) {
-      final preset = kAvatarPresets.where((p) => p.key == _selectedProfileImage).firstOrNull;
+      final preset = kAvatarPresets
+          .where((p) => p.key == _selectedProfileImage)
+          .firstOrNull;
       if (preset != null) {
         return Container(
           color: preset.backgroundColor,
@@ -556,11 +730,13 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         );
       }
-      if (_selectedProfileImage!.startsWith('http://') || _selectedProfileImage!.startsWith('https://')) {
+      if (_selectedProfileImage!.startsWith('http://') ||
+          _selectedProfileImage!.startsWith('https://')) {
         return Image.network(
           _selectedProfileImage!,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const Icon(Icons.person, color: BioLensColors.primary, size: 36),
+          errorBuilder: (_, __, ___) =>
+              const Icon(Icons.person, color: BioLensColors.primary, size: 36),
         );
       }
     }
@@ -579,7 +755,14 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.black54)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: Colors.black54,
+          ),
+        ),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
@@ -590,9 +773,21 @@ class _LoginScreenState extends State<LoginScreen> {
             filled: true,
             fillColor: Colors.white.withOpacity(0.9),
             prefixIcon: Icon(icon, color: Colors.grey, size: 20),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF0E7A50), width: 1.5)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(
+                color: Color(0xFF0E7A50),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
           ),
         ),
       ],
