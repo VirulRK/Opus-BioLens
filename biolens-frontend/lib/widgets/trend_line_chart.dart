@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/biolens_theme.dart';
 
 class TrendLineChartWidget extends StatelessWidget {
@@ -44,7 +45,11 @@ class TrendLineChartWidget extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(Icons.trending_up, size: 18, color: BioLensColors.primaryDark),
+                    const Icon(
+                      Icons.trending_up,
+                      size: 18,
+                      color: BioLensColors.primaryDark,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -62,11 +67,16 @@ class TrendLineChartWidget extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: BioLensColors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: BioLensColors.primary.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Text(
                   refIntervalText,
@@ -111,7 +121,10 @@ class TrendLineChartWidget extends StatelessWidget {
                 Expanded(
                   child: RichText(
                     text: TextSpan(
-                      style: const TextStyle(fontSize: 12, color: BioLensColors.textMuted),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: BioLensColors.textMuted,
+                      ),
                       children: [
                         const TextSpan(text: "Direction: "),
                         TextSpan(
@@ -128,7 +141,10 @@ class TrendLineChartWidget extends StatelessWidget {
                 const SizedBox(width: 8),
                 RichText(
                   text: TextSpan(
-                    style: const TextStyle(fontSize: 12, color: BioLensColors.textMuted),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: BioLensColors.textMuted,
+                    ),
                     children: [
                       const TextSpan(text: "Net change: "),
                       TextSpan(
@@ -168,7 +184,7 @@ class _ChartPainter extends CustomPainter {
     const double minY = 60;
     const double maxY = 140;
     // Add horizontal padding so outer labels don't get clipped by the container edge
-    const double hPadding = 16.0; 
+    const double hPadding = 16.0;
 
     double getY(double val) {
       double clamped = val.clamp(minY, maxY);
@@ -191,7 +207,10 @@ class _ChartPainter extends CustomPainter {
 
     // Draw reference band extending full width
     final bandRect = Rect.fromLTRB(0, refTopY, size.width, refBottomY);
-    canvas.drawRRect(RRect.fromRectAndRadius(bandRect, const Radius.circular(4)), bandPaint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(bandRect, const Radius.circular(4)),
+      bandPaint,
+    );
 
     final dashedPaint = Paint()
       ..color = BioLensColors.primary.withValues(alpha: 0.7)
@@ -200,7 +219,11 @@ class _ChartPainter extends CustomPainter {
 
     double dashWidth = 4, dashSpace = 3, startX = 0;
     while (startX < size.width) {
-      canvas.drawLine(Offset(startX, refTopY), Offset(startX + dashWidth, refTopY), dashedPaint);
+      canvas.drawLine(
+        Offset(startX, refTopY),
+        Offset(startX + dashWidth, refTopY),
+        dashedPaint,
+      );
       startX += dashWidth + dashSpace;
     }
 
@@ -258,7 +281,10 @@ class _ChartPainter extends CustomPainter {
         text: dateSpan,
         textDirection: TextDirection.ltr,
       )..layout();
-      datePainter.paint(canvas, Offset(x - datePainter.width / 2, size.height - 14));
+      datePainter.paint(
+        canvas,
+        Offset(x - datePainter.width / 2, size.height - 14),
+      );
     }
   }
 

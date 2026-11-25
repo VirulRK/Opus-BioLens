@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/biolens_theme.dart';
 
 class NotificationsModalSheet extends StatelessWidget {
@@ -49,7 +50,11 @@ class NotificationsModalSheet extends StatelessWidget {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close, size: 20, color: BioLensColors.textMuted),
+                icon: const Icon(
+                  Icons.close,
+                  size: 20,
+                  color: BioLensColors.textMuted,
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ],

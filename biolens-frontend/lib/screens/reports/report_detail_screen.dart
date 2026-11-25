@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/biolens_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
@@ -40,7 +41,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                     onTap: () => Navigator.pop(context),
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
@@ -48,7 +52,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.arrow_back, size: 16, color: BioLensColors.textPrimary),
+                          Icon(
+                            Icons.arrow_back,
+                            size: 16,
+                            color: BioLensColors.textPrimary,
+                          ),
                           SizedBox(width: 4),
                           Text(
                             "Back",
@@ -63,15 +71,24 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: BioLensColors.primaryLight,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: BioLensColors.primary.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.shield_outlined, size: 14, color: BioLensColors.primaryDark),
+                        Icon(
+                          Icons.shield_outlined,
+                          size: 14,
+                          color: BioLensColors.primaryDark,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           "PII Anonymized",
@@ -119,7 +136,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                           const SizedBox(height: 6),
                           Row(
                             children: [
-                              const Icon(Icons.local_hospital_outlined, size: 14, color: BioLensColors.primary),
+                              const Icon(
+                                Icons.local_hospital_outlined,
+                                size: 14,
+                                color: BioLensColors.primary,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 widget.report.labName,
@@ -137,7 +158,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                             children: [
                               Text(
                                 "📅 Test Date: ${widget.report.date}",
-                                style: const TextStyle(fontSize: 11, color: BioLensColors.textMuted),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: BioLensColors.textMuted,
+                                ),
                               ),
                               Text(
                                 "${widget.report.totalBiomarkers} Biomarkers",
@@ -172,23 +196,38 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: InkWell(
-                                  onTap: () => PrintPreviewDialog.show(context, widget.report),
+                                  onTap: () => PrintPreviewDialog.show(
+                                    context,
+                                    widget.report,
+                                  ),
                                   borderRadius: BorderRadius.circular(16),
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: BioLensColors.border),
+                                      border: Border.all(
+                                        color: BioLensColors.border,
+                                      ),
                                     ),
                                     child: const Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Icon(Icons.print_outlined, size: 14, color: BioLensColors.textPrimary),
+                                        Icon(
+                                          Icons.print_outlined,
+                                          size: 14,
+                                          color: BioLensColors.textPrimary,
+                                        ),
                                         SizedBox(width: 4),
                                         Text(
                                           "Print PDF",
-                                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -203,7 +242,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                     const SizedBox(height: 14),
 
                     // Body depends on selected segment
-                    if (_selectedView == 0) _buildAiAnalysisTab() else _buildOriginalPdfTab(),
+                    if (_selectedView == 0)
+                      _buildAiAnalysisTab()
+                    else
+                      _buildOriginalPdfTab(),
                   ],
                 ),
               ),
@@ -220,7 +262,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
           width: double.infinity,
           child: ElevatedButton.icon(
             onPressed: () {
-              widget.appState.setTab(2, chatContext: "${widget.report.title} (${widget.report.date})");
+              widget.appState.setTab(
+                2,
+                chatContext: "${widget.report.title} (${widget.report.date})",
+              );
               Navigator.pop(context);
             },
             icon: const Icon(Icons.auto_awesome, size: 18),
@@ -252,17 +297,27 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
           decoration: BoxDecoration(
             color: BioLensColors.attentionLight,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: BioLensColors.warning.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: BioLensColors.warning.withValues(alpha: 0.3),
+            ),
           ),
           child: const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline, size: 16, color: BioLensColors.attention),
+              Icon(
+                Icons.info_outline,
+                size: 16,
+                color: BioLensColors.attention,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
                   "Medical Disclaimer: AI-generated information is supplementary and for educational purposes only. It does not replace professional medical advice or diagnosis.",
-                  style: TextStyle(fontSize: 11, color: BioLensColors.attention, height: 1.3),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: BioLensColors.attention,
+                    height: 1.3,
+                  ),
                 ),
               ),
             ],
@@ -283,7 +338,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.auto_awesome, size: 16, color: BioLensColors.primary),
+                  Icon(
+                    Icons.auto_awesome,
+                    size: 16,
+                    color: BioLensColors.primary,
+                  ),
                   SizedBox(width: 6),
                   Text(
                     "In Simple Terms (Plain-Language Summary)",
@@ -302,7 +361,13 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text("• ", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      const Text(
+                        "• ",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                       Expanded(
                         child: Text(
                           bullet,
@@ -348,7 +413,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isAbnormal ? BioLensColors.warning.withValues(alpha: 0.4) : BioLensColors.border),
+        border: Border.all(
+          color: isAbnormal
+              ? BioLensColors.warning.withValues(alpha: 0.4)
+              : BioLensColors.border,
+        ),
       ),
       child: Column(
         children: [
@@ -376,9 +445,14 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
-                          color: isAbnormal ? BioLensColors.attentionLight : BioLensColors.primaryLight,
+                          color: isAbnormal
+                              ? BioLensColors.attentionLight
+                              : BioLensColors.primaryLight,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -386,7 +460,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: isAbnormal ? BioLensColors.attention : BioLensColors.primaryDark,
+                            color: isAbnormal
+                                ? BioLensColors.attention
+                                : BioLensColors.primaryDark,
                           ),
                         ),
                       ),
@@ -401,12 +477,17 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
-                          color: isAbnormal ? BioLensColors.warning : BioLensColors.primaryDark,
+                          color: isAbnormal
+                              ? BioLensColors.warning
+                              : BioLensColors.primaryDark,
                         ),
                       ),
                       Text(
                         "Ref: ${bio.refIntervalText} ${bio.unit}",
-                        style: const TextStyle(fontSize: 11, color: BioLensColors.textMuted),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: BioLensColors.textMuted,
+                        ),
                       ),
                     ],
                   ),
@@ -434,7 +515,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                             child: Container(
                               width: 6,
                               decoration: BoxDecoration(
-                                color: isAbnormal ? BioLensColors.warning : BioLensColors.primary,
+                                color: isAbnormal
+                                    ? BioLensColors.warning
+                                    : BioLensColors.primary,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -493,7 +576,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                   const SizedBox(height: 2),
                   const Text(
                     "Patient: [REDACTED BY PII FILTER]",
-                    style: TextStyle(fontSize: 10, color: BioLensColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: BioLensColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -502,12 +588,18 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                 children: [
                   Text(
                     "Date: ${widget.report.date}",
-                    style: const TextStyle(fontSize: 10, color: BioLensColors.textMuted),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: BioLensColors.textMuted,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   const Text(
                     "NIC: [ANONYMIZED]",
-                    style: TextStyle(fontSize: 10, color: BioLensColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: BioLensColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -521,7 +613,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
             decoration: BoxDecoration(
               color: BioLensColors.mintBackground,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.2)),
+              border: Border.all(
+                color: BioLensColors.primary.withValues(alpha: 0.2),
+              ),
             ),
             child: const Row(
               children: [
@@ -530,7 +624,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                 Expanded(
                   child: Text(
                     "BioLens Privacy Layer: Personal credentials are masked in AI pipelines while preserving your original PDF in encrypted storage.",
-                    style: TextStyle(fontSize: 10.5, color: BioLensColors.textSecondary, height: 1.3),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: BioLensColors.textSecondary,
+                      height: 1.3,
+                    ),
                   ),
                 ),
               ],
@@ -542,7 +640,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: BioLensColors.border, width: 1.5)),
+              border: Border(
+                bottom: BorderSide(color: BioLensColors.border, width: 1.5),
+              ),
             ),
             child: const Row(
               children: [
@@ -550,28 +650,44 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                   flex: 3,
                   child: Text(
                     "TEST NAME",
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF4B6B94)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF4B6B94),
+                    ),
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Text(
                     "RESULT",
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF4B6B94)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF4B6B94),
+                    ),
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Text(
                     "UNIT",
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF4B6B94)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF4B6B94),
+                    ),
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Text(
                     "REF. INTERVAL",
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF4B6B94)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF4B6B94),
+                    ),
                   ),
                 ),
               ],
@@ -584,7 +700,12 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
             return Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: BioLensColors.borderLight, width: 1)),
+                border: Border(
+                  bottom: BorderSide(
+                    color: BioLensColors.borderLight,
+                    width: 1,
+                  ),
+                ),
               ),
               child: Row(
                 children: [
@@ -592,7 +713,10 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                     flex: 3,
                     child: Text(
                       bio.name,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -602,7 +726,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
-                        color: isAbnormal ? BioLensColors.warning : BioLensColors.textPrimary,
+                        color: isAbnormal
+                            ? BioLensColors.warning
+                            : BioLensColors.textPrimary,
                       ),
                     ),
                   ),
@@ -610,14 +736,20 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                     flex: 2,
                     child: Text(
                       bio.unit,
-                      style: const TextStyle(fontSize: 11, color: BioLensColors.textSecondary),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: BioLensColors.textSecondary,
+                      ),
                     ),
                   ),
                   Expanded(
                     flex: 2,
                     child: Text(
                       bio.refIntervalText,
-                      style: const TextStyle(fontSize: 11, color: BioLensColors.textMuted),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: BioLensColors.textMuted,
+                      ),
                     ),
                   ),
                 ],
@@ -658,7 +790,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
             Icon(
               icon,
               size: 14,
-              color: isSelected ? BioLensColors.primaryDark : BioLensColors.textPrimary,
+              color: isSelected
+                  ? BioLensColors.primaryDark
+                  : BioLensColors.textPrimary,
             ),
             const SizedBox(width: 4),
             Text(
@@ -666,7 +800,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: isSelected ? BioLensColors.primaryDark : BioLensColors.textPrimary,
+                color: isSelected
+                    ? BioLensColors.primaryDark
+                    : BioLensColors.textPrimary,
               ),
             ),
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
 
@@ -19,7 +20,10 @@ class SwitchedViewOnlyWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFF38BDF8), width: 2), // Blue outline in 14.png
+          border: Border.all(
+            color: const Color(0xFF38BDF8),
+            width: 2,
+          ), // Blue outline in 14.png
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +87,11 @@ class SwitchedViewOnlyWidget extends StatelessWidget {
                     padding: EdgeInsets.only(left: 24),
                     child: Text(
                       "• View Dashboard Stats, Lab Reports, AI Summaries & Biomarker Trends.",
-                      style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: BioLensColors.textSecondary,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                   SizedBox(height: 14),
@@ -107,7 +115,11 @@ class SwitchedViewOnlyWidget extends StatelessWidget {
                     padding: EdgeInsets.only(left: 24),
                     child: Text(
                       "• Uploading reports, setting goals, prompting AI Chat, and generating Doctor QR codes are locked.",
-                      style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: BioLensColors.textSecondary,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                   SizedBox(height: 14),
@@ -131,7 +143,11 @@ class SwitchedViewOnlyWidget extends StatelessWidget {
                     padding: EdgeInsets.only(left: 24),
                     child: Text(
                       "• Personal credentials (Name, Email, Password) are strictly read-only.",
-                      style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary, height: 1.3),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: BioLensColors.textSecondary,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                 ],
@@ -155,7 +171,10 @@ class SwitchedViewOnlyWidget extends StatelessWidget {
                 icon: const Icon(Icons.arrow_upward_rounded, size: 16),
                 label: Text(
                   "Request Privileged Access from ${profile.name.split(' ').first}",
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: BioLensColors.primaryDark,

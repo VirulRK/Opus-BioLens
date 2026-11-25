@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../theme/biolens_theme.dart';
 import '../../widgets/trend_line_chart.dart';
 
@@ -16,9 +17,7 @@ class DoctorViewScreen extends StatelessWidget {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: const BoxDecoration(
-                color: BioLensColors.primaryDark,
-              ),
+              decoration: const BoxDecoration(color: BioLensColors.primaryDark),
               child: Row(
                 children: [
                   Expanded(
@@ -50,14 +49,21 @@ class DoctorViewScreen extends StatelessWidget {
                     onTap: () => Navigator.pop(context),
                     borderRadius: BorderRadius.circular(16),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Text(
                         "Close",
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -79,15 +85,24 @@ class DoctorViewScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xFFD6F5E7),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.2)),
+                        border: Border.all(
+                          color: BioLensColors.primary.withValues(alpha: 0.2),
+                        ),
                       ),
                       child: RichText(
                         text: const TextSpan(
-                          style: TextStyle(fontSize: 11.5, color: BioLensColors.textSecondary, height: 1.35),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: BioLensColors.textSecondary,
+                            height: 1.35,
+                          ),
                           children: [
                             TextSpan(
                               text: "Unbiased Clinical View: ",
-                              style: TextStyle(fontWeight: FontWeight.bold, color: BioLensColors.primaryDark),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: BioLensColors.primaryDark,
+                              ),
                             ),
                             TextSpan(
                               text: "Only verified laboratory measurements, reference ranges, and original source PDFs are displayed here. AI summaries are excluded so clinical judgment remains uninfluenced.",
@@ -123,7 +138,10 @@ class DoctorViewScreen extends StatelessWidget {
                                 ),
                               ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
                                 decoration: BoxDecoration(
                                   color: BioLensColors.mintBackground,
                                   borderRadius: BorderRadius.circular(10),
@@ -139,14 +157,43 @@ class DoctorViewScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const Divider(color: BioLensColors.borderLight, height: 20),
+                          const Divider(
+                            color: BioLensColors.borderLight,
+                            height: 20,
+                          ),
 
-                          _buildDoctorBiomarkerRow("Fasting Blood Glucose", "115 mg/dL", "(Ref: 70–99)", isWarning: true),
-                          _buildDoctorBiomarkerRow("LDL Cholesterol", "142 mg/dL", "(Ref: 0–129)", isWarning: true),
-                          _buildDoctorBiomarkerRow("HDL Cholesterol", "52 mg/dL", "(Ref: 40–90)"),
-                          _buildDoctorBiomarkerRow("Triglycerides", "128 mg/dL", "(Ref: 40–149)"),
-                          _buildDoctorBiomarkerRow("Hemoglobin (Hb)", "14.8 g/dL", "(Ref: 13.5–17.5)"),
-                          _buildDoctorBiomarkerRow("25-OH Vitamin D (First Baseline Test)", "34 ng/mL", "(Ref: 30–100)"),
+                          _buildDoctorBiomarkerRow(
+                            "Fasting Blood Glucose",
+                            "115 mg/dL",
+                            "(Ref: 70–99)",
+                            isWarning: true,
+                          ),
+                          _buildDoctorBiomarkerRow(
+                            "LDL Cholesterol",
+                            "142 mg/dL",
+                            "(Ref: 0–129)",
+                            isWarning: true,
+                          ),
+                          _buildDoctorBiomarkerRow(
+                            "HDL Cholesterol",
+                            "52 mg/dL",
+                            "(Ref: 40–90)",
+                          ),
+                          _buildDoctorBiomarkerRow(
+                            "Triglycerides",
+                            "128 mg/dL",
+                            "(Ref: 40–149)",
+                          ),
+                          _buildDoctorBiomarkerRow(
+                            "Hemoglobin (Hb)",
+                            "14.8 g/dL",
+                            "(Ref: 13.5–17.5)",
+                          ),
+                          _buildDoctorBiomarkerRow(
+                            "25-OH Vitamin D (First Baseline Test)",
+                            "34 ng/mL",
+                            "(Ref: 30–100)",
+                          ),
                         ],
                       ),
                     ),
@@ -187,7 +234,11 @@ class DoctorViewScreen extends StatelessWidget {
           Expanded(
             child: Text(
               name,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: BioLensColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: BioLensColors.textPrimary,
+              ),
             ),
           ),
           RichText(
@@ -198,7 +249,9 @@ class DoctorViewScreen extends StatelessWidget {
                   text: "$value ",
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    color: isWarning ? BioLensColors.warning : BioLensColors.primaryDark,
+                    color: isWarning
+                        ? BioLensColors.warning
+                        : BioLensColors.primaryDark,
                   ),
                 ),
                 TextSpan(

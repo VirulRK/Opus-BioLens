@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/biolens_models.dart';
 
 class BioLensAppState extends ChangeNotifier {
@@ -98,7 +99,9 @@ class BioLensAppState extends ChangeNotifier {
       password: cleanPass,
       email: "${cleanUser.replaceAll(' ', '')}@example.com",
       age: age?.trim().isNotEmpty == true ? age!.trim() : "25",
-      gender: gender?.trim().isNotEmpty == true ? gender!.trim() : "Not Specified",
+      gender: gender?.trim().isNotEmpty == true
+          ? gender!.trim()
+          : "Not Specified",
       weight: weight?.trim().isNotEmpty == true ? weight!.trim() : "65",
       profileImage: profileImage,
     );
@@ -197,7 +200,7 @@ class BioLensAppState extends ChangeNotifier {
         "Most of your organ function and blood count markers are healthy and within the laboratory reference intervals.",
         "Your Fasting Blood Glucose (115 mg/dL) and LDL Cholesterol (142 mg/dL) are moderately above the standard reference range.",
         "Compared with your June and August 2026 reports, Fasting Glucose shows a gradual upward trend that responds well to early dietary and activity adjustments.",
-        "Mildly elevated fasting glucose (100–125 mg/dL) can sometimes be associated with reduced insulin sensitivity, high-glycemic evening meals, or recent stress."
+        "Mildly elevated fasting glucose (100–125 mg/dL) can sometimes be associated with reduced insulin sensitivity, high-glycemic evening meals, or recent stress.",
       ],
       biomarkers: [
         BiomarkerData(
@@ -468,7 +471,12 @@ class BioLensAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateDependentProfile(String id, String newName, String newDob, String newRel) {
+  void updateDependentProfile(
+    String id,
+    String newName,
+    String newDob,
+    String newRel,
+  ) {
     final index = _familyProfiles.indexWhere((p) => p.id == id);
     if (index != -1) {
       _familyProfiles[index].name = newName;

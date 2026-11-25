@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/biolens_models.dart';
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
@@ -34,7 +35,8 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
   }
 
   void _handleSubmitTicket() {
-    if (_subjectCtrl.text.trim().isEmpty || _queryCtrl.text.trim().isEmpty) return;
+    if (_subjectCtrl.text.trim().isEmpty || _queryCtrl.text.trim().isEmpty)
+      return;
 
     widget.appState.submitSupportTicket(_subjectCtrl.text, _queryCtrl.text);
     _subjectCtrl.clear();
@@ -42,7 +44,9 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text("Support ticket submitted! A system admin will review it."),
+        content: Text(
+          "Support ticket submitted! A system admin will review it.",
+        ),
         backgroundColor: BioLensColors.primaryDark,
         behavior: SnackBarBehavior.floating,
       ),
@@ -75,7 +79,11 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.headset_mic_outlined, size: 20, color: BioLensColors.primaryDark),
+                    Icon(
+                      Icons.headset_mic_outlined,
+                      size: 20,
+                      color: BioLensColors.primaryDark,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       "Customer Support & Rating",
@@ -96,7 +104,11 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                       color: BioLensColors.mintBackground,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.close, size: 18, color: BioLensColors.textSecondary),
+                    child: const Icon(
+                      Icons.close,
+                      size: 18,
+                      color: BioLensColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -116,7 +128,9 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: BioLensColors.primary.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,17 +148,27 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                             controller: _subjectCtrl,
                             decoration: InputDecoration(
                               hintText: "Subject (e.g., OCR value check)",
-                              hintStyle: const TextStyle(fontSize: 12, color: BioLensColors.textMuted),
+                              hintStyle: const TextStyle(
+                                fontSize: 12,
+                                color: BioLensColors.textMuted,
+                              ),
                               filled: true,
                               fillColor: BioLensColors.mintBackground,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(color: BioLensColors.border),
+                                borderSide: const BorderSide(
+                                  color: BioLensColors.border,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(color: BioLensColors.border),
+                                borderSide: const BorderSide(
+                                  color: BioLensColors.border,
+                                ),
                               ),
                             ),
                           ),
@@ -154,31 +178,50 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                             maxLines: 2,
                             decoration: InputDecoration(
                               hintText: "Describe how our team can help...",
-                              hintStyle: const TextStyle(fontSize: 12, color: BioLensColors.textMuted),
+                              hintStyle: const TextStyle(
+                                fontSize: 12,
+                                color: BioLensColors.textMuted,
+                              ),
                               filled: true,
                               fillColor: BioLensColors.mintBackground,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(color: BioLensColors.border),
+                                borderSide: const BorderSide(
+                                  color: BioLensColors.border,
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(color: BioLensColors.border),
+                                borderSide: const BorderSide(
+                                  color: BioLensColors.border,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 12),
                           ElevatedButton.icon(
                             onPressed: _handleSubmitTicket,
-                            icon: const Icon(Icons.arrow_forward_rounded, size: 14),
+                            icon: const Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 14,
+                            ),
                             label: const Text(
                               "Submit Ticket",
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: BioLensColors.primaryDark,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(18),
                               ),
@@ -190,7 +233,9 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                     const SizedBox(height: 18),
 
                     // Resolved Tickets List
-                    ...state.supportTickets.map((t) => _buildTicketCard(context, state, t)),
+                    ...state.supportTickets.map(
+                      (t) => _buildTicketCard(context, state, t),
+                    ),
                   ],
                 ),
               ),
@@ -235,7 +280,9 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: ticket.isResolved ? BioLensColors.primaryLight : BioLensColors.attentionLight,
+                  color: ticket.isResolved
+                      ? BioLensColors.primaryLight
+                      : BioLensColors.attentionLight,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -243,7 +290,9 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: ticket.isResolved ? BioLensColors.primaryDark : BioLensColors.attention,
+                    color: ticket.isResolved
+                        ? BioLensColors.primaryDark
+                        : BioLensColors.attention,
                   ),
                 ),
               ),
@@ -300,7 +349,9 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                         });
                       },
                       child: Icon(
-                        starIndex <= _pendingStarRating ? Icons.star : Icons.star_border,
+                        starIndex <= _pendingStarRating
+                            ? Icons.star
+                            : Icons.star_border,
                         color: BioLensColors.warning,
                         size: 20,
                       ),
@@ -312,17 +363,27 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                     state.rateSupportTicket(ticket.id, _pendingStarRating);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text("Thank you! You rated ${ticket.id} $_pendingStarRating stars."),
+                        content: Text(
+                          "Thank you! You rated ${ticket.id} $_pendingStarRating stars.",
+                        ),
                         backgroundColor: BioLensColors.primaryDark,
                       ),
                     );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: BioLensColors.primaryDark,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  child: const Text("Submit Rating", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    "Submit Rating",
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),

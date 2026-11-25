@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../state/app_state.dart';
 import '../theme/biolens_theme.dart';
 import '../widgets/app_header.dart';
@@ -54,10 +55,14 @@ class MainShell extends StatelessWidget {
                 // Persistent Top Header Bar
                 AppHeaderWidget(
                   appState: appState,
-                  onOpenNotifications: () => NotificationsModalSheet.show(context),
-                  onOpenSupport: () => CustomerSupportModal.show(context, appState),
-                  onOpenSettings: () => SettingsModalSheet.show(context, appState),
-                  onOpenProfile: () => ProfileDetailModalSheet.show(context, appState),
+                  onOpenNotifications: () =>
+                      NotificationsModalSheet.show(context),
+                  onOpenSupport: () =>
+                      CustomerSupportModal.show(context, appState),
+                  onOpenSettings: () =>
+                      SettingsModalSheet.show(context, appState),
+                  onOpenProfile: () =>
+                      ProfileDetailModalSheet.show(context, appState),
                 ),
 
                 // Active Tab Screen Content

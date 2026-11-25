@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../../state/app_state.dart';
 import '../../theme/biolens_theme.dart';
 
 class GoalSettingModal extends StatefulWidget {
   final BioLensAppState appState;
 
-  const GoalSettingModal({
-    super.key,
-    required this.appState,
-  });
+  const GoalSettingModal({super.key, required this.appState});
 
   static void show(BuildContext context, BioLensAppState state) {
     showModalBottomSheet(
@@ -115,7 +113,11 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                       color: BioLensColors.mintBackground,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.close, size: 18, color: BioLensColors.textSecondary),
+                    child: const Icon(
+                      Icons.close,
+                      size: 18,
+                      color: BioLensColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -137,7 +139,9 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
               decoration: BoxDecoration(
                 color: BioLensColors.mintBackground,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: BioLensColors.primary.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: BioLensColors.primary.withValues(alpha: 0.3),
+                ),
               ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -179,10 +183,14 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _selectedOption == 0 ? BioLensColors.mintBackground : Colors.white,
+                  color: _selectedOption == 0
+                      ? BioLensColors.mintBackground
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: _selectedOption == 0 ? BioLensColors.primary : BioLensColors.border,
+                    color: _selectedOption == 0
+                        ? BioLensColors.primary
+                        : BioLensColors.border,
                     width: _selectedOption == 0 ? 1.5 : 1,
                   ),
                 ),
@@ -201,7 +209,10 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: BioLensColors.primaryDark,
                             borderRadius: BorderRadius.circular(8),
@@ -220,7 +231,10 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                     const SizedBox(height: 4),
                     const Text(
                       "Uses Asiri Health Lab's normal upper boundary extracted via OCR (≤ 99 mg/dL).",
-                      style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: BioLensColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -239,10 +253,14 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: _selectedOption == 1 ? BioLensColors.mintBackground : Colors.white,
+                  color: _selectedOption == 1
+                      ? BioLensColors.mintBackground
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: _selectedOption == 1 ? BioLensColors.primary : BioLensColors.border,
+                    color: _selectedOption == 1
+                        ? BioLensColors.primary
+                        : BioLensColors.border,
                     width: _selectedOption == 1 ? 1.5 : 1,
                   ),
                 ),
@@ -260,7 +278,10 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                     SizedBox(height: 4),
                     Text(
                       "Enter a personalized numerical goal recommended by your physician.",
-                      style: TextStyle(fontSize: 12, color: BioLensColors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: BioLensColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -290,14 +311,21 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: BioLensColors.mintBackground,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: BioLensColors.border),
+                            borderSide: const BorderSide(
+                              color: BioLensColors.border,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: BioLensColors.border),
+                            borderSide: const BorderSide(
+                              color: BioLensColors.border,
+                            ),
                           ),
                         ),
                       ),
@@ -323,14 +351,21 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: BioLensColors.mintBackground,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: BioLensColors.border),
+                            borderSide: const BorderSide(
+                              color: BioLensColors.border,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: BioLensColors.border),
+                            borderSide: const BorderSide(
+                              color: BioLensColors.border,
+                            ),
                           ),
                         ),
                       ),
