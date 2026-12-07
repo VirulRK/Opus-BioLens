@@ -2,13 +2,16 @@ name: BioLens Flutter CI
 
 on:
   push:
-    branches: [main, 'feat/**']
+    branches: [main, 'feat/**', 'fix/**']
   pull_request:
     branches: [main]
 
 jobs:
   analyze_and_test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: User Mobile App
     steps:
       - uses: actions/checkout@v4
 

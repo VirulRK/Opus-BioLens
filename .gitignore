@@ -1,2 +1,34 @@
-.vscode
+# OS & Editor files
 .DS_Store
+**/.DS_Store
+Thumbs.db
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+.widget_preview/
+**/.widget_preview/
+.github/modernize/
+
+# Flutter / Dart / Gradle / Xcode build artifacts
+**/.dart_tool/
+**/build/
+**/.gradle/
+**/.kotlin/
+**/android/local.properties
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/ephemeral/
+**/macos/Flutter/ephemeral/
+**/GeneratedPluginRegistrant.java
+**/GeneratedPluginRegistrant.h
+**/GeneratedPluginRegistrant.m
+
+# Backend (Python) & Web (Node)
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+**/node_modules/
+.env
+**/.env
