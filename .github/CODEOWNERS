@@ -1,0 +1,20 @@
+# Replace @handles with each team member's GitHub username after repo setup
+/User\ Mobile\ App/lib/core/                @virul-leader
+/User\ Mobile\ App/lib/shell/               @virul-leader
+/User\ Mobile\ App/lib/features/home/       @virul-leader
+/User\ Mobile\ App/test/features/home/      @virul-leader
+/.github/                                   @virul-leader
+
+/User\ Mobile\ App/lib/features/reports/    @vidath-reports
+/User\ Mobile\ App/test/features/reports/   @vidath-reports
+
+/User\ Mobile\ App/lib/features/auth/       @raneesha-ai
+/User\ Mobile\ App/lib/features/chat/       @raneesha-ai
+/User\ Mobile\ App/test/features/auth/      @raneesha-ai
+/User\ Mobile\ App/test/features/chat/      @raneesha-ai
+
+/User\ Mobile\ App/lib/features/doctor_share/   @sandun-doctor-share
+/User\ Mobile\ App/test/features/doctor_share/  @sandun-doctor-share
+
+/User\ Mobile\ App/lib/features/family/     @anuththara-family
+/User\ Mobile\ App/test/features/family/    @anuththara-family
