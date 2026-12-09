@@ -1,0 +1,402 @@
+import type {
+  AvatarPreset,
+  ChatMessageModel,
+  DoctorSharePassModel,
+  FamilyProfileModel,
+  HealthGoalModel,
+  LabReportModel,
+  NotificationItemModel,
+  SupportTicketModel,
+  TrajectorySeries,
+  UserProfileModel,
+} from '../types/biolens';
+
+export const AVATAR_PRESETS: AvatarPreset[] = [
+  { key: 'preset_wellness', label: 'Wellness', icon: 'spa', color: '#0E7A50' },
+  { key: 'preset_athlete', label: 'Runner', icon: 'run', color: '#0284C7' },
+  { key: 'preset_vitality', label: 'Heart Care', icon: 'heart', color: '#DC2626' },
+  { key: 'preset_calm', label: 'Zen / Mind', icon: 'zen', color: '#7C3AED' },
+  { key: 'preset_smile', label: 'Joy', icon: 'smile', color: '#EA580C' },
+];
+
+export const SEED_ACCOUNTS: UserProfileModel[] = [
+  { fullName: 'Randinu Perera', username: 'randinu', password: 'password123', email: 'randinu@example.com', age: '28', gender: 'Male', weight: '68', profileImage: null },
+  { fullName: 'Kamala Perera', username: 'kamala_p', password: 'password123', email: 'kamala@example.com', age: '56', gender: 'Female', weight: '62', profileImage: null },
+  { fullName: 'Sunil Perera', username: 'sunil_p', password: 'password123', email: 'sunil@example.com', age: '60', gender: 'Male', weight: '74', profileImage: null },
+  { fullName: 'Nimal Perera', username: 'nimal_p', password: 'password123', email: 'nimal@example.com', age: '25', gender: 'Male', weight: '70', profileImage: null },
+  { fullName: 'Seeya Perera', username: 'seeya_p', password: 'password123', email: 'seeya@example.com', age: '84', gender: 'Male', weight: '65', profileImage: null },
+  { fullName: 'Dilini Senanayake', username: 'dilini_s', password: 'password123', email: 'dilini@example.com', age: '29', gender: 'Female', weight: '58', profileImage: null },
+  { fullName: 'Anura Fernando', username: 'anura_f', password: 'password123', email: 'anura@example.com', age: '52', gender: 'Male', weight: '72', profileImage: null },
+  { fullName: 'Kavindi Wickramasinghe', username: 'kavindi_w', password: 'password123', email: 'kavindi@example.com', age: '27', gender: 'Female', weight: '54', profileImage: null },
+  { fullName: 'Kasun Jayawardena', username: 'kasun_j', password: 'password123', email: 'kasun@example.com', age: '31', gender: 'Male', weight: '75', profileImage: null },
+  { fullName: 'Malkanthi Silva', username: 'malkanthi_s', password: 'password123', email: 'malkanthi@example.com', age: '58', gender: 'Female', weight: '60', profileImage: null },
+  { fullName: 'Ruwan Silva', username: 'ruwan_s', password: 'password123', email: 'ruwan@example.com', age: '34', gender: 'Male', weight: '69', profileImage: null },
+];
+
+export const INITIAL_REPORTS: LabReportModel[] = [
+  {
+    id: 'REP-01',
+    title: 'Comprehensive Metabolic & Lipid Panel',
+    labName: 'Asiri Health Laboratories',
+    date: '26 OCT 2026',
+    source: 'Lab Delivered',
+    abnormalCount: 2,
+    totalBiomarkers: 6,
+    isProcessing: false,
+    isAiAnalyzed: true,
+    hasAiAnalysisFailed: false,
+    aiSummaryBullets: [
+      'Most of your organ function and blood count markers are healthy and within the laboratory reference intervals.',
+      'Your Fasting Blood Glucose (115 mg/dL) and LDL Cholesterol (142 mg/dL) are moderately above the standard reference range.',
+      'Compared with your August report, Fasting Glucose shows a gradual upward trend.',
+    ],
+    biomarkers: [
+      { name: 'Fasting Glucose', value: 115, unit: 'mg/dL', refMin: 70, refMax: 99, refIntervalText: '70 - 99', isHigh: true, isLow: false },
+      { name: 'LDL Cholesterol', value: 142, unit: 'mg/dL', refMin: 0, refMax: 129, refIntervalText: '0 - 129', isHigh: true, isLow: false },
+      { name: 'HDL Cholesterol', value: 52, unit: 'mg/dL', refMin: 40, refMax: 90, refIntervalText: '40 - 90', isHigh: false, isLow: false },
+      { name: 'Triglycerides', value: 128, unit: 'mg/dL', refMin: 40, refMax: 149, refIntervalText: '40 - 149', isHigh: false, isLow: false },
+      { name: 'Hemoglobin (Hb)', value: 14.8, unit: 'g/dL', refMin: 13.5, refMax: 17.5, refIntervalText: '13.5 - 17.5', isHigh: false, isLow: false },
+      { name: '25-OH Vitamin D', value: 34, unit: 'ng/mL', refMin: 30, refMax: 100, refIntervalText: '30 - 100', isHigh: false, isLow: false },
+    ],
+  },
+  {
+    id: 'REP-02',
+    title: 'Fasting Blood Glucose & Full Blood Count',
+    labName: 'Nawaloka Metropolis Laboratory',
+    date: '23 OCT 2026',
+    source: 'Manual Upload',
+    abnormalCount: 1,
+    totalBiomarkers: 4,
+    isProcessing: false,
+    isAiAnalyzed: true,
+    hasAiAnalysisFailed: false,
+    aiSummaryBullets: [
+      'Fasting blood glucose measured at 108 mg/dL, slightly elevated compared to normal baseline.',
+      'Platelet and red cell indices are completely healthy.',
+    ],
+    biomarkers: [
+      { name: 'Fasting Glucose', value: 108, unit: 'mg/dL', refMin: 70, refMax: 99, refIntervalText: '70 - 99', isHigh: true, isLow: false },
+      { name: 'Hemoglobin (Hb)', value: 14.6, unit: 'g/dL', refMin: 13.5, refMax: 17.5, refIntervalText: '13.5 - 17.5', isHigh: false, isLow: false },
+    ],
+  },
+  {
+    id: 'REP-03',
+    title: 'Cardiac Risk Biomarker Assessment',
+    labName: 'Lanka Hospitals Diagnostics',
+    date: '14 SEP 2026',
+    source: 'Lab Delivered',
+    abnormalCount: 0,
+    totalBiomarkers: 3,
+    isProcessing: false,
+    isAiAnalyzed: true,
+    hasAiAnalysisFailed: false,
+    aiSummaryBullets: ['High-sensitivity CRP and homocysteine levels are optimal.'],
+    biomarkers: [
+      { name: 'hs-CRP', value: 1.1, unit: 'mg/L', refMin: 0.0, refMax: 3.0, refIntervalText: '0.0 - 3.0', isHigh: false, isLow: false },
+    ],
+  },
+  {
+    id: 'REP-04',
+    title: 'Routine Thyroid & Liver Function Panel',
+    labName: 'Durdans Hospital Laboratory',
+    date: '18 JUN 2026',
+    source: 'Lab Delivered',
+    abnormalCount: 0,
+    totalBiomarkers: 5,
+    isProcessing: false,
+    isAiAnalyzed: true,
+    hasAiAnalysisFailed: false,
+    aiSummaryBullets: [
+      'All 5 biomarkers within normal laboratory thresholds.',
+      'Thyroid stimulating hormone (TSH) and liver enzymes show optimal stability.',
+    ],
+    biomarkers: [
+      { name: 'TSH', value: 2.1, unit: 'uIU/mL', refMin: 0.4, refMax: 4.2, refIntervalText: '0.4 - 4.2', isHigh: false, isLow: false },
+      { name: 'ALT (SGPT)', value: 28, unit: 'U/L', refMin: 7, refMax: 56, refIntervalText: '7 - 56', isHigh: false, isLow: false },
+    ],
+  },
+  {
+    id: 'REP-05',
+    title: 'Handwritten Clinical Notes & Referral',
+    labName: 'General Hospital Diagnostics',
+    date: '02 MAY 2026',
+    source: 'Manual Upload',
+    abnormalCount: 0,
+    totalBiomarkers: 0,
+    isProcessing: false,
+    isAiAnalyzed: false,
+    hasAiAnalysisFailed: true,
+    aiSummaryBullets: [
+      'AI OCR parsing failed due to low contrast, heavy handwriting blur, or non-standard format.',
+      'Please re-upload a clear high-resolution digital copy or certified PDF.',
+    ],
+    biomarkers: [],
+  },
+];
+
+export const INITIAL_GOALS: HealthGoalModel[] = [
+  {
+    biomarkerName: 'Fasting Blood Glucose',
+    startValue: 126.0,
+    currentValue: 115.0,
+    targetValue: 99.0,
+    targetDate: 'Dec 2026',
+    unit: 'mg/dL',
+  },
+];
+
+export const INITIAL_PINNED_BIOMARKERS: string[] = [
+  'Fasting Glucose',
+  'LDL Cholesterol',
+  'Hemoglobin (Hb)',
+  '25-OH Vitamin D',
+];
+
+export const INITIAL_TRAJECTORY_BIOMARKERS: string[] = [
+  'Fasting Blood Glucose',
+  'LDL Cholesterol',
+  'Hemoglobin',
+  '25-OH Vitamin D',
+];
+
+export const TRAJECTORY_SERIES: Record<string, TrajectorySeries> = {
+  'Fasting Blood Glucose': {
+    title: 'Fasting Blood Glucose Trajectory',
+    values: [126.0, 102.0, 108.0, 115.0],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 70.0,
+    refMax: 99.0,
+    refText: 'Ref: 70–99 mg/dL',
+    unit: 'mg/dL',
+    direction: 'Upward (+6.5%)',
+    netChange: '+6.5%',
+  },
+  'LDL Cholesterol': {
+    title: 'LDL Cholesterol Trajectory',
+    values: [168.0, 155.0, 148.0, 142.0],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 0.0,
+    refMax: 129.0,
+    refText: 'Ref: 0–129 mg/dL',
+    unit: 'mg/dL',
+    direction: 'Improving (Down -15.5%)',
+    netChange: '-15.5%',
+  },
+  Hemoglobin: {
+    title: 'Hemoglobin (Hb) Trajectory',
+    values: [13.8, 14.1, 14.5, 14.8],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 13.5,
+    refMax: 17.5,
+    refText: 'Ref: 13.5–17.5 g/dL',
+    unit: 'g/dL',
+    direction: 'Optimal & Stable',
+    netChange: '+7.2%',
+  },
+  '25-OH Vitamin D': {
+    title: '25-OH Vitamin D Trajectory',
+    values: [22.0, 26.0, 31.0, 34.0],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 30.0,
+    refMax: 100.0,
+    refText: 'Ref: 30–100 ng/mL',
+    unit: 'ng/mL',
+    direction: 'Improving (+54.5%)',
+    netChange: '+54.5%',
+  },
+  'HDL Cholesterol': {
+    title: 'HDL Cholesterol Trajectory',
+    values: [44.0, 47.0, 50.0, 52.0],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 40.0,
+    refMax: 90.0,
+    refText: 'Ref: 40–90 mg/dL',
+    unit: 'mg/dL',
+    direction: 'Improving (+18.2%)',
+    netChange: '+18.2%',
+  },
+  Triglycerides: {
+    title: 'Triglycerides Trajectory',
+    values: [158.0, 146.0, 135.0, 128.0],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 40.0,
+    refMax: 149.0,
+    refText: 'Ref: 40–149 mg/dL',
+    unit: 'mg/dL',
+    direction: 'Improving (Down -19.0%)',
+    netChange: '-19.0%',
+  },
+  HbA1c: {
+    title: 'HbA1c Trajectory',
+    values: [6.4, 6.3, 6.2, 6.1],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 4.0,
+    refMax: 5.6,
+    refText: 'Ref: 4.0–5.6 %',
+    unit: '%',
+    direction: 'Improving (Down -4.7%)',
+    netChange: '-4.7%',
+  },
+  TSH: {
+    title: 'TSH Trajectory',
+    values: [2.4, 2.3, 2.2, 2.1],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 0.4,
+    refMax: 4.2,
+    refText: 'Ref: 0.4–4.2 uIU/mL',
+    unit: 'uIU/mL',
+    direction: 'Optimal & Stable',
+    netChange: '-12.5%',
+  },
+  'ALT (SGPT)': {
+    title: 'ALT (SGPT) Trajectory',
+    values: [34.0, 31.0, 29.0, 28.0],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 7.0,
+    refMax: 56.0,
+    refText: 'Ref: 7–56 U/L',
+    unit: 'U/L',
+    direction: 'Optimal & Stable',
+    netChange: '-17.6%',
+  },
+  'hs-CRP': {
+    title: 'hs-CRP Trajectory',
+    values: [1.8, 1.5, 1.3, 1.1],
+    labels: ['12 Apr', '18 Jun', '20 Aug', '26 Oct'],
+    refMin: 0.0,
+    refMax: 3.0,
+    refText: 'Ref: 0.0–3.0 mg/L',
+    unit: 'mg/L',
+    direction: 'Improving (-38.9%)',
+    netChange: '-38.9%',
+  },
+};
+
+export const CLINICAL_CATEGORIES: Record<string, string[]> = {
+  'Lipid Profile': ['LDL Cholesterol', 'HDL Cholesterol', 'Triglycerides'],
+  'Metabolic Panel': ['Fasting Blood Glucose', 'HbA1c'],
+  'Full Blood Count': ['Hemoglobin', 'Platelets'],
+  'Thyroid & Liver': ['TSH', 'ALT (SGPT)'],
+  'Vitamins & Minerals': ['25-OH Vitamin D'],
+};
+
+export const INITIAL_CHAT_MESSAGES: ChatMessageModel[] = [
+  {
+    isUser: true,
+    text: 'What changed between my August and October reports, and what Sri Lankan meals can help?',
+    contextReport: 'Metabolic & Lipid Panel (14 Oct 2026)',
+  },
+  {
+    isUser: false,
+    text: 'Comparing your August 2026 and October 2026 reports:',
+    comparisonBullets: [
+      'Fasting Glucose: Increased from 108 → 115 mg/dL (+6.5%).',
+      'Triglycerides: Improved from 135 → 128 mg/dL (Normal).',
+    ],
+    mealTip: 'Choose red nadu rice, kurakkan, gotukola mallum, and dhal while limiting deep-fried short eats.',
+    hasDisclaimer: true,
+  },
+];
+
+export const INITIAL_DOCTOR_PASSES: DoctorSharePassModel[] = [
+  {
+    id: 'PASS-01',
+    token: 'TOKEN #BL-84A-992',
+    reportsCount: 2,
+    expiryText: 'Expires in 24 Hours',
+    timeRemaining: 'Active — 42 mins remaining',
+    isRevoked: false,
+    shortUrl: 'biolens.lk/dr/BL-84A',
+    otp: 'BL84-K9X2',
+    reportTitles: [
+      'Comprehensive Metabolic & Lipid Panel',
+      'Fasting Blood Glucose & Full Blood Count',
+    ],
+  },
+];
+
+export const INITIAL_FAMILY_PROFILES: FamilyProfileModel[] = [
+  {
+    id: 'FAM-01',
+    name: 'Kamala Perera',
+    relationship: 'Mother',
+    role: 'privileged',
+    username: 'kamala_p',
+    iHaveAccess: false,
+    hasAccessToMe: true,
+  },
+  {
+    id: 'FAM-02',
+    name: 'Sunil Perera',
+    relationship: 'Father',
+    role: 'viewOnly',
+    username: 'sunil_p',
+    iHaveAccess: false,
+    hasAccessToMe: true,
+  },
+  {
+    id: 'FAM-03',
+    name: 'Seeya Perera',
+    relationship: 'Grandfather',
+    role: 'viewOnly',
+    dob: '1942-07-19',
+    gender: 'Male',
+    username: 'seeya_p',
+    iHaveAccess: true,
+    hasAccessToMe: false,
+  },
+];
+
+export const INITIAL_NOTIFICATIONS: NotificationItemModel[] = [
+  {
+    id: 'NOTIF-01',
+    iconType: 'labReport',
+    title: 'New Lab Report Received',
+    subtitle: "Asiri Health delivered 'Comprehensive Metabolic Panel'.",
+    time: '10 mins ago',
+    isRead: false,
+  },
+  {
+    id: 'NOTIF-02',
+    iconType: 'aiAnalysis',
+    title: 'AI Health Analysis Ready',
+    subtitle: 'Plain-language summary & biomarker ranges are prepared.',
+    time: '15 mins ago',
+    isRead: false,
+  },
+  {
+    id: 'NOTIF-03',
+    iconType: 'familyRequest',
+    title: 'Family Access Request',
+    subtitle: 'Nimal Perera (Brother) requested Privileged Access.',
+    time: '2 hours ago',
+    isRead: true,
+  },
+  {
+    id: 'NOTIF-04',
+    iconType: 'doctorQr',
+    title: 'Doctor QR Link Viewed',
+    subtitle: 'Dr. Perera accessed Session #1 (Audit logged).',
+    time: 'Yesterday',
+    isRead: true,
+  },
+];
+
+export const INITIAL_SUPPORT_TICKETS: SupportTicketModel[] = [
+  {
+    id: 'TKT-2049',
+    subject: 'Question about Nawaloka lab PDF OCR unit conversion',
+    query: 'The glucose readings in Nawaloka reports are displayed in mg/dL.',
+    isResolved: true,
+    adminReply: 'Hello Randinu! Our team verified the unit mapping for Nawaloka Metropolis reports (mg/dL). Your trend graph is now calibrated.',
+    userRating: 5,
+  },
+  {
+    id: 'TKT-2088',
+    subject: 'Adding a second dependent profile for my grandmother',
+    query: 'Can I manage two elderly dependents without phone numbers?',
+    isResolved: true,
+    adminReply: "You can add multiple dependent sub-profiles under Family -> '+ Add / Invite' -> 'Create Child Profile' without needing an email address.",
+    userRating: null,
+  },
+];
