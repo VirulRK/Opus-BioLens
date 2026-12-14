@@ -1,0 +1,538 @@
+"""Automated verification suite for BioLens OCR + PII Service (Azure Document Intelligence + PyMuPDF)."""
+from __future__ import annotations
+
+from unittest.mock import patch
+
+import cv2
+import fitz
+import numpy as np
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.main import app
+from app.pipeline import ingest as ingest_mod
+from app.pipeline.azure_doc_intel import parse_azure_layout_result
+from app.pipeline.masker import collect_document_pii_and_context, mask_line
+from app.pipeline.ocr import OCRToken, deduplicate_overlapping_tokens
+from app.pipeline.orchestrator import _evaluate_retake_guard, _extract_local_lab_origin
+from app.pipeline.preprocess import _to_ink_gray, assess_quality, suppress_colored_watermarks
+from app.schemas import PageDiagnostic, ProblemRegion, TokenBox
+from app.services.ai_service import normalize_report_date_iso, parse_reference_bounds
+
+client = TestClient(app)
+
+
+def _make_dummy_pdf(
+    lines: list[tuple[str, tuple[float, float, float]] | str],
+    password: str | None = None,
+    add_ink_annotation: bool = False,
+) -> bytes:
+    doc = fitz.open()
+    pg = doc.new_page(width=595, height=842)
+    y = 60
+    for item in lines:
+        if isinstance(item, tuple):
+            ln, color = item
+        else:
+            ln, color = item, (0, 0, 0)
+        pg.insert_text((50, y), ln, color=color)
+        y += 22
+    if add_ink_annotation:
+        pg.add_ink_annot([[(320, 420), (360, 445), (410, 415), (455, 455)]])
+    if password:
+        data = doc.tobytes(
+            encryption=fitz.PDF_ENCRYPT_AES_256,
+            user_pw=password,
+            owner_pw=password,
+        )
+    else:
+        data = doc.tobytes()
+    doc.close()
+    return data
+
+
+def _render_crisp_lab_image(width: int = 1200, height: int = 1600) -> np.ndarray:
+    """Create a crisp synthetic lab report image with black, red, and blue printed text."""
+    img = np.full((height, width, 3), 252, dtype=np.uint8)
+    cv2.putText(img, "ASIRI HEALTH LABORATORIES", (80, 120), cv2.FONT_HERSHEY_SIMPLEX, 1.4, (190, 60, 15), 3, cv2.LINE_AA)
+    cv2.putText(img, "Report Date: 14/03/2026", (80, 210), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (25, 25, 25), 2, cv2.LINE_AA)
+    cv2.putText(img, "Hemoglobin        14.2   g/dL    13.0 - 17.0", (80, 340), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (25, 25, 25), 2, cv2.LINE_AA)
+    cv2.putText(img, "Fasting Glucose", (80, 420), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (25, 25, 25), 2, cv2.LINE_AA)
+    cv2.putText(img, "185 H", (420, 420), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (20, 20, 215), 2, cv2.LINE_AA)
+    cv2.putText(img, "mg/dL   70 - 99", (560, 420), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (25, 25, 25), 2, cv2.LINE_AA)
+    return img
+
+
+def test_medical_digital_pdf_zero_pii_colored_text_and_always_passes_quality():
+    pdf_bytes = _make_dummy_pdf(
+        [
+            ("ASIRI HOSPITAL MATARA (PVT) LTD.", (0.05, 0.25, 0.75)),
+            ("26, Esplanade Road, Uyanwatta, Matara", (0, 0, 0)),
+            ("Email: matara@asiri.lk   Tel: +94 41 439 0857", (0, 0, 0)),
+            ("Report Date: 14/03/2026", (0, 0, 0)),
+            ("Patient Name: MR KASUN PERERA   Sex: Male", (0, 0, 0)),
+            ("NIC: 199813204567", (0, 0, 0)),
+            ("Hemoglobin   13.5   g/dL   13.0 - 17.0", (0, 0, 0)),
+            ("Fasting Glucose   185 H   mg/dL   70 - 99", (0.85, 0.05, 0.05)),
+        ],
+        add_ink_annotation=True,
+    )
+    res = client.post(
+        "/reports/extract",
+        files={"file": ("cbc.pdf", pdf_bytes, "application/pdf")},
+        data={"include_previews": "true"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["ocr_engine"].startswith("pymupdf-native")
+    assert body["is_medical_report"] is True
+    assert body["quality_decision"] == "accepted"
+    assert body["retake_reason"] is None
+    assert "ownership" not in body
+    assert "ASIRI" in (body["lab_origin"]["lab_name"] or "").upper()
+    assert body["lab_origin"]["email"] == "matara@asiri.lk"
+    assert body["lab_origin"]["test_date_iso"] == "2026-03-14"
+    payload_text = "\n".join(r["text"] for r in body["ai_payload"]["masked_rows"])
+    assert "KASUN" not in payload_text.upper()
+    assert "199813204567" not in payload_text
+    assert "Hemoglobin" in payload_text and "13.5" in payload_text
+    assert "Fasting Glucose" in payload_text and "185" in payload_text
+    assert "retake_reason" not in body["ai_payload"]
+    assert "warnings" not in body["ai_payload"]
+
+
+def test_photo_requires_azure_doc_intel_no_local_fallback():
+    img = _render_crisp_lab_image()
+    ok, png_buf = cv2.imencode(".png", img)
+    assert ok
+    unconfigured = Settings(azure_doc_intel_endpoint="", azure_doc_intel_key="")
+    with patch.object(ingest_mod, "settings", unconfigured):
+        res = client.post(
+            "/reports/extract",
+            files={"file": ("photo.png", png_buf.tobytes(), "image/png")},
+        )
+    assert res.status_code == 503
+    assert res.json()["error"] == "azure_doc_intel_not_configured"
+
+
+def test_colored_printed_text_preserved_on_photos_while_pastel_watermark_removed():
+    img = _render_crisp_lab_image()
+    cv2.rectangle(img, (80, 900), (450, 1020), (235, 210, 240), -1)
+
+    cleaned = suppress_colored_watermarks(img)
+    ink_gray = _to_ink_gray(cleaned)
+
+    assert float(np.mean(cleaned[920:1000, 120:400])) > 250.0
+    assert float(np.min(ink_gray[385:430, 415:520])) < 60.0
+    assert float(np.min(ink_gray[75:130, 80:700])) < 60.0
+
+
+def test_strict_photo_quality_gate_rejects_blurry_dark_too_light_and_faded():
+    crisp = _render_crisp_lab_image()
+    q_crisp = assess_quality(crisp, strict=True)
+    assert "image_blurry" not in q_crisp.warnings
+    assert "image_low_light" not in q_crisp.warnings
+    assert "image_too_light" not in q_crisp.warnings
+    assert "image_low_contrast" not in q_crisp.warnings
+
+    heavy_blur = cv2.GaussianBlur(crisp, (13, 13), 4.0)
+    try:
+        assess_quality(heavy_blur, strict=True)
+        assert False, "Expected heavy blur to raise ReportError"
+    except Exception as exc:
+        assert getattr(exc, "code", None) == "image_too_blurry"
+
+    mod_blur = cv2.GaussianBlur(crisp, (5, 5), 1.6)
+    q_blur = assess_quality(mod_blur, strict=True)
+    assert "image_blurry" in q_blur.warnings
+
+    dark = np.clip(crisp.astype(np.float32) * 0.38, 0, 255).astype(np.uint8)
+    q_dark = assess_quality(dark, strict=True)
+    assert "image_low_light" in q_dark.warnings
+
+    washed = np.clip(240 + (crisp.astype(np.float32) - 240) * 0.30, 0, 255).astype(np.uint8)
+    q_washed = assess_quality(washed, strict=True)
+    assert "image_too_light" in q_washed.warnings or "image_low_contrast" in q_washed.warnings
+
+
+def test_photo_azure_e2e_crisp_passes_and_blurry_retakes():
+    crisp = _render_crisp_lab_image()
+    ok, png_buf = cv2.imencode(".png", crisp)
+    assert ok
+    fake_tokens = [
+        OCRToken("ASIRI", 80, 85, 220, 125, 0.99),
+        OCRToken("LABORATORIES", 235, 85, 520, 125, 0.99),
+        OCRToken("Hemoglobin", 80, 312, 265, 345, 0.98),
+        OCRToken("14.2", 340, 312, 420, 345, 0.98),
+        OCRToken("g/dL", 450, 312, 530, 345, 0.99),
+    ]
+    fake_rows = [
+        "ASIRI HEALTH LABORATORIES",
+        "Report Date: 14/03/2026",
+        "Patient Name: MR. SANDUN SUDARAKA",
+        "Hemoglobin | 14.2 | g/dL | 13.0 - 17.0",
+    ]
+    configured = Settings(
+        azure_doc_intel_endpoint="https://mock.cognitiveservices.azure.com/",
+        azure_doc_intel_key="mock-key",
+    )
+    with patch.object(ingest_mod, "settings", configured), patch.object(
+        ingest_mod, "run_azure_doc_intel_on_bgr", return_value=(fake_tokens, fake_rows, 2)
+    ):
+        # 1. Crisp typed photo passes and records ignored handwriting warning
+        r_ok = client.post(
+            "/reports/extract",
+            files={"file": ("crisp.png", png_buf.tobytes(), "image/png")},
+        )
+        assert r_ok.status_code == 200
+        b_ok = r_ok.json()
+        assert b_ok["ocr_engine"] == "azure-doc-intel"
+        assert b_ok["quality_decision"] == "accepted"
+        assert "handwritten_notes_ignored" in b_ok["warnings"]
+        payload_txt = "\n".join(r["text"] for r in b_ok["ai_payload"]["masked_rows"])
+        assert "SANDUN" not in payload_txt.upper()
+        assert "Hemoglobin" in payload_txt and "14.2" in payload_txt
+
+        # 2. Blurry photo MUST be rejected for retake (zero biomarkers returned)
+        mod_blur = cv2.GaussianBlur(crisp, (5, 5), 1.6)
+        ok2, blur_buf = cv2.imencode(".png", mod_blur)
+        assert ok2
+        r_blur = client.post(
+            "/reports/extract",
+            files={"file": ("blur.png", blur_buf.tobytes(), "image/png")},
+        )
+        assert r_blur.status_code == 200
+        b_blur = r_blur.json()
+        assert b_blur["quality_decision"] == "retake_required"
+        assert b_blur["biomarkers"] == []
+
+
+def test_password_protected_pdf_unlock():
+    enc_pdf = _make_dummy_pdf(
+        [
+            "ASIRI HOSPITAL LABORATORIES",
+            "Report Date: 14/03/2026",
+            "Hemoglobin   13.5   g/dL   13.0 - 17.0",
+        ],
+        password="secret",
+    )
+    r_missing = client.post("/reports/extract", files={"file": ("locked.pdf", enc_pdf, "application/pdf")})
+    assert r_missing.status_code == 401
+    assert r_missing.json()["error"] == "pdf_password_required"
+
+    r_wrong = client.post(
+        "/reports/extract",
+        files={"file": ("locked.pdf", enc_pdf, "application/pdf")},
+        data={"pdf_password": "wrong"},
+    )
+    assert r_wrong.status_code == 401
+    assert r_wrong.json()["error"] == "pdf_invalid_password"
+
+    r_ok = client.post(
+        "/reports/extract",
+        files={"file": ("locked.pdf", enc_pdf, "application/pdf")},
+        data={"pdf_password": "secret"},
+    )
+    assert r_ok.status_code == 200
+    assert r_ok.json()["quality_decision"] == "accepted"
+
+
+def test_unsupported_file_rejected():
+    res = client.post("/reports/extract", files={"file": ("notes.txt", b"hello world", "text/plain")})
+    assert res.status_code == 415
+    assert res.json()["error"] == "unsupported_file_type"
+
+
+def test_masker_no_false_positive_on_missing_and_context_extraction():
+    masked, _ = mask_line("11. What is the purpose of handling missing values before model training?")
+    assert "missing values" in masked
+    assert "<PERSON>" not in masked
+
+    terms, ctx = collect_document_pii_and_context([
+        "PATIENT : MR. SANDUN SUDARAKA",
+        "AGE : 23 Y/M 07/05/2003",
+        "NIC : 199813204567",
+    ])
+    assert ctx == {"sex": "Male", "age_bracket": "20-29"}
+    assert ("PERSON", "SANDUN") in terms
+    assert ("LK_NIC", "199813204567") in terms
+
+
+def test_preview_non_medical_gate_and_clean_payload():
+    non_med_pdf = _make_dummy_pdf([
+        "UNIVERSITY OF MORATUWA",
+        "Faculty of Information Technology - B.Sc. (Hons)",
+        "9. What is the purpose of feature scaling in machine learning?",
+    ])
+    prev = client.post("/reports/preview", files={"file": ("notes.pdf", non_med_pdf, "application/pdf")})
+    assert prev.status_code == 200
+    assert prev.json()["page_count"] == 1
+
+    ext = client.post(
+        "/reports/extract",
+        files={"file": ("notes.pdf", non_med_pdf, "application/pdf")},
+        data={"include_previews": "true"},
+    )
+    assert ext.status_code == 200
+    body = ext.json()
+    assert body["is_medical_report"] is False
+    assert body["lab_origin"]["lab_name"] is None
+    assert "retake_reason" not in body["ai_payload"]
+    assert "warnings" not in body["ai_payload"]
+
+
+def test_deduplicate_and_strict_retake_guard_for_photos_vs_digital_pdfs():
+    toks = [
+        OCRToken("Hb", 10, 10, 60, 26, 0.62),
+        OCRToken("Hb", 11, 10, 60, 26, 0.97),
+    ]
+    dedup = deduplicate_overlapping_tokens(toks)
+    assert len(dedup) == 1 and dedup[0].conf == 0.97
+
+    p_dig = PageDiagnostic(page=1, method="digital_pdf", width=100, height=100, tokens=[
+        TokenBox(text="Hb", confidence=1.0, level="high", bbox=[0, 0, 10, 10]),
+    ])
+    assert _evaluate_retake_guard([p_dig]) == ("accepted", None)
+
+    p_clear = PageDiagnostic(page=1, method="ocr", width=1000, height=1400, tokens=[
+        TokenBox(text="Hemoglobin", confidence=0.96, level="high", bbox=[10, 10, 120, 30]),
+        TokenBox(text="14.2", confidence=0.95, level="high", bbox=[150, 10, 200, 30]),
+    ])
+    assert _evaluate_retake_guard([p_clear]) == ("accepted", None)
+
+    p_low = PageDiagnostic(page=1, method="ocr", width=1000, height=1400, tokens=[
+        TokenBox(text="Hb", confidence=0.72, level="medium", bbox=[0, 0, 10, 10]),
+    ])
+    decision, reason = _evaluate_retake_guard([p_low])
+    assert decision == "retake_required" and reason is not None
+
+    for warn in ("image_blurry", "image_low_light", "image_too_light", "image_low_contrast"):
+        p_warn = PageDiagnostic(page=1, method="ocr", width=1000, height=1400, warnings=[warn], tokens=[
+            TokenBox(text="Hb", confidence=0.95, level="high", bbox=[0, 0, 10, 10]),
+        ])
+        dec, rsn = _evaluate_retake_guard([p_warn])
+        assert dec == "retake_required" and rsn is not None
+
+    p_bad = PageDiagnostic(page=1, method="ocr", width=100, height=100, tokens=[
+        TokenBox(text="Hb", confidence=0.98, level="high", bbox=[0, 0, 10, 10]),
+    ], problem_regions=[ProblemRegion(reason="localized_blur", bbox=[20, 20, 80, 35])])
+    dec_bad, rsn_bad = _evaluate_retake_guard([p_bad])
+    assert dec_bad == "retake_required" and rsn_bad is not None
+
+
+def test_digital_pdf_recovers_embedded_raster_colored_letterhead_via_azure():
+    banner = np.full((220, 1100, 3), 255, dtype=np.uint8)
+    cv2.putText(banner, "ASIRI LABORATORIES", (40, 85), cv2.FONT_HERSHEY_SIMPLEX, 2.0, (175, 55, 15), 4, cv2.LINE_AA)
+    ok, banner_png = cv2.imencode(".png", banner)
+    assert ok
+
+    doc = fitz.open()
+    pg = doc.new_page(width=595, height=842)
+    pg.insert_image(fitz.Rect(20, 15, 575, 130), stream=banner_png.tobytes())
+    pg.insert_text((45, 220), "Report Date: 05/06/2026")
+    pg.insert_text((45, 245), "Patient Name: MR. SANDUN SUDARAKA")
+    pg.insert_text((45, 290), "Hemoglobin   14.2   g/dL   13.0 - 17.0")
+    pg.add_ink_annot([[(320, 360), (390, 390), (450, 355)]])
+    pdf_bytes = doc.tobytes()
+    doc.close()
+
+    banner_toks = [
+        OCRToken("Asiri", 40, 40, 120, 75, 0.99),
+        OCRToken("Laboratories", 130, 40, 320, 75, 0.99),
+        OCRToken("prlab@asiri.lk", 40, 120, 220, 145, 0.99),
+    ]
+    configured = Settings(
+        azure_doc_intel_endpoint="https://mock.cognitiveservices.azure.com/",
+        azure_doc_intel_key="mock-key",
+    )
+    with patch.object(ingest_mod, "settings", configured), patch.object(
+        ingest_mod, "run_azure_doc_intel_on_bgr", return_value=(banner_toks, [], 0)
+    ):
+        res = client.post(
+            "/reports/extract",
+            files={"file": ("asiri_cbc.pdf", pdf_bytes, "application/pdf")},
+            data={"include_previews": "true"},
+        )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["quality_decision"] == "accepted"
+    assert body["ocr_engine"] == "pymupdf-native+azure"
+    assert "ASIRI" in (body["lab_origin"]["lab_name"] or "").upper()
+    assert body["lab_origin"]["email"] == "prlab@asiri.lk"
+    payload_text = "\n".join(r["text"] for r in body["ai_payload"]["masked_rows"])
+    assert "Hemoglobin" in payload_text and "14.2" in payload_text
+    assert "SANDUN" not in payload_text.upper()
+
+
+def test_asiri_real_world_pii_masking_and_one_sided_ranges():
+    row_ref, _ = mask_line("REFERENCE No. | : | 04 0248 05/06/26")
+    assert "0248" not in row_ref and "<PATIENT_ID>" in row_ref
+
+    row_code, _ = mask_line("REPORT DATE & TIME | : | 05/06/2026 19:10 | AHM2300385 / ahm0996")
+    assert "AHM2300385" not in row_code and "ahm0996" not in row_code
+    assert "05/06/2026" in row_code
+
+    row_age_dob, _ = mask_line("SAMPLE DATE & TIME | : | 05/06/2026 16:54 | AGE | : | 23 Y/M | 07/05/2003")
+    assert "07/05/2003" not in row_age_dob and "<DOB>" in row_age_dob
+    assert "05/06/2026" in row_age_dob
+
+    row_caps, _ = mask_line("MR. SANDUN SUDARAKA .")
+    assert "SANDUN" not in row_caps.upper() and "SUDARAKA" not in row_caps.upper()
+
+    row_phone, _ = mask_line("Mobile: +94 77 123 4567")
+    assert "123 4567" not in row_phone and "<PHONE_NUMBER>" in row_phone
+
+    row_bio, _ = mask_line("HbA1c | 6.1 | % | < 5.7 | Vitamin B12 | 420 | pg/mL")
+    assert "HbA1c" in row_bio and "B12" in row_bio and "6.1" in row_bio
+
+    pdf_bytes = _make_dummy_pdf([
+        "ASIRI LABORATORIES",
+        "Report Date: 14/03/2026",
+        "Patient Name: MR. SANDUN SUDARAKA",
+        "LDL Cholesterol   155   mg/dL   < 130",
+        "HDL Cholesterol   35   mg/dL   >= 40",
+    ])
+    res = client.post(
+        "/reports/extract",
+        files={"file": ("lipid.pdf", pdf_bytes, "application/pdf")},
+        data={"include_previews": "true", "auto_save": "true"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    by_name = {b["name"]: b for b in body["biomarkers"]}
+    assert by_name["LDL Cholesterol"]["ref_max"] == 130.0
+    assert by_name["LDL Cholesterol"]["status"] == "high"
+    assert by_name["LDL Cholesterol"]["previous_value"] is None
+    assert by_name["HDL Cholesterol"]["ref_min"] == 40.0
+    assert by_name["HDL Cholesterol"]["status"] == "low"
+    assert by_name["HDL Cholesterol"]["previous_value"] is None
+
+    saved_id = body["saved_id"]
+    assert saved_id
+    snap = client.get(f"/reports/{saved_id}/snapshot").json()
+    assert snap["raw_rows"] == []
+    assert "ownership" not in snap
+    for pg in snap["pages"]:
+        assert all(t["text"] == "" for t in pg["tokens"])
+    client.delete(f"/reports/{saved_id}")
+
+
+def test_azure_doc_intel_strips_handwriting_and_reconstructs_neural_tables():
+    content = (
+        "ASIRI LABORATORIES\n"
+        "Report Date: 14/03/2026\n"
+        "Fasting Glucose 185 mg/dL H 70 - 99\n"
+        "Repeat in 2 wks\n"
+        "D. N. Senanayake"
+    )
+    hw_note_off = content.index("Repeat in 2 wks")
+    hw_sig_off = content.index("D. N. Senanayake")
+
+    def _word(tok: str, x: float, y: float, conf: float = 0.99):
+        off = content.index(tok)
+        return {
+            "content": tok,
+            "confidence": conf,
+            "span": {"offset": off, "length": len(tok)},
+            "polygon": [x, y, x + 60, y, x + 60, y + 20, x, y + 20],
+        }
+
+    analyze_result = {
+        "content": content,
+        "styles": [
+            {
+                "isHandwritten": True,
+                "confidence": 0.96,
+                "spans": [
+                    {"offset": hw_note_off, "length": len("Repeat in 2 wks")},
+                    {"offset": hw_sig_off, "length": len("D. N. Senanayake")},
+                ],
+            }
+        ],
+        "pages": [
+            {
+                "pageNumber": 1,
+                "width": 1200,
+                "height": 1600,
+                "unit": "pixel",
+                "words": [
+                    _word("ASIRI", 80, 60),
+                    _word("LABORATORIES", 160, 60),
+                    _word("Fasting", 80, 300),
+                    _word("Glucose", 160, 300),
+                    _word("185", 400, 300),
+                    _word("mg/dL", 500, 300),
+                    _word("H", 620, 300),
+                    _word("70 - 99", 720, 300),
+                    _word("Repeat", 800, 500, conf=0.88),
+                    _word("Senanayake", 100, 1320, conf=0.81),
+                ],
+                "lines": [
+                    {
+                        "content": "ASIRI LABORATORIES",
+                        "polygon": [80, 60, 400, 60, 400, 85, 80, 85],
+                        "spans": [{"offset": content.index("ASIRI LABORATORIES"), "length": len("ASIRI LABORATORIES")}],
+                    },
+                    {
+                        "content": "Report Date: 14/03/2026",
+                        "polygon": [80, 140, 350, 140, 350, 165, 80, 165],
+                        "spans": [{"offset": content.index("Report Date: 14/03/2026"), "length": len("Report Date: 14/03/2026")}],
+                    },
+                    {
+                        "content": "Repeat in 2 wks",
+                        "polygon": [800, 500, 980, 500, 980, 525, 800, 525],
+                        "spans": [{"offset": hw_note_off, "length": len("Repeat in 2 wks")}],
+                    },
+                    {
+                        "content": "D. N. Senanayake",
+                        "polygon": [100, 1320, 290, 1320, 290, 1345, 100, 1345],
+                        "spans": [{"offset": hw_sig_off, "length": len("D. N. Senanayake")}],
+                    },
+                ],
+            }
+        ],
+        "tables": [
+            {
+                "rowCount": 1,
+                "columnCount": 5,
+                "cells": [
+                    {"rowIndex": 0, "columnIndex": 0, "content": "Fasting Glucose", "boundingRegions": [{"polygon": [80, 300, 250, 300, 250, 320, 80, 320]}], "spans": [{"offset": content.index("Fasting Glucose"), "length": len("Fasting Glucose")}]},
+                    {"rowIndex": 0, "columnIndex": 1, "content": "185", "boundingRegions": [{"polygon": [400, 300, 450, 300, 450, 320, 400, 320]}], "spans": [{"offset": content.index("185"), "length": 3}]},
+                    {"rowIndex": 0, "columnIndex": 2, "content": "mg/dL", "boundingRegions": [{"polygon": [500, 300, 570, 300, 570, 320, 500, 320]}], "spans": [{"offset": content.index("mg/dL"), "length": 5}]},
+                    {"rowIndex": 0, "columnIndex": 3, "content": "H", "boundingRegions": [{"polygon": [620, 300, 645, 300, 645, 320, 620, 320]}], "spans": [{"offset": content.index("H", content.index("mg/dL")), "length": 1}]},
+                    {"rowIndex": 0, "columnIndex": 4, "content": "70 - 99", "boundingRegions": [{"polygon": [720, 300, 820, 300, 820, 320, 720, 320]}], "spans": [{"offset": content.index("70 - 99"), "length": 7}]},
+                ],
+            }
+        ],
+    }
+
+    tokens, rows, hw_dropped = parse_azure_layout_result(analyze_result, target_w=1200, target_h=1600)
+    tok_texts = {t.text for t in tokens}
+    assert hw_dropped == 2
+    assert "Repeat" not in tok_texts
+    assert "Senanayake" not in tok_texts
+    assert {"ASIRI", "LABORATORIES", "Fasting", "Glucose", "185", "mg/dL", "H", "70 - 99"}.issubset(tok_texts)
+    assert rows == [
+        "ASIRI LABORATORIES",
+        "Report Date: 14/03/2026",
+        "Fasting Glucose | 185 | mg/dL | H | 70 - 99",
+    ]
+
+
+def test_reference_bounds_and_iso_date_helpers():
+    assert parse_reference_bounds("70 - 99") == (70.0, 99.0)
+    assert parse_reference_bounds("< 130") == (None, 130.0)
+    assert parse_reference_bounds(">= 40") == (40.0, None)
+    assert normalize_report_date_iso("14/03/2026") == "2026-03-14"
+    assert normalize_report_date_iso("14 Oct 2026") == "2026-10-14"
+    assert normalize_report_date_iso("27 Oct 2025") == "2025-10-27"
+
+    origin = _extract_local_lab_origin([
+        "MEDICAL LAB | 34, Hospital Circular Road, Vavuniya.",
+        "Reception: 024 2225571, 075 7641591",
+        "Hot Line: 0714-346774",
+        "57 Years | COLLECTED TIME | : 27 Oct 2025 18:52 PM",
+        "Male | REPORTED TIME | : 27 Oct 2025 19:57 PM",
+    ])
+    assert origin["report_date"] == "27 Oct 2025"
+    assert origin["address"] == "34, Hospital Circular Road, Vavuniya."
