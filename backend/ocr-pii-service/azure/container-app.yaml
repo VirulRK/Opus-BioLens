@@ -1,0 +1,50 @@
+# Azure Container Apps deployment spec for Medical Data Extractor (OCRia-nano-1 + Privacy Wall)
+# Deployed on Azure for Students with scale-to-zero (minReplicas: 0) to preserve credits.
+properties:
+  configuration:
+    ingress:
+      external: true
+      targetPort: 8000
+      transport: auto
+  template:
+    containers:
+      - name: medical-data-extractor
+        image: <YOUR_ACR>.azurecr.io/medical-data-extractor:latest
+        resources:
+          cpu: 1.0
+          memory: 2.0Gi
+        env:
+          - name: DEV_MODE
+            value: "false"
+          - name: OCR_MAX_CONCURRENCY
+            value: "2"
+          - name: MONGO_URI
+            secretRef: mongo-uri
+          - name: MONGO_DB_NAME
+            value: "biolens"
+          - name: JWT_SECRET
+            secretRef: jwt-secret
+          - name: AI_PROVIDER
+            value: "gemini"
+          - name: AI_API_KEY
+            secretRef: ai-api-key
+          - name: AZURE_DOC_INTEL_ENDPOINT
+            secretRef: azure-doc-intel-endpoint
+          - name: AZURE_DOC_INTEL_KEY
+            secretRef: azure-doc-intel-key
+        probes:
+          - type: Liveness
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          - type: Readiness
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+    scale:
+      minReplicas: 0
+      maxReplicas: 3

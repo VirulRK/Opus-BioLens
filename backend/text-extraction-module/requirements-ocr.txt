@@ -1,7 +1,0 @@
-# PaddleOCR Engine for Photos & Scanned PDFs
-# Install after requirements.txt:
-#   pip install -r requirements-ocr.txt
-paddlepaddle>=2.6.2
-paddleocr>=2.8.1
-opencv-python-headless>=4.10.0.84
-numpy>=1.26.0
