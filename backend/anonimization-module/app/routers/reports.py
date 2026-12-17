@@ -204,23 +204,34 @@ async def extract_report(
 
     return resp
 
-
-@router.post("/confirm", response_model=SavedReportResponse)
-async def confirm_report(
-    payload: ConfirmReportRequest,
-    user_id: str = Depends(get_current_user_id),
-) -> SavedReportResponse:
-    """Persist user-confirmed, PII-free biomarkers and lab origin to MongoDB."""
-    saved = repo.save(user_id, payload.model_dump())
-    return SavedReportResponse(**saved)
-
-
 @router.post("/{report_id}/analyze", response_model=AnalysisResponse)
 async def analyze_report(
     report_id: str,
     force_refresh: bool = False,
     user_id: str = Depends(get_current_user_id),
 ) -> AnalysisResponse:
+    """Stage 6: Run Frontier AI educational analysis on confirmed report and cache in MongoDB."""
+    rec = repo.get(user_id, report_id)
+    if not rec:
+        raise ReportError("report_not_found", "Report not found.", 404)
+
+    biomarkers = [BiomarkerItem(**b) for b in rec.get("biomarkers", [])]
+    lab_origin = rec.get("lab_origin") or {}
+
+    if rec.get("analysis") and not force_refresh and "analysis" in rec["analysis"]:
+        cached_data = dict(rec["analysis"])
+        cached_data.setdefault("lab_origin", lab_origin)
+        cached_data.setdefault("biomarkers", [b.model_dump() for b in biomarkers])
+        return AnalysisResponse(cached=True, **cached_data)
+
+    analysis = await analyze_with_ai(
+        report_id,
+        biomarkers,
+        rec.get("patient_context", {}),
+        lab_origin=lab_origin,
+    )
+    repo.save_analysis(user_id, report_id, analysis)
+    return AnalysisResponse(cached=False, **analysis)
     """Stage 6: Run Frontier AI educational analysis on confirmed report and cache in MongoDB."""
     rec = repo.get(user_id, report_id)
     if not rec:
