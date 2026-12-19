@@ -62,102 +62,96 @@ class _NotificationsModalSheetState extends State<NotificationsModalSheet> {
           ),
           const SizedBox(height: 18),
 
-          // Header with Title & Read All Button
+          // Header with Title & Close Button
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.notifications_active_outlined,
-                      color: BioLensColors.forest,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 8),
-                    const Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          "Notifications",
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: BioLensColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (hasUnread) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: ShapeDecoration(
-                          color: BioLensColors.mint,
-                          shape: BioLensShapes.superellipse(radius: 10),
-                        ),
-                        child: Text(
-                          "${state.notificationState.unreadNotificationsCount} new",
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: BioLensColors.forest,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+              const Icon(
+                Icons.notifications_active_outlined,
+                color: BioLensColors.forest,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  "Notifications",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    color: BioLensColors.textPrimary,
+                  ),
                 ),
               ),
-
-              Row(
-                children: [
-                  if (hasUnread)
-                    TextButton.icon(
-                      onPressed: () {
-                        setState(() {
-                          state.notificationState.markAllNotificationsAsRead();
-                        });
-                      },
-                      icon: const Icon(
-                        Icons.done_all_rounded,
-                        size: 16,
-                        color: BioLensColors.forest,
-                      ),
-                      label: const Text(
-                        "Read All",
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: BioLensColors.forest,
-                        ),
-                      ),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                    ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.close_rounded,
-                      size: 22,
-                      color: BioLensColors.textMuted,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                icon: const Icon(
+                  Icons.close_rounded,
+                  size: 22,
+                  color: BioLensColors.textMuted,
+                ),
+                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
+          if (hasUnread) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: ShapeDecoration(
+                    color: BioLensColors.mint,
+                    shape: BioLensShapes.superellipse(radius: 10),
+                  ),
+                  child: Text(
+                    "${state.notificationState.unreadNotificationsCount} new",
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      color: BioLensColors.forest,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      state.notificationState.markAllNotificationsAsRead();
+                    });
+                  },
+                  icon: const Icon(
+                    Icons.done_all_rounded,
+                    size: 16,
+                    color: BioLensColors.forest,
+                  ),
+                  label: const Text(
+                    "Read All",
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: BioLensColors.forest,
+                    ),
+                  ),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 8),
 
           const Text(

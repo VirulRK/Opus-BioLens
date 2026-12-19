@@ -332,13 +332,17 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: suggestedList.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.94,
-                        ),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      mainAxisExtent:
+                          (152 *
+                                  MediaQuery.textScalerOf(context)
+                                      .scale(1.0)
+                                      .clamp(1.0, 1.35))
+                              .clamp(152.0, 210.0),
+                    ),
                     itemBuilder: (context, idx) {
                       final b = suggestedList[idx];
                       final isSelected = _selectedBiomarkers.contains(b.name);
@@ -538,15 +542,20 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      "Target Date",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: BioLensColors.textPrimary,
-                        letterSpacing: -0.2,
+                    const Expanded(
+                      child: Text(
+                        "Target Date",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: BioLensColors.textPrimary,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -596,12 +605,16 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                         radius: 20,
                       ) as OutlinedBorder,
                     ),
-                    child: Text(
-                      "Save ${_selectedBiomarkers.length} Health ${_selectedBiomarkers.length > 1 ? 'Goals' : 'Goal'}",
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        "Save ${_selectedBiomarkers.length} Health ${_selectedBiomarkers.length > 1 ? 'Goals' : 'Goal'}",
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -682,24 +695,32 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
-                      biomarker.value.toString(),
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: isHigh
-                            ? BioLensColors.danger
-                            : BioLensColors.textPrimary,
-                        letterSpacing: -0.4,
+                    Flexible(
+                      child: Text(
+                        biomarker.value.toString(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          color: isHigh
+                              ? BioLensColors.danger
+                              : BioLensColors.textPrimary,
+                          letterSpacing: -0.4,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 3),
-                    Text(
-                      biomarker.unit,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: BioLensColors.textMuted,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        biomarker.unit,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: BioLensColors.textMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -776,11 +797,16 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: report.biomarkers.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.94,
+                  mainAxisExtent:
+                      (152 *
+                              MediaQuery.textScalerOf(context)
+                                  .scale(1.0)
+                                  .clamp(1.0, 1.35))
+                          .clamp(152.0, 210.0),
                 ),
                 itemBuilder: (context, idx) {
                   final b = report.biomarkers[idx];

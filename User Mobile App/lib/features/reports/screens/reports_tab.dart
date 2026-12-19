@@ -831,27 +831,30 @@ class _ReportsTabState extends State<ReportsTab> {
                                 color: BioLensColors.mint,
                                 shape: BioLensShapes.superellipse(radius: 10),
                               ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SizedBox(
-                                    width: 10,
-                                    height: 10,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 1.6,
-                                      color: BioLensColors.forest,
+                              child: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 10,
+                                      height: 10,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 1.6,
+                                        color: BioLensColors.forest,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(width: 5),
-                                  Text(
-                                    "Analyzing",
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: BioLensColors.forest,
+                                    SizedBox(width: 5),
+                                    Text(
+                                      "Analyzing",
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: BioLensColors.forest,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             )
                           else if (report.hasAiAnalysisFailed)
@@ -864,24 +867,27 @@ class _ReportsTabState extends State<ReportsTab> {
                                 color: BioLensColors.dangerLight,
                                 shape: BioLensShapes.superellipse(radius: 10),
                               ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.close_rounded,
-                                    size: 13,
-                                    color: BioLensColors.danger,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    "Analysis Failed",
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
+                              child: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.close_rounded,
+                                      size: 13,
                                       color: BioLensColors.danger,
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 4),
+                                    Text(
+                                      "Analysis Failed",
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: BioLensColors.danger,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             )
                           else if (report.isAiAnalyzed)
@@ -894,24 +900,27 @@ class _ReportsTabState extends State<ReportsTab> {
                                 color: BioLensColors.mint,
                                 shape: BioLensShapes.superellipse(radius: 10),
                               ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.check_rounded,
-                                    size: 13,
-                                    color: BioLensColors.forest,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    "AI Analyzed",
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
+                              child: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.check_rounded,
+                                      size: 13,
                                       color: BioLensColors.forest,
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 4),
+                                    Text(
+                                      "AI Analyzed",
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: BioLensColors.forest,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
 

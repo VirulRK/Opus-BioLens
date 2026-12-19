@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Single source of truth for all BioLens brand, surface, semantic, and accent colors.
@@ -98,57 +97,63 @@ class BioLensSpacing {
 }
 
 /// Single source of truth for BioLens typography.
-/// Uses Google Fonts Figtree globally across UI & headings, and JetBrains Mono for codes/IDs.
+/// Uses the bundled default 'Roboto' family until custom .ttf assets are declared in pubspec.yaml.
 class BioLensTypography {
   BioLensTypography._();
 
-  static const String primaryFontFamily = 'Figtree';
-  static const String monoFontFamily = 'JetBrains Mono';
+  static const String primaryFontFamily = 'Roboto';
+  static const String monoFontFamily = 'monospace';
 
-  static TextTheme get textTheme => GoogleFonts.figtreeTextTheme(
-    TextTheme(
-      displayLarge: GoogleFonts.figtree(
-        fontSize: 28,
-        fontWeight: FontWeight.w800,
-        color: BioLensColors.textPrimary,
-        letterSpacing: -0.6,
-      ),
-      headlineMedium: GoogleFonts.figtree(
-        fontSize: 22,
-        fontWeight: FontWeight.w800,
-        color: BioLensColors.textPrimary,
-        letterSpacing: -0.4,
-      ),
-      titleLarge: GoogleFonts.figtree(
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
-        color: BioLensColors.textPrimary,
-      ),
-      titleMedium: GoogleFonts.figtree(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        color: BioLensColors.textPrimary,
-      ),
-      bodyLarge: GoogleFonts.figtree(
-        fontSize: 15,
-        fontWeight: FontWeight.w400,
-        color: BioLensColors.textPrimary,
-      ),
-      bodyMedium: GoogleFonts.figtree(
-        fontSize: 14,
-        fontWeight: FontWeight.w400,
-        color: BioLensColors.textSecondary,
-      ),
-      labelLarge: GoogleFonts.figtree(
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-        color: BioLensColors.textPrimary,
-      ),
-      labelSmall: GoogleFonts.figtree(
-        fontSize: 11.5,
-        fontWeight: FontWeight.w600,
-        color: BioLensColors.textMuted,
-      ),
+  static TextTheme get textTheme => const TextTheme(
+    displayLarge: TextStyle(
+      fontFamily: primaryFontFamily,
+      fontSize: 28,
+      fontWeight: FontWeight.w800,
+      color: BioLensColors.textPrimary,
+      letterSpacing: -0.6,
+    ),
+    headlineMedium: TextStyle(
+      fontFamily: primaryFontFamily,
+      fontSize: 22,
+      fontWeight: FontWeight.w800,
+      color: BioLensColors.textPrimary,
+      letterSpacing: -0.4,
+    ),
+    titleLarge: TextStyle(
+      fontFamily: primaryFontFamily,
+      fontSize: 18,
+      fontWeight: FontWeight.w700,
+      color: BioLensColors.textPrimary,
+    ),
+    titleMedium: TextStyle(
+      fontFamily: primaryFontFamily,
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: BioLensColors.textPrimary,
+    ),
+    bodyLarge: TextStyle(
+      fontFamily: primaryFontFamily,
+      fontSize: 15,
+      fontWeight: FontWeight.w400,
+      color: BioLensColors.textPrimary,
+    ),
+    bodyMedium: TextStyle(
+      fontFamily: primaryFontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: BioLensColors.textSecondary,
+    ),
+    labelLarge: TextStyle(
+      fontFamily: primaryFontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: BioLensColors.textPrimary,
+    ),
+    labelSmall: TextStyle(
+      fontFamily: primaryFontFamily,
+      fontSize: 11.5,
+      fontWeight: FontWeight.w600,
+      color: BioLensColors.textMuted,
     ),
   );
 
@@ -160,16 +165,8 @@ class BioLensTypography {
     double? letterSpacing,
     bool isMono = false,
   }) {
-    if (isMono) {
-      return GoogleFonts.jetBrainsMono(
-        fontSize: fontSize,
-        fontWeight: fontWeight,
-        color: color ?? BioLensColors.textPrimary,
-        height: height,
-        letterSpacing: letterSpacing,
-      );
-    }
-    return GoogleFonts.figtree(
+    return TextStyle(
+      fontFamily: isMono ? monoFontFamily : primaryFontFamily,
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color ?? BioLensColors.textPrimary,
@@ -263,20 +260,21 @@ class BioLensTheme {
         primary: BioLensColors.forest,
         surface: BioLensColors.surface,
       ),
-      fontFamily: GoogleFonts.figtree().fontFamily,
+      fontFamily: BioLensTypography.primaryFontFamily,
       textTheme: BioLensTypography.textTheme,
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.figtree(
+        titleTextStyle: TextStyle(
+          fontFamily: BioLensTypography.primaryFontFamily,
           color: BioLensColors.textPrimary,
           fontSize: 24,
           fontWeight: FontWeight.w900,
           letterSpacing: -0.6,
         ),
-        iconTheme: const IconThemeData(color: BioLensColors.textPrimary),
+        iconTheme: IconThemeData(color: BioLensColors.textPrimary),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: Colors.white,
@@ -295,7 +293,8 @@ class BioLensTheme {
           shape: BioLensShapes.superellipse(
             radius: BioLensRadii.xl,
           ) as OutlinedBorder,
-          textStyle: GoogleFonts.figtree(
+          textStyle: const TextStyle(
+            fontFamily: BioLensTypography.primaryFontFamily,
             fontSize: 15,
             fontWeight: FontWeight.w900,
             letterSpacing: 0.2,
@@ -310,7 +309,8 @@ class BioLensTheme {
           shape: BioLensShapes.superellipse(
             radius: BioLensRadii.lg,
           ) as OutlinedBorder,
-          textStyle: GoogleFonts.figtree(
+          textStyle: const TextStyle(
+            fontFamily: BioLensTypography.primaryFontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w800,
           ),

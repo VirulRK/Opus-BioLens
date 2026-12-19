@@ -71,92 +71,98 @@ class OnboardingScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
-                // Central Floating Document Icon
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    color: BioLensColors.mint,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: BioLensColors.forest.withValues(alpha: 0.08),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.description_outlined,
-                    size: 34,
-                    color: BioLensColors.forest,
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                // Main Heading
-                const Text(
-                  "Your health information,\norganized in one place.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    color: BioLensColors.textPrimary,
-                    height: 1.25,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: BioLensColors.mint,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Text(
-                    "Receive  →  Understand  →  Track  →  Share",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: BioLensColors.forest,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // 4 Value Pillars List
+                // Scrollable middle content (keeps CTA pinned on-screen)
                 Expanded(
-                  child: ListView(
+                  child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    children: [
-                      _buildPillarCard(
-                        stepNumber: "1",
-                        title: "Keep your reports together",
-                        description: "Consolidate scattered PDFs, paper photos, and direct digital lab deliveries.",
-                      ),
-                      _buildPillarCard(
-                        stepNumber: "2",
-                        title: "Understand your results safely",
-                        description: "Automatic PII anonymization protects your identity before plain-language AI analysis.",
-                      ),
-                      _buildPillarCard(
-                        stepNumber: "3",
-                        title: "Track your health over time",
-                        description: "Plot multi-report biomarker trends against lab reference ranges and personal goals.",
-                      ),
-                      _buildPillarCard(
-                        stepNumber: "4",
-                        title: "Share unbiased lab records",
-                        description: "Generate expiring QR passes for doctors and manage dependent or elderly profiles.",
-                      ),
-                    ],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Central Floating Document Icon
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            color: BioLensColors.mint,
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: BioLensColors.forest.withValues(
+                                  alpha: 0.08,
+                                ),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.description_outlined,
+                            size: 34,
+                            color: BioLensColors.forest,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+
+                        // Main Heading
+                        const Text(
+                          "Your health information,\norganized in one place.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                            color: BioLensColors.textPrimary,
+                            height: 1.25,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: BioLensColors.mint,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Text(
+                            "Receive  →  Understand  →  Track  →  Share",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: BioLensColors.forest,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // 4 Value Pillars List
+                        _buildPillarCard(
+                          stepNumber: "1",
+                          title: "Keep your reports together",
+                          description: "Consolidate scattered PDFs, paper photos, and direct digital lab deliveries.",
+                        ),
+                        _buildPillarCard(
+                          stepNumber: "2",
+                          title: "Understand your results safely",
+                          description: "Automatic PII anonymization protects your identity before plain-language AI analysis.",
+                        ),
+                        _buildPillarCard(
+                          stepNumber: "3",
+                          title: "Track your health over time",
+                          description: "Plot multi-report biomarker trends against lab reference ranges and personal goals.",
+                        ),
+                        _buildPillarCard(
+                          stepNumber: "4",
+                          title: "Share unbiased lab records",
+                          description: "Generate expiring QR passes for doctors and manage dependent or elderly profiles.",
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -181,12 +187,12 @@ class OnboardingScreen extends StatelessWidget {
                     _buildDot(BioLensColors.emerald.withValues(alpha: 0.15)),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
 
                 // CTA Button
                 SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: 54,
                   child: ElevatedButton(
                     onPressed: onContinue,
                     style: ElevatedButton.styleFrom(
@@ -197,24 +203,28 @@ class OnboardingScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(28),
                       ),
                     ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "Go to my dashboard",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "Go to my dashboard",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20,
                             color: Colors.white,
                           ),
-                        ),
-                        SizedBox(width: 10),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 20,
-                          color: Colors.white,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -223,6 +233,7 @@ class OnboardingScreen extends StatelessWidget {
                 // Footer
                 const Text(
                   "Compliant with Sri Lanka PDPA • Privacy & Terms",
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
                     color: BioLensColors.textMuted,

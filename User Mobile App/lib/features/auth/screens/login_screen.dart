@@ -191,10 +191,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       runSpacing: 10,
                       children: [
                         ...kAvatarPresets.map((preset) {
-                          final isSelected = _selectedProfileImage == preset.key;
+                          final isSelected =
+                              _selectedProfileImage == preset.key;
                           return InkWell(
                             onTap: () {
-                              setState(() => _selectedProfileImage = preset.key);
+                              setState(
+                                () => _selectedProfileImage = preset.key,
+                              );
                               Navigator.pop(pickerCtx);
                             },
                             borderRadius: BorderRadius.circular(30),
@@ -310,450 +313,460 @@ class _LoginScreenState extends State<LoginScreen> {
                 maxWidth: BioLensResponsive.maxPhoneContentWidth,
               ),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 32,
+                ),
                 child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    color: BioLensColors.forest,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: BioLensColors.forest.withValues(alpha: 0.35),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.monitor_heart,
-                    color: Colors.white,
-                    size: 40,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  _isLogin ? 'Welcome to BioLens' : 'Create Account',
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    color: BioLensColors.textPrimary,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _isLogin
-                      ? 'Your personal longitudinal health timeline.'
-                      : 'Join to start tracking your biomarkers.',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: BioLensColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(32),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                    child: Container(
-                      padding: const EdgeInsets.all(26),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 76,
+                      height: 76,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(32),
-                        border: Border.all(color: Colors.white, width: 1.5),
+                        color: BioLensColors.forest,
+                        borderRadius: BorderRadius.circular(24),
                         boxShadow: [
-                          ...BioLensShapes.subtleGreenHalo,
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.04),
-                            blurRadius: 24,
+                            color: BioLensColors.forest.withValues(alpha: 0.35),
+                            blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
                         ],
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Sign Up Profile Picture (Optional)
-                          if (!_isLogin) ...[
-                            Center(
-                              child: Column(
-                                children: [
-                                  InkWell(
-                                    onTap: _openProfilePicturePicker,
-                                    borderRadius: BorderRadius.circular(40),
-                                    child: Stack(
-                                      children: [
-                                        Container(
-                                          width: 76,
-                                          height: 76,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: BioLensColors.mint,
-                                            border: Border.all(
-                                              color: BioLensColors.forest,
-                                              width: 2.5,
+                      child: const Icon(
+                        Icons.monitor_heart,
+                        color: Colors.white,
+                        size: 40,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      _isLogin ? 'Welcome to BioLens' : 'Create Account',
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900,
+                        color: BioLensColors.textPrimary,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _isLogin
+                          ? 'Your personal longitudinal health timeline.'
+                          : 'Join to start tracking your biomarkers.',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: BioLensColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(32),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                        child: Container(
+                          padding: const EdgeInsets.all(26),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(32),
+                            border: Border.all(color: Colors.white, width: 1.5),
+                            boxShadow: [
+                              ...BioLensShapes.subtleGreenHalo,
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 24,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Sign Up Profile Picture (Optional)
+                              if (!_isLogin) ...[
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      InkWell(
+                                        onTap: _openProfilePicturePicker,
+                                        borderRadius: BorderRadius.circular(40),
+                                        child: Stack(
+                                          children: [
+                                            Container(
+                                              width: 76,
+                                              height: 76,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: BioLensColors.mint,
+                                                border: Border.all(
+                                                  color: BioLensColors.forest,
+                                                  width: 2.5,
+                                                ),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: BioLensColors.forest
+                                                        .withValues(
+                                                          alpha: 0.15,
+                                                        ),
+                                                    blurRadius: 10,
+                                                    offset: const Offset(0, 3),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: ClipOval(
+                                                child:
+                                                    _buildSelectedAvatarPreview(),
+                                              ),
                                             ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: BioLensColors.forest
-                                                    .withValues(alpha: 0.15),
-                                                blurRadius: 10,
-                                                offset: const Offset(0, 3),
+                                            Positioned(
+                                              bottom: 0,
+                                              right: 0,
+                                              child: Container(
+                                                padding: const EdgeInsets.all(
+                                                  6,
+                                                ),
+                                                decoration: const BoxDecoration(
+                                                  color: BioLensColors.forest,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: const Icon(
+                                                  Icons.camera_alt,
+                                                  color: Colors.white,
+                                                  size: 15,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      const Text(
+                                        "Profile Picture (Optional)",
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: BioLensColors.textSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                    ],
+                                  ),
+                                ),
+
+                                _buildTextField(
+                                  'Full Name',
+                                  'Enter your full name',
+                                  Icons.badge_outlined,
+                                  controller: _fullNameCtrl,
+                                ),
+                                const SizedBox(height: 16),
+                                // Date of Birth 3-Wheel Date Picker & Dynamic Current Age Display
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        const Expanded(
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.cake_outlined,
+                                                size: 18,
+                                                color: BioLensColors.forest,
+                                              ),
+                                              SizedBox(width: 6),
+                                              Flexible(
+                                                child: Text(
+                                                  "Date of Birth",
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: BioLensColors
+                                                        .textPrimary,
+                                                  ),
+                                                ),
                                               ),
                                             ],
                                           ),
-                                          child: ClipOval(
-                                            child:
-                                                _buildSelectedAvatarPreview(),
-                                          ),
                                         ),
-                                        Positioned(
-                                          bottom: 0,
-                                          right: 0,
-                                          child: Container(
-                                            padding: const EdgeInsets.all(6),
-                                            decoration: const BoxDecoration(
-                                              color: BioLensColors.forest,
-                                              shape: BoxShape.circle,
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
+                                          ),
+                                          decoration: ShapeDecoration(
+                                            color: BioLensColors.mint,
+                                            shape: BioLensShapes.superellipse(
+                                              radius: 10,
                                             ),
-                                            child: const Icon(
-                                              Icons.camera_alt,
-                                              color: Colors.white,
-                                              size: 15,
+                                          ),
+                                          child: Text(
+                                            "Age: $_calculatedAge yrs",
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: BioLensColors.forest,
                                             ),
                                           ),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  const Text(
-                                    "Profile Picture (Optional)",
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: BioLensColors.textSecondary,
+                                    const SizedBox(height: 8),
+                                    WheelDatePickerWidget(
+                                      initialDate: _birthDate,
+                                      minDate: DateTime(1930, 1, 1),
+                                      maxDate: DateTime.now(),
+                                      height: 140,
+                                      onDateChanged: (newDate) {
+                                        setState(() {
+                                          _birthDate = newDate;
+                                        });
+                                      },
                                     ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                ],
-                              ),
-                            ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
 
-                            _buildTextField(
-                              'Full Name',
-                              'Enter your full name',
-                              Icons.badge_outlined,
-                              controller: _fullNameCtrl,
-                            ),
-                            const SizedBox(height: 16),
-                            // Date of Birth 3-Wheel Date Picker & Dynamic Current Age Display
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Expanded(
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.cake_outlined,
-                                            size: 18,
-                                            color: BioLensColors.forest,
-                                          ),
-                                          SizedBox(width: 6),
-                                          Flexible(
-                                            child: Text(
-                                              "Date of Birth",
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w700,
-                                                color: BioLensColors.textPrimary,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                    Expanded(
+                                      child: _buildTextField(
+                                        'Gender',
+                                        'Male / Female',
+                                        Icons.person_outline,
+                                        controller: _genderCtrl,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: ShapeDecoration(
-                                        color: BioLensColors.mint,
-                                        shape: BioLensShapes.superellipse(
-                                          radius: 10,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        "Age: $_calculatedAge yrs",
-                                        style: const TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: BioLensColors.forest,
-                                        ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: _buildTextField(
+                                        'Weight',
+                                        'kg',
+                                        Icons.monitor_weight_outlined,
+                                        isNumber: true,
+                                        controller: _weightCtrl,
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 8),
-                                WheelDatePickerWidget(
-                                  initialDate: _birthDate,
-                                  minDate: DateTime(1930, 1, 1),
-                                  maxDate: DateTime.now(),
-                                  height: 140,
-                                  onDateChanged: (newDate) {
-                                    setState(() {
-                                      _birthDate = newDate;
-                                    });
-                                  },
-                                ),
+                                const SizedBox(height: 16),
                               ],
-                            ),
-                            const SizedBox(height: 16),
 
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _buildTextField(
-                                    'Gender',
-                                    'Male / Female',
-                                    Icons.person_outline,
-                                    controller: _genderCtrl,
+                              _buildTextField(
+                                'Username',
+                                'Enter your username',
+                                Icons.person_outline,
+                                controller: _usernameCtrl,
+                              ),
+                              const SizedBox(height: 16),
+
+                              const Text(
+                                'Password',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: BioLensColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: _passwordCtrl,
+                                obscureText: _obscurePassword,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: BioLensColors.textPrimary,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: 'Enter your password',
+                                  hintStyle: const TextStyle(
+                                    fontSize: 14,
+                                    color: BioLensColors.textMuted,
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _buildTextField(
-                                    'Weight',
-                                    'kg',
-                                    Icons.monitor_weight_outlined,
-                                    isNumber: true,
-                                    controller: _weightCtrl,
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  prefixIcon: const Icon(
+                                    Icons.lock_outline,
+                                    color: BioLensColors.textMuted,
+                                    size: 22,
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-
-                          _buildTextField(
-                            'Username',
-                            'Enter your username',
-                            Icons.person_outline,
-                            controller: _usernameCtrl,
-                          ),
-                          const SizedBox(height: 16),
-
-                          const Text(
-                            'Password',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: BioLensColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextField(
-                            controller: _passwordCtrl,
-                            obscureText: _obscurePassword,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              color: BioLensColors.textPrimary,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'Enter your password',
-                              hintStyle: const TextStyle(
-                                fontSize: 14,
-                                color: BioLensColors.textMuted,
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              prefixIcon: const Icon(
-                                Icons.lock_outline,
-                                color: BioLensColors.textMuted,
-                                size: 22,
-                              ),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                  color: BioLensColors.textMuted,
-                                  size: 22,
-                                ),
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                ),
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                                borderSide: BorderSide.none,
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                                borderSide: const BorderSide(
-                                  color: BioLensColors.forest,
-                                  width: 1.8,
-                                ),
-                              ),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 15,
-                              ),
-                            ),
-                          ),
-
-                          if (_isLogin) ...[
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                onPressed: () {},
-                                child: const Text(
-                                  'Forgot Password?',
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: BioLensColors.forest,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                      color: BioLensColors.textMuted,
+                                      size: 22,
+                                    ),
+                                    onPressed: () => setState(
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
+                                    ),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                    borderSide: const BorderSide(
+                                      color: BioLensColors.forest,
+                                      width: 1.8,
+                                    ),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 15,
                                   ),
                                 ),
                               ),
-                            ),
-                          ] else
-                            const SizedBox(height: 20),
 
-                          // Error Banner
-                          if (_errorMessage != null) ...[
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              margin: const EdgeInsets.only(bottom: 16),
-                              decoration: BoxDecoration(
-                                color: BioLensColors.dangerLight,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: BioLensColors.danger.withValues(
-                                    alpha: 0.3,
-                                  ),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.error_outline,
-                                    color: BioLensColors.danger,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      _errorMessage!,
-                                      style: const TextStyle(
-                                        color: BioLensColors.danger,
+                              if (_isLogin) ...[
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton(
+                                    onPressed: () {},
+                                    child: const Text(
+                                      'Forgot Password?',
+                                      style: TextStyle(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
+                                        color: BioLensColors.forest,
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
+                                ),
+                              ] else
+                                const SizedBox(height: 20),
 
-                          // Submit Button
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: _handleAuthAction,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: BioLensColors.forest,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
+                              // Error Banner
+                              if (_errorMessage != null) ...[
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 10,
+                                  ),
+                                  margin: const EdgeInsets.only(bottom: 16),
+                                  decoration: BoxDecoration(
+                                    color: BioLensColors.dangerLight,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: BioLensColors.danger.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.error_outline,
+                                        color: BioLensColors.danger,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          _errorMessage!,
+                                          style: const TextStyle(
+                                            color: BioLensColors.danger,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(24),
+                              ],
+
+                              // Submit Button
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: _handleAuthAction,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: BioLensColors.forest,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    elevation: 3,
+                                  ),
+                                  child: Text(
+                                    _isLogin ? 'Log In' : 'Create Account',
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
                                 ),
-                                elevation: 3,
                               ),
-                              child: Text(
-                                _isLogin ? 'Log In' : 'Create Account',
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+
+                              if (_isLogin) ...[
+                                const SizedBox(height: 14),
+                                const Center(
+                                  child: Text(
+                                    "Demo Login: randinu / password123",
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      color: BioLensColors.textMuted,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
+                              ],
+                            ],
                           ),
-
-                          if (_isLogin) ...[
-                            const SizedBox(height: 14),
-                            const Center(
-                              child: Text(
-                                "Demo Login: randinu / password123",
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: BioLensColors.textMuted,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      _isLogin
-                          ? "Don't have an account?"
-                          : "Already have an account?",
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        color: BioLensColors.textSecondary,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        setState(() {
-                          _isLogin = !_isLogin;
-                          _errorMessage = null;
-                          _passwordCtrl.clear();
-                        });
-                      },
-                      child: Text(
-                        _isLogin ? 'Sign Up' : 'Log In',
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                          color: BioLensColors.forest,
                         ),
                       ),
                     ),
+
+                    const SizedBox(height: 24),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          _isLogin
+                              ? "Don't have an account?"
+                              : "Already have an account?",
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            color: BioLensColors.textSecondary,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              _isLogin = !_isLogin;
+                              _errorMessage = null;
+                              _passwordCtrl.clear();
+                            });
+                          },
+                          child: Text(
+                            _isLogin ? 'Sign Up' : 'Log In',
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: BioLensColors.forest,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
               ),
             ),
           ),

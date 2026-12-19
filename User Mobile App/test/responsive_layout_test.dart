@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:biolens/core/state/app_state.dart';
 import 'package:biolens/core/theme/biolens_responsive.dart';
@@ -23,10 +22,8 @@ Widget _themedHarness(Widget home, {double textScale = 1.0}) {
       final mediaQuery = MediaQuery.of(context);
       return MediaQuery(
         data: mediaQuery.copyWith(
-          textScaler: TextScaler.linear(textScale).clamp(
-            minScaleFactor: 0.9,
-            maxScaleFactor: 1.25,
-          ),
+          textScaler: TextScaler.linear(textScale)
+              .clamp(minScaleFactor: 0.9, maxScaleFactor: 1.25),
         ),
         child: child ?? const SizedBox.shrink(),
       );
@@ -36,10 +33,6 @@ Widget _themedHarness(Widget home, {double textScale = 1.0}) {
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   final viewports = <String, Size>{
     'Small Phone (320x568)': const Size(320, 568),
     'Android 20:10 Compact (360x720)': const Size(360, 720),
@@ -159,7 +152,9 @@ void main() {
     for (final modal in modalWidgets) {
       await tester.pumpWidget(
         _themedHarness(
-          Scaffold(body: Align(alignment: Alignment.bottomCenter, child: modal)),
+          Scaffold(
+            body: Align(alignment: Alignment.bottomCenter, child: modal),
+          ),
           textScale: 1.15,
         ),
       );

@@ -255,16 +255,23 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                       ),
                     ),
                     padding: const EdgeInsets.all(3),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildModeToggle("Presets", !_isCustomDuration, () {
-                          setState(() => _isCustomDuration = false);
-                        }),
-                        _buildModeToggle("Custom Time", _isCustomDuration, () {
-                          setState(() => _isCustomDuration = true);
-                        }),
-                      ],
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildModeToggle("Presets", !_isCustomDuration, () {
+                            setState(() => _isCustomDuration = false);
+                          }),
+                          _buildModeToggle(
+                            "Custom Time",
+                            _isCustomDuration,
+                            () {
+                              setState(() => _isCustomDuration = true);
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -323,11 +330,15 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                           }
                         },
                   icon: const Icon(Icons.qr_code_2_rounded, size: 22),
-                  label: Text(
-                    "Generate Pass ($_effectiveDurationText)",
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      "Generate Pass ($_effectiveDurationText)",
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -521,12 +532,21 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                 color: isSelected ? Colors.white : BioLensColors.textSecondary,
               ),
               const SizedBox(height: 5),
-              Text(
-                duration,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: isSelected ? Colors.white : BioLensColors.textPrimary,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    duration,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: isSelected
+                          ? Colors.white
+                          : BioLensColors.textPrimary,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -761,17 +781,22 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  "Session $sessionNumber",
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                    color: pass.isRevoked
-                        ? BioLensColors.textSecondary
-                        : BioLensColors.forest,
-                    letterSpacing: -0.2,
+                Expanded(
+                  child: Text(
+                    "Session $sessionNumber",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: pass.isRevoked
+                          ? BioLensColors.textSecondary
+                          : BioLensColors.forest,
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -1601,7 +1626,9 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                                     InkWell(
                                       onTap: () {
                                         if (editCustomValue > 1) {
-                                          setModalState(() => editCustomValue--);
+                                          setModalState(
+                                            () => editCustomValue--,
+                                          );
                                         }
                                       },
                                       borderRadius: BorderRadius.circular(14),
@@ -1609,7 +1636,8 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                                         width: 40,
                                         height: 40,
                                         decoration: BoxDecoration(
-                                          color: BioLensColors.scaffoldBackground,
+                                          color:
+                                              BioLensColors.scaffoldBackground,
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: BioLensColors.border,
@@ -1649,7 +1677,8 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                                         width: 40,
                                         height: 40,
                                         decoration: BoxDecoration(
-                                          color: BioLensColors.scaffoldBackground,
+                                          color:
+                                              BioLensColors.scaffoldBackground,
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: BioLensColors.border,

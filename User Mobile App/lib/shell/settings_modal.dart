@@ -730,263 +730,271 @@ class SettingsModalSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 44,
-              height: 5,
-              decoration: BoxDecoration(
-                color: BioLensColors.border,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          // Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Expanded(
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.settings_outlined,
-                      color: BioLensColors.forest,
-                      size: 24,
-                    ),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        "Settings & Account",
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          color: BioLensColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 22,
-                  color: BioLensColors.textMuted,
-                ),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-
-          // 1. User Profile Hero Card (Click to edit previously entered profile data)
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                Navigator.pop(context);
-                ProfileDetailModalSheet.show(context, appState, editMode: true);
-              },
-              borderRadius: BorderRadius.circular(24),
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: BioLensColors.mint,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: BioLensColors.forest.withValues(alpha: 0.15),
+              // Drag handle
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: BioLensColors.border,
+                    borderRadius: BorderRadius.circular(3),
                   ),
                 ),
-                child: Row(
-                  children: [
-                    BioLensAvatar(
-                      user: appState.session.currentUser,
-                      size: 54,
-                      showBadge: true,
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  appState.session.userName,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    color: BioLensColors.textPrimary,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: BioLensColors.forest,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Text(
-                                  "Owner",
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            appState.session.userEmail,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: BioLensColors.textSecondary,
+              ),
+              const SizedBox(height: 18),
+
+              // Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.settings_outlined,
+                          color: BioLensColors.forest,
+                          size: 24,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            "Settings & Account",
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: BioLensColors.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          const Row(
-                            children: [
-                              Icon(
-                                Icons.edit_note_rounded,
-                                size: 14,
-                                color: BioLensColors.forest,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                "Tap to edit profile data",
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: BioLensColors.forest,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 6),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 15,
-                      color: BioLensColors.forest,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // 2. Account & Security Section Title
-          const Text(
-            "Account & Security",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: BioLensColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Grouped Container
-          Container(
-            decoration: BioLensShapes.decoration(
-              color: Colors.white,
-              radius: 24,
-              borderColor: BioLensColors.border,
-              borderWidth: 1.2,
-              shadows: BioLensShapes.subtleGreenHalo,
-            ),
-            child: Column(
-              children: [
-                _buildSettingsTile(
-                  context: context,
-                  icon: Icons.shield_outlined,
-                  title: "Privacy & Data",
-                  subtitle: "Manage your health data sharing & AI rules",
-                  onTap: () => _showPrivacyPolicy(context),
-                ),
-                const Divider(
-                  height: 1,
-                  indent: 68,
-                  endIndent: 20,
-                  color: BioLensColors.borderLight,
-                ),
-                _buildSettingsTile(
-                  context: context,
-                  icon: Icons.description_outlined,
-                  title: "Terms & Conditions",
-                  subtitle: "Medical disclaimer, consent & usage policy",
-                  onTap: () => _showTermsAndConditions(context),
-                ),
-                const Divider(
-                  height: 1,
-                  indent: 68,
-                  endIndent: 20,
-                  color: BioLensColors.borderLight,
-                ),
-                _buildSettingsTile(
-                  context: context,
-                  icon: Icons.lock_outline_rounded,
-                  title: "Passwords",
-                  subtitle: "Change account password & credentials",
-                  onTap: () => _showChangePasswordModal(context),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // 3. Log Out Button
-          InkWell(
-            onTap: () => _confirmLogout(context),
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              decoration: BoxDecoration(
-                color: BioLensColors.dangerLight,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: BioLensColors.danger.withValues(alpha: 0.3),
-                ),
-              ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.logout_rounded,
-                    color: BioLensColors.danger,
-                    size: 22,
                   ),
-                  SizedBox(width: 10),
-                  Text(
-                    "Log Out",
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: BioLensColors.danger,
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 22,
+                      color: BioLensColors.textMuted,
                     ),
+                    onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 18),
+
+              // 1. User Profile Hero Card (Click to edit previously entered profile data)
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    Navigator.pop(context);
+                    ProfileDetailModalSheet.show(
+                      context,
+                      appState,
+                      editMode: true,
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(24),
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: BioLensColors.mint,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: BioLensColors.forest.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        BioLensAvatar(
+                          user: appState.session.currentUser,
+                          size: 54,
+                          showBadge: true,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      appState.session.userName,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w900,
+                                        color: BioLensColors.textPrimary,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: BioLensColors.forest,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Text(
+                                      "Owner",
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                appState.session.userEmail,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: BioLensColors.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              const Row(
+                                children: [
+                                  Icon(
+                                    Icons.edit_note_rounded,
+                                    size: 14,
+                                    color: BioLensColors.forest,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      "Tap to edit profile data",
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: BioLensColors.forest,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 15,
+                          color: BioLensColors.forest,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // 2. Account & Security Section Title
+              const Text(
+                "Account & Security",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: BioLensColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Grouped Container
+              Container(
+                decoration: BioLensShapes.decoration(
+                  color: Colors.white,
+                  radius: 24,
+                  borderColor: BioLensColors.border,
+                  borderWidth: 1.2,
+                  shadows: BioLensShapes.subtleGreenHalo,
+                ),
+                child: Column(
+                  children: [
+                    _buildSettingsTile(
+                      context: context,
+                      icon: Icons.shield_outlined,
+                      title: "Privacy & Data",
+                      subtitle: "Manage your health data sharing & AI rules",
+                      onTap: () => _showPrivacyPolicy(context),
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 68,
+                      endIndent: 20,
+                      color: BioLensColors.borderLight,
+                    ),
+                    _buildSettingsTile(
+                      context: context,
+                      icon: Icons.description_outlined,
+                      title: "Terms & Conditions",
+                      subtitle: "Medical disclaimer, consent & usage policy",
+                      onTap: () => _showTermsAndConditions(context),
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 68,
+                      endIndent: 20,
+                      color: BioLensColors.borderLight,
+                    ),
+                    _buildSettingsTile(
+                      context: context,
+                      icon: Icons.lock_outline_rounded,
+                      title: "Passwords",
+                      subtitle: "Change account password & credentials",
+                      onTap: () => _showChangePasswordModal(context),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // 3. Log Out Button
+              InkWell(
+                onTap: () => _confirmLogout(context),
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  decoration: BoxDecoration(
+                    color: BioLensColors.dangerLight,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: BioLensColors.danger.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.logout_rounded,
+                        color: BioLensColors.danger,
+                        size: 22,
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        "Log Out",
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: BioLensColors.danger,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
         ),
       ),
     );

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:biolens/core/state/app_state.dart';
 import 'package:biolens/main.dart';
@@ -7,10 +6,6 @@ import 'package:biolens/shell/main_shell.dart';
 import 'package:biolens/shell/settings_modal.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   testWidgets('BioLens core app boot smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const BioLensApp());
     await tester.pump(const Duration(milliseconds: 300));

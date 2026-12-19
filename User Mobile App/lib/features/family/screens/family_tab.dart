@@ -884,25 +884,28 @@ class FamilyTab extends StatelessWidget {
                 backgroundColor: BioLensColors.forest,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 12,
                   vertical: 10,
                 ),
                 shape: BioLensShapes.superellipse(radius: 16) as OutlinedBorder,
                 elevation: 0,
               ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Switch",
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
+              child: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Switch",
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_rounded, size: 15),
-                ],
+                    SizedBox(width: 4),
+                    Icon(Icons.arrow_forward_rounded, size: 15),
+                  ],
+                ),
               ),
             ),
         ],
