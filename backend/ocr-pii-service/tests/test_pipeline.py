@@ -17,7 +17,11 @@ from app.pipeline.ocr import OCRToken, deduplicate_overlapping_tokens
 from app.pipeline.orchestrator import _evaluate_retake_guard, _extract_local_lab_origin
 from app.pipeline.preprocess import _to_ink_gray, assess_quality, suppress_colored_watermarks
 from app.schemas import PageDiagnostic, ProblemRegion, TokenBox
-from app.services.ai_service import normalize_report_date_iso, parse_reference_bounds
+from app.services.ai_service import (
+    _normalize_biomarker_dict,
+    normalize_report_date_iso,
+    parse_reference_bounds,
+)
 
 client = TestClient(app)
 
@@ -536,3 +540,88 @@ def test_reference_bounds_and_iso_date_helpers():
     ])
     assert origin["report_date"] == "27 Oct 2025"
     assert origin["address"] == "34, Hospital Circular Road, Vavuniya."
+
+
+def test_normalize_biomarker_dict_handles_llm_variants():
+    b_high = _normalize_biomarker_dict({
+        "name": "Fasting Glucose",
+        "value_raw": 118,
+        "value_numeric": "118.0",
+        "operator": "approx",
+        "unit": "mg/dL",
+        "reference_range": "70 - 99",
+        "status": "High",
+        "issues": None,
+    })
+    assert b_high is not None
+    assert b_high["value_raw"] == "118"
+    assert b_high["value_numeric"] == 118.0
+    assert b_high["operator"] is None
+    assert b_high["status"] == "high"
+    assert b_high["issues"] == []
+
+    b_none = _normalize_biomarker_dict({
+        "name": "TSH",
+        "value_raw": "4.474",
+        "status": None,
+        "issues": "borderline",
+    })
+    assert b_none is not None
+    assert b_none["status"] == "unknown"
+    assert b_none["issues"] == ["borderline"]
+
+    assert _normalize_biomarker_dict({"name": "", "value_raw": "12"}) is None
+
+
+def test_confirm_and_analyze_report_schema_and_cache():
+    confirm_payload = {
+        "report_hash": "test-hash-analyze-001",
+        "lab_origin": {
+            "lab_name": "Nawaloka",
+            "report_date": "07/10/2025",
+        },
+        "biomarkers": [
+            {
+                "name": "Fasting Glucose",
+                "value_raw": "118",
+                "value_numeric": 118.0,
+                "unit": "mg/dL",
+                "reference_range": "74 - 106",
+                "status": "high",
+            },
+            {
+                "name": "Hemoglobin",
+                "value_raw": "14.2",
+                "value_numeric": 14.2,
+                "unit": "g/dL",
+                "reference_range": "13.0 - 17.0",
+                "status": "normal",
+            },
+        ],
+        "patient_context": {"sex": "Male"},
+    }
+    res_confirm = client.post("/reports/confirm", json=confirm_payload)
+    assert res_confirm.status_code == 200
+    saved = res_confirm.json()
+    report_id = saved["id"]
+
+    res_a1 = client.post(f"/reports/{report_id}/analyze")
+    assert res_a1.status_code == 200
+    a1 = res_a1.json()
+    assert a1["report_id"] == report_id
+    assert a1["cached"] is False
+    assert a1["report_type"]
+    assert a1["lab_origin"]["lab_name"] == "Nawaloka"
+    assert len(a1["biomarkers"]) == 2
+    details = a1["analysis"]
+    assert details["urgency"] == "moderate"
+    assert len(details["out_of_range_explanations"]) == 1
+    assert details["out_of_range_explanations"][0]["name"] == "Fasting Glucose"
+    assert len(details["personalized_suggestions"]) >= 1
+    assert "educational purposes only" in details["disclaimer"].lower()
+
+    res_a2 = client.post(f"/reports/{report_id}/analyze")
+    assert res_a2.status_code == 200
+    assert res_a2.json()["cached"] is True
+
+    client.delete(f"/reports/{report_id}")

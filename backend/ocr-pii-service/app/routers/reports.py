@@ -237,11 +237,21 @@ async def analyze_report(
     if not rec:
         raise ReportError("report_not_found", "Report not found.", 404)
 
-    if rec.get("analysis") and not force_refresh:
-        return AnalysisResponse(cached=True, **rec["analysis"])
-
     biomarkers = [BiomarkerItem(**b) for b in rec.get("biomarkers", [])]
-    analysis = await analyze_with_ai(report_id, biomarkers, rec.get("patient_context", {}))
+    lab_origin = rec.get("lab_origin") or {}
+
+    if rec.get("analysis") and not force_refresh and isinstance(rec["analysis"], dict) and "analysis" in rec["analysis"]:
+        cached_data = dict(rec["analysis"])
+        cached_data.setdefault("lab_origin", lab_origin)
+        cached_data.setdefault("biomarkers", [b.model_dump() for b in biomarkers])
+        return AnalysisResponse(cached=True, **cached_data)
+
+    analysis = await analyze_with_ai(
+        report_id,
+        biomarkers,
+        rec.get("patient_context", {}),
+        lab_origin=lab_origin,
+    )
     repo.save_analysis(user_id, report_id, analysis)
     return AnalysisResponse(cached=False, **analysis)
 
@@ -294,6 +304,8 @@ async def get_report_snapshot(report_id: str, user_id: str = Depends(get_current
             payload.pop("warnings", None)
             payload["is_medical_report"] = is_med
             snap["ai_payload"] = payload
+        if isinstance(rec.get("analysis"), dict) and "analysis" in rec["analysis"]:
+            snap["cached_analysis"] = rec["analysis"]
         return snap
     raise ReportError("snapshot_unavailable", "No saved visual snapshot exists for this record.", 404)
 

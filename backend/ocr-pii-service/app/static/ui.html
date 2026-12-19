@@ -86,6 +86,12 @@
     box-shadow: 0 2px 12px rgba(99,102,241,0.38);
   }
   button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  button.ai-btn {
+    background: linear-gradient(135deg, #06b6d4, #6366f1);
+    border-color: rgba(34,211,238,0.45); color: #fff;
+    box-shadow: 0 2px 14px rgba(34,211,238,0.28);
+  }
+  button.ai-btn:hover:not(:disabled) { filter: brightness(1.1); }
   button.abort-btn {
     background: linear-gradient(135deg, #dc2626, #b91c1c);
     border-color: rgba(248,113,113,0.55); color: #fff;
@@ -317,6 +323,78 @@
   .blocked-notice h4 { font-size: 14.5px; color: #fca5a5; font-weight: 700; }
   .blocked-notice p { font-size: 13px; color: var(--muted); line-height: 1.5; }
 
+  /* AI Analysis Panel */
+  .ai-wrap { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+  .ai-hero {
+    background: linear-gradient(135deg, rgba(34,211,238,0.11), rgba(99,102,241,0.14) 55%, rgba(18,23,37,0.96));
+    border: 1px solid rgba(34,211,238,0.3);
+    border-radius: 14px; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .ai-hero-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ai-hero h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+  .ai-summary { font-size: 13.5px; color: #dbe4ff; line-height: 1.6; }
+  .ai-section-title {
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); font-weight: 700; margin-bottom: 8px;
+  }
+  .oor-list { display: flex; flex-direction: column; gap: 10px; }
+  .oor-card {
+    background: var(--card); border: 1px solid rgba(251,191,36,0.3);
+    border-left: 3px solid var(--warn); border-radius: 11px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .oor-card.status-high, .oor-card.status-abnormal { border-color: rgba(248,113,113,0.34); border-left-color: var(--err); }
+  .oor-card.status-low { border-color: rgba(251,191,36,0.34); border-left-color: var(--warn); }
+  .oor-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .oor-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .oor-meta { font-size: 12px; color: var(--muted); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .oor-desc { font-size: 13px; color: #d5def4; line-height: 1.55; }
+  .ai-all-normal {
+    background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.32);
+    border-radius: 12px; padding: 14px 16px; color: #a7f3d0; font-size: 13px; font-weight: 500;
+  }
+  .ai-suggestions {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px;
+  }
+  .ai-suggestions ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .ai-suggestions li {
+    position: relative; padding-left: 18px; font-size: 13px; color: #dbe4ff; line-height: 1.55;
+  }
+  .ai-suggestions li::before {
+    content: ""; position: absolute; left: 0; top: 8px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2);
+  }
+  .ai-disclaimer {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--muted); line-height: 1.5;
+  }
+  .ai-table-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .ai-table-card table { font-size: 12.5px; }
+  .ai-table-card th, .ai-table-card td { padding: 9px 12px; }
+  .ai-empty {
+    background: #0c101a; border: 1px dashed var(--border-hi);
+    border-radius: 14px; padding: 34px 22px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 560px;
+  }
+  .ai-empty h4 { font-size: 15px; font-weight: 700; color: var(--text); }
+  .ai-empty p { font-size: 13px; color: var(--muted); line-height: 1.55; max-width: 440px; }
+  .ai-spinner {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 3px solid rgba(34,211,238,0.22); border-top-color: var(--accent-2);
+    animation: aiSpin 0.8s linear infinite;
+  }
+  @keyframes aiSpin { to { transform: rotate(360deg); } }
+  details.ai-raw summary {
+    cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 600;
+    padding: 6px 2px; user-select: none;
+  }
+  details.ai-raw pre { margin-top: 8px; max-height: 360px; }
+
   .spacer { flex: 1; }
   .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
 
@@ -360,12 +438,14 @@
 <header>
   <div class="brand"><span class="brand-icon">+</span>Medical Data Extractor</div>
   <span id="engineBadge" class="pill cyan">Loading…</span>
+  <span id="aiProviderBadge" class="pill accent">AI: …</span>
 
   <div class="mode-group">
     <label class="file-btn" for="fileInput">Attach File</label>
     <input id="fileInput" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.bmp,.tif,.tiff" />
     <span id="attachedName" class="file-name" style="display:none"></span>
     <button id="runBtn" class="primary" disabled>Scan</button>
+    <button id="analyzeBtn" class="ai-btn" disabled>Analyze with AI</button>
   </div>
 
   <span class="spacer"></span>
@@ -388,6 +468,7 @@
     <div class="toolbar">
       <div class="tabs">
         <button class="tab active" data-tab="payload">AI Payload</button>
+        <button class="tab" data-tab="analysis">AI Analysis</button>
         <button class="tab" data-tab="lab">Lab Details</button>
         <button class="tab" data-tab="saved">Saved</button>
       </div>
@@ -419,6 +500,21 @@
           <pre id="payloadPre">{}</pre>
           <div id="emptySearch" class="empty-search" style="display:none"></div>
           <div id="origView" class="pii-grid" style="display:none"></div>
+        </div>
+      </div>
+
+      <div id="tab-analysis" class="tab-pane" style="display:none">
+        <div class="payload-sticky">
+          <div class="payload-row">
+            <button id="runAnalysisTabBtn" class="ai-btn" disabled>Analyze with AI</button>
+            <button id="refreshAnalysisBtn" disabled>Re-analyze</button>
+            <span id="analysisMetaBadges" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></span>
+            <span class="spacer"></span>
+            <button id="copyAnalysisBtn" disabled>Copy JSON</button>
+          </div>
+        </div>
+        <div class="tab-scroll">
+          <div id="analysisBody"></div>
         </div>
       </div>
 
@@ -461,6 +557,8 @@
 
 <script>
 let lastData = null;
+let lastAnalysis = null;
+let isAnalyzing = false;
 let lastElapsedMs = null;
 let attachedFile = null;
 let previewPages = null;
@@ -506,6 +604,8 @@ function escapeRegExp(s) {
 
 function clearRightPane() {
   lastData = null;
+  lastAnalysis = null;
+  isAnalyzing = false;
   lastElapsedMs = null;
   $("payloadPre").textContent = "{}";
   $("emptySearch").style.display = "none";
@@ -515,6 +615,12 @@ function clearRightPane() {
   $("labCards").innerHTML = "";
   $("copyBtn").disabled = true;
   $("dlBtn").disabled = true;
+  $("analyzeBtn").disabled = true;
+  $("runAnalysisTabBtn").disabled = true;
+  $("refreshAnalysisBtn").disabled = true;
+  $("copyAnalysisBtn").disabled = true;
+  $("analysisMetaBadges").innerHTML = "";
+  renderAnalysisPanel();
 }
 
 function clearResults() {
@@ -530,8 +636,9 @@ function clearResults() {
 
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  ["payload","lab","saved"].forEach(t => $("tab-" + t).style.display = t === name ? "flex" : "none");
+  ["payload","analysis","lab","saved"].forEach(t => $("tab-" + t).style.display = t === name ? "flex" : "none");
   if (name === "saved") loadSaved();
+  if (name === "analysis") renderAnalysisPanel();
 }
 document.querySelectorAll(".tab").forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
 
@@ -745,6 +852,7 @@ $("runBtn").onclick = async () => {
   }
   if (result.data) {
     lastData = result.data;
+    lastAnalysis = null;
     lastElapsedMs = elapsedMs;
     renderAll();
     loadSaved();
@@ -795,6 +903,7 @@ window.openSaved = async (id) => {
     return;
   }
   lastData = await res.json();
+  lastAnalysis = lastData.cached_analysis ? { cached: true, ...lastData.cached_analysis } : null;
   lastElapsedMs = null;
   if (lastData.filename) {
     $("attachedName").textContent = lastData.filename;
@@ -1093,8 +1202,246 @@ function renderAll() {
 
   $("copyBtn").disabled = false;
   $("dlBtn").disabled = false;
+  const canAnalyze = isMedical && d.quality_decision !== "retake_required" && (d.biomarkers || []).length > 0;
+  $("analyzeBtn").disabled = !canAnalyze || isAnalyzing;
+  $("runAnalysisTabBtn").disabled = !canAnalyze || isAnalyzing;
+  $("refreshAnalysisBtn").disabled = !canAnalyze || isAnalyzing;
+  renderAnalysisPanel();
   renderPagesVertically();
 }
+
+function statusPillClass(status) {
+  const s = String(status || "").toLowerCase();
+  if (s === "high" || s === "abnormal") return "err";
+  if (s === "low") return "warn";
+  if (s === "normal") return "ok";
+  return "";
+}
+
+function urgencyPillClass(urgency) {
+  const u = String(urgency || "").toLowerCase();
+  if (u === "high") return "err";
+  if (u === "moderate") return "warn";
+  return "ok";
+}
+
+function renderAnalysisPanel(errorMsg = null) {
+  const body = $("analysisBody");
+  const badges = $("analysisMetaBadges");
+
+  if (isAnalyzing) {
+    badges.innerHTML = `<span class="pill cyan">Analyzing…</span>`;
+    $("copyAnalysisBtn").disabled = true;
+    body.innerHTML =
+      `<div class="ai-empty">` +
+        `<div class="ai-spinner"></div>` +
+        `<h4>Generating AI Report Analysis</h4>` +
+        `<p>Sending strictly anonymized biomarkers (zero PII) to the configured AI provider…</p>` +
+      `</div>`;
+    return;
+  }
+
+  if (errorMsg) {
+    badges.innerHTML = `<span class="pill err">Analysis failed</span>`;
+    $("copyAnalysisBtn").disabled = true;
+    body.innerHTML =
+      `<div class="blocked-notice">` +
+        `<h4>AI Analysis Error</h4>` +
+        `<p>${escapeHtml(errorMsg)}</p>` +
+      `</div>`;
+    return;
+  }
+
+  if (!lastData) {
+    badges.innerHTML = "";
+    $("copyAnalysisBtn").disabled = true;
+    body.innerHTML =
+      `<div class="ai-empty">` +
+        `<h4>No Report Scanned Yet</h4>` +
+        `<p>Attach a lab report PDF or image and click <strong>Scan</strong> first. Once biomarkers are extracted and anonymized, click <strong>Analyze with AI</strong> to see plain-English explanations and Sri Lankan lifestyle suggestions.</p>` +
+      `</div>`;
+    return;
+  }
+
+  if (lastData.is_medical_report === false) {
+    badges.innerHTML = `<span class="pill err">Blocked</span>`;
+    $("copyAnalysisBtn").disabled = true;
+    body.innerHTML =
+      `<div class="blocked-notice"><h4>Not a Lab Report</h4>` +
+      `<p>AI report analysis is disabled because this document was not recognized as a medical lab report.</p></div>`;
+    return;
+  }
+
+  if (lastData.quality_decision === "retake_required") {
+    badges.innerHTML = `<span class="pill warn">Retake required</span>`;
+    $("copyAnalysisBtn").disabled = true;
+    body.innerHTML =
+      `<div class="blocked-notice"><h4>Scan Quality Too Low</h4>` +
+      `<p>${escapeHtml(lastData.retake_reason || "Please retake a clearer photo before running AI analysis.")}</p></div>`;
+    return;
+  }
+
+  if (!(lastData.biomarkers || []).length) {
+    badges.innerHTML = `<span class="pill warn">0 biomarkers</span>`;
+    $("copyAnalysisBtn").disabled = true;
+    body.innerHTML =
+      `<div class="blocked-notice"><h4>No Biomarkers Extracted</h4>` +
+      `<p>No structured biomarker values were extracted from this report, so AI analysis cannot run.</p></div>`;
+    return;
+  }
+
+  if (!lastAnalysis) {
+    badges.innerHTML = `<span class="pill accent">${lastData.biomarkers.length} biomarkers ready</span>`;
+    $("copyAnalysisBtn").disabled = true;
+    body.innerHTML =
+      `<div class="ai-empty">` +
+        `<h4>Ready for AI Report Analysis</h4>` +
+        `<p><strong>${lastData.biomarkers.length}</strong> PII-free biomarker${lastData.biomarkers.length === 1 ? "" : "s"} extracted. Click below to run Stage 3 educational AI analysis.</p>` +
+        `<button class="ai-btn" onclick="runAiAnalysis(false)">Analyze with AI</button>` +
+      `</div>`;
+    return;
+  }
+
+  const a = lastAnalysis.analysis || {};
+  const urgency = String(a.urgency || "low").toLowerCase();
+  const oor = a.out_of_range_explanations || [];
+  const suggestions = a.personalized_suggestions || [];
+  const biomarkers = lastAnalysis.biomarkers || lastData.biomarkers || [];
+
+  badges.innerHTML =
+    `<span class="pill cyan">Provider: ${escapeHtml(lastAnalysis.provider || "unknown")}</span>` +
+    `<span class="pill ${urgencyPillClass(urgency)}">Urgency: ${escapeHtml(urgency.toUpperCase())}</span>` +
+    `<span class="pill ${lastAnalysis.cached ? "accent" : "ok"}">${lastAnalysis.cached ? "Cached" : "Fresh"}</span>`;
+  $("copyAnalysisBtn").disabled = false;
+
+  const oorHtml = oor.length
+    ? `<div class="oor-list">` + oor.map(item =>
+        `<div class="oor-card status-${escapeHtml(String(item.status || "abnormal").toLowerCase())}">` +
+          `<div class="oor-head">` +
+            `<span class="oor-name">${escapeHtml(item.name || "-")}</span>` +
+            `<span class="pill ${statusPillClass(item.status)}">${escapeHtml(String(item.status || "abnormal").toUpperCase())}</span>` +
+            `<span class="spacer"></span>` +
+            `<span class="oor-meta">${escapeHtml(item.value || "-")} · Ref: ${escapeHtml(item.reference_range || "N/A")}</span>` +
+          `</div>` +
+          `<div class="oor-desc">${escapeHtml(item.explanation || "")}</div>` +
+        `</div>`
+      ).join("") + `</div>`
+    : `<div class="ai-all-normal">All reviewed biomarkers are within standard laboratory reference ranges.</div>`;
+
+  const bioRowsHtml = biomarkers.map(b =>
+    `<tr>` +
+      `<td><strong>${escapeHtml(b.name || "-")}</strong></td>` +
+      `<td>${escapeHtml(`${b.value_raw ?? ""}${b.unit ? " " + b.unit : ""}`.trim() || "-")}</td>` +
+      `<td style="color:var(--muted)">${escapeHtml(b.reference_range || "-")}</td>` +
+      `<td><span class="pill ${statusPillClass(b.status)}">${escapeHtml(String(b.status || "unknown").toUpperCase())}</span></td>` +
+    `</tr>`
+  ).join("");
+
+  const sugHtml = suggestions.length
+    ? `<div class="ai-suggestions"><ul>` +
+        suggestions.map(s => `<li>${escapeHtml(s)}</li>`).join("") +
+      `</ul></div>`
+    : `<div class="info-card"><span class="info-val muted">No specific suggestions returned.</span></div>`;
+
+  body.innerHTML =
+    `<div class="ai-wrap">` +
+      `<div class="ai-hero">` +
+        `<div class="ai-hero-top">` +
+          `<span class="info-label">AI Report Analysis</span>` +
+          `<span class="spacer"></span>` +
+          `<span class="pill ${urgencyPillClass(urgency)}">${escapeHtml(urgency.toUpperCase())} URGENCY</span>` +
+        `</div>` +
+        `<h3>${escapeHtml(lastAnalysis.report_type || "Laboratory Diagnostic Panel")}</h3>` +
+        `<div class="ai-summary">${escapeHtml(a.summary || "")}</div>` +
+      `</div>` +
+
+      `<div>` +
+        `<div class="ai-section-title">Out-of-Range Findings (${oor.length})</div>` +
+        oorHtml +
+      `</div>` +
+
+      `<div>` +
+        `<div class="ai-section-title">Personalized Suggestions</div>` +
+        sugHtml +
+      `</div>` +
+
+      `<div>` +
+        `<div class="ai-section-title">Extracted Biomarkers (${biomarkers.length})</div>` +
+        `<div class="ai-table-card"><table>` +
+          `<thead><tr><th>Biomarker</th><th>Result</th><th>Reference Range</th><th>Status</th></tr></thead>` +
+          `<tbody>${bioRowsHtml}</tbody>` +
+        `</table></div>` +
+      `</div>` +
+
+      `<div class="ai-disclaimer">${escapeHtml(a.disclaimer || "This analysis is for general educational purposes only and is not a medical diagnosis.")}</div>` +
+
+      `<details class="ai-raw">` +
+        `<summary>View Raw Analysis JSON</summary>` +
+        `<pre>${escapeHtml(JSON.stringify(lastAnalysis, null, 2))}</pre>` +
+      `</details>` +
+    `</div>`;
+}
+
+window.runAiAnalysis = async (forceRefresh = false) => {
+  if (!lastData || isAnalyzing) return;
+  switchTab("analysis");
+  isAnalyzing = true;
+  $("analyzeBtn").disabled = true;
+  $("runAnalysisTabBtn").disabled = true;
+  $("refreshAnalysisBtn").disabled = true;
+  renderAnalysisPanel();
+
+  try {
+    let reportId = lastData.saved_id;
+    if (!reportId) {
+      const cRes = await fetch("/reports/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          report_hash: lastData.report_hash,
+          lab_origin: lastData.lab_origin || {},
+          biomarkers: lastData.biomarkers || [],
+          patient_context: {},
+        }),
+      });
+      const cJson = await cRes.json();
+      if (!cRes.ok) {
+        throw new Error(cJson.message || cJson.error || `Confirm failed (${cRes.status})`);
+      }
+      reportId = cJson.id;
+      lastData.saved_id = reportId;
+    }
+
+    const url = `/reports/${encodeURIComponent(reportId)}/analyze${forceRefresh ? "?force_refresh=true" : ""}`;
+    const res = await fetch(url, { method: "POST" });
+    const json = await res.json();
+    if (!res.ok) {
+      throw new Error(json.message || json.error || `Analysis failed (${res.status})`);
+    }
+    lastAnalysis = json;
+    isAnalyzing = false;
+    renderAnalysisPanel();
+    loadSaved();
+  } catch (err) {
+    isAnalyzing = false;
+    renderAnalysisPanel(err && err.message ? err.message : "Failed to run AI analysis.");
+  } finally {
+    const canAnalyze = lastData && lastData.is_medical_report !== false && lastData.quality_decision !== "retake_required" && (lastData.biomarkers || []).length > 0;
+    $("analyzeBtn").disabled = !canAnalyze;
+    $("runAnalysisTabBtn").disabled = !canAnalyze;
+    $("refreshAnalysisBtn").disabled = !canAnalyze;
+  }
+};
+
+$("analyzeBtn").onclick = () => runAiAnalysis(false);
+$("runAnalysisTabBtn").onclick = () => runAiAnalysis(false);
+$("refreshAnalysisBtn").onclick = () => runAiAnalysis(true);
+$("copyAnalysisBtn").onclick = async () => {
+  if (!lastAnalysis) return;
+  await navigator.clipboard.writeText(JSON.stringify(lastAnalysis, null, 2));
+  $("copyAnalysisBtn").textContent = "Copied";
+  setTimeout(() => $("copyAnalysisBtn").textContent = "Copy JSON", 1200);
+};
 
 fetch("/health")
   .then(r => r.json())
@@ -1102,8 +1449,13 @@ fetch("/health")
     $("engineBadge").textContent = h.azure_doc_intel_configured
       ? "Azure Doc Intel + PyMuPDF"
       : "Azure Doc Intel (Not Configured)";
+    $("aiProviderBadge").textContent = `AI: ${h.ai_provider || "mock"}`;
   })
-  .catch(() => { $("engineBadge").textContent = "Azure Doc Intel + PyMuPDF"; });
+  .catch(() => {
+    $("engineBadge").textContent = "Azure Doc Intel + PyMuPDF";
+    $("aiProviderBadge").textContent = "AI: mock";
+  });
+renderAnalysisPanel();
 loadSaved();
 </script>
 </body>
