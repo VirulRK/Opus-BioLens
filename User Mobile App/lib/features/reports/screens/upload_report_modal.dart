@@ -117,13 +117,24 @@ class _UploadReportModalState extends State<UploadReportModal> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        ),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           boxShadow: BioLensShapes.subtleGreenHalo,
         ),
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-        child: _isProcessing ? _buildProcessingView() : _buildCompactFormView(),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: _isProcessing
+                ? _buildProcessingView()
+                : _buildCompactFormView(),
+          ),
+        ),
       ),
     );
   }
@@ -138,15 +149,20 @@ class _UploadReportModalState extends State<UploadReportModal> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              "Upload Report",
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: BioLensColors.forest,
-                letterSpacing: -0.4,
+            const Expanded(
+              child: Text(
+                "Upload Report",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: BioLensColors.forest,
+                  letterSpacing: -0.4,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             InkWell(
               onTap: () => Navigator.pop(context),
               borderRadius: BorderRadius.circular(20),
@@ -255,25 +271,29 @@ class _UploadReportModalState extends State<UploadReportModal> {
                 borderRadius: BorderRadius.circular(26),
               ),
             ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  "Process",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.3,
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Process",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.3,
+                    ),
                   ),
-                ),
-                SizedBox(width: 8),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 18,
-                  color: Colors.white,
-                ),
-              ],
+                  SizedBox(width: 8),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -140,15 +140,20 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            "Available Reports (${filteredReports.length})",
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: BioLensColors.textPrimary,
-                              letterSpacing: -0.3,
+                          Expanded(
+                            child: Text(
+                              "Available Reports (${filteredReports.length})",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: BioLensColors.textPrimary,
+                                letterSpacing: -0.3,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           if (hasSelection)
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -217,7 +222,7 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
     List<LabReportModel> filteredReports,
   ) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: Colors.white,
         border: const Border(
@@ -243,8 +248,8 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
               borderRadius: BorderRadius.circular(24),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: _isBackHovered
                       ? BioLensColors.mint
@@ -275,16 +280,25 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
             ),
           ),
 
+          const SizedBox(width: 8),
           // Title
-          const Text(
-            "Select Reports",
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              color: BioLensColors.forest,
-              letterSpacing: -0.4,
+          const Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: Text(
+                "Select Reports",
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: BioLensColors.forest,
+                  letterSpacing: -0.4,
+                ),
+              ),
             ),
           ),
+          const SizedBox(width: 8),
 
           // Top Right: Select All & Green Right Arrow Button
           Row(
@@ -299,8 +313,8 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
+                      horizontal: 10,
+                      vertical: 7,
                     ),
                     decoration: BoxDecoration(
                       color: _isSelectAllHovered
@@ -326,9 +340,9 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                           : [],
                     ),
                     child: Text(
-                      allSelected ? "Deselect All" : "Select All",
+                      allSelected ? "Clear" : "All",
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w800,
                         color: allSelected
                             ? BioLensColors.forest
@@ -338,7 +352,7 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 6),
 
               // Green Right Arrow Button (Grayed out if no report is selected)
               MouseRegion(
@@ -348,22 +362,22 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                 onExit: (_) => setState(() => _isSubmitHovered = false),
                 child: InkWell(
                   onTap: hasSelection ? _submitSelection : null,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(22),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    width: 44,
-                    height: 44,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: hasSelection
                           ? BioLensColors.forest
-                          : Colors.grey.shade200,
+                          : BioLensColors.borderLight,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: hasSelection
                             ? (_isSubmitHovered
                                   ? BioLensColors.emerald
                                   : BioLensColors.forest)
-                            : Colors.grey.shade300,
+                            : BioLensColors.border,
                         width: 1.5,
                       ),
                       boxShadow: hasSelection
@@ -382,7 +396,9 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                     child: Icon(
                       Icons.arrow_forward_rounded,
                       size: 22,
-                      color: hasSelection ? Colors.white : Colors.grey.shade400,
+                      color: hasSelection
+                          ? Colors.white
+                          : BioLensColors.textMuted,
                     ),
                   ),
                 ),
@@ -664,7 +680,10 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Row(
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             if (report.hasAiAnalysisFailed)
                               Container(
@@ -676,24 +695,27 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                                   color: BioLensColors.dangerLight,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.close_rounded,
-                                      size: 13,
-                                      color: BioLensColors.danger,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      "Failed",
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w800,
+                                child: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.close_rounded,
+                                        size: 13,
                                         color: BioLensColors.danger,
                                       ),
-                                    ),
-                                  ],
+                                      SizedBox(width: 4),
+                                      Text(
+                                        "Failed",
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: BioLensColors.danger,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               )
                             else if (report.isAiAnalyzed)
@@ -706,54 +728,56 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                                   color: BioLensColors.mint,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.check_rounded,
-                                      size: 13,
-                                      color: BioLensColors.forest,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      "AI Analyzed",
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w800,
+                                child: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.check_rounded,
+                                        size: 13,
                                         color: BioLensColors.forest,
                                       ),
-                                    ),
-                                  ],
+                                      SizedBox(width: 4),
+                                      Text(
+                                        "AI Analyzed",
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: BioLensColors.forest,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isAbnormal
+                                    ? BioLensColors.attentionLight
+                                    : BioLensColors.mint,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                isAbnormal
+                                    ? "${report.abnormalCount} Review"
+                                    : "Optimal",
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: isAbnormal
+                                      ? BioLensColors.attention
+                                      : BioLensColors.forest,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Status Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isAbnormal
-                          ? BioLensColors.attentionLight
-                          : BioLensColors.mint,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      isAbnormal ? "${report.abnormalCount} Review" : "Optimal",
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                        color: isAbnormal
-                            ? BioLensColors.attention
-                            : BioLensColors.forest,
-                      ),
                     ),
                   ),
                 ],
