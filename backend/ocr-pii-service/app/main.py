@@ -11,8 +11,10 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from app.config import settings
 from app.db import repo
 from app.errors import ReportError
+from app.pipeline.azure_doc_intel import close_azure_http_client
 from app.pipeline.masker import warm_up_masker
 from app.routers import reports
+from app.services.ai_service import close_ai_http_client
 
 STATIC_DIR = Path(__file__).parent / "static"
 _service_ready = False
@@ -25,6 +27,8 @@ async def lifespan(_app: FastAPI):
     _service_ready = True
     yield
     _service_ready = False
+    close_azure_http_client()
+    await close_ai_http_client()
 
 
 app = FastAPI(title="Medical Data Extractor API", version="2.0.0", lifespan=lifespan)

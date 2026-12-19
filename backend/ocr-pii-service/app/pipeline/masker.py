@@ -32,7 +32,7 @@ LAB_ALLOW_LIST = [
     "Durdans", "Durdans Hospital", "Durdans Laboratory",
     "Lanka Hospitals", "Lanka Hospitals Diagnostics",
     "Hemas", "Hemas Hospital", "Hemas Laboratories",
-    "Ninewells", "Suwasewana", "Melsta", "Medihelp",
+    "Ninewells", "Suwasewana", "Melsta", "Medihelp", "Ceymed", "Oasis", "Oasis Hospital",
     "Hemoglobin", "Haemoglobin", "Cholesterol", "Creatinine", "Glucose",
     "Triglycerides", "Bilirubin", "Albumin", "Potassium", "Sodium",
     "Platelets", "Leucocytes", "Erythrocytes", "Neutrophils", "Lymphocytes",
@@ -58,6 +58,13 @@ _CLINICAL_NON_PERSON_WORDS = {
     "egfr", "gfr", "psa", "inr", "aptt", "troponin", "amylase", "lipase", "cortisol",
     "hospital", "laboratory", "laboratories", "diagnostics", "medical", "clinic", "pathology",
 }
+_FAST_CLINICAL_SAFE_WORDS = _CLINICAL_NON_PERSON_WORDS | _ALLOW_LOWER | {
+    "mg", "dl", "mmol", "miu", "pg", "ml", "fl", "ul", "iu", "hr", "mm", "umol", "nmol",
+    "high", "low", "normal", "ref", "reference", "range", "value", "values", "and",
+    "parameters", "parameter", "up", "to", "b12", "d3", "h", "l",
+}
+_FAST_ALPHA_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*")
+_FAST_LONG_DIGITS_RE = re.compile(r"(?:\+94|\b0\d{2}[\s\-]?\d{3}|\d{7,})")
 
 _REPORT_DATE_LINE_RE = re.compile(
     r"\b(?:report(?:ed)?\s*(?:date|time)|collect(?:ed|ion)\s*(?:date|time)|sample\s*(?:date|time)|printed\s*(?:date|time)|date\s*reported|test\s*date)\b",
@@ -90,7 +97,7 @@ _LABEL_RULES: list[tuple[str, re.Pattern[str]]] = [
     (
         "DOCTOR",
         re.compile(
-            r"(?:ref\.?\s*by|referred\s*by|consultant|doctor|physician|clinician)" + _SEP_PII +
+            r"(?:ref\.?\s*by|referred\s*by|doctor|physician|clinician|consultant(?!\s+(?:clinical\s+|chemical\s+|medical\s+)?(?:ha?ematologist|histopathologist|microbiologist|pathologist|biochemist|radiologist|cardiologist|oncologist|surgeon|specialist|physician)\b))" + _SEP_PII +
             r"([A-Za-z][A-Za-z.\(\)\s]{2,55}?)(?=\s*(?:\||\b(?:date|lab|phone|tel|address)\b|$))",
             re.IGNORECASE,
         ),
@@ -120,11 +127,11 @@ _LABEL_RULES: list[tuple[str, re.Pattern[str]]] = [
             re.IGNORECASE,
         ),
     ),
-    # Full doctor names (e.g., "DR. CHAMPIKA GAMAGE", "Dr. B. K. T. P. Dayanath") masked completely as <DOCTOR>
+    # Full doctor/professor names (e.g., "DR. CHAMPIKA GAMAGE", "DR. A. A. DEEPIKA PRIYANTHI", "Prof. K. Perera")
     (
         "DOCTOR",
         re.compile(
-            r"\bDr\.?\s*(?:\((?:Mrs|Ms|Mr|Miss)\.?\)\s*)?((?:[A-Z]\.?\s*){0,4}[A-Z][A-Za-z]{2,}(?:\s+[A-Z][A-Za-z]{2,}){0,3})(?=\s*(?:\||,|\b(?:MBBS|MD|M\.D|D\.PATH|CONS|CONSULTANT|DIP)\b|$))",
+            r"\b((?:Dr|Prof)\.?\s*(?:\((?:Mrs|Ms|Mr|Miss)\.?\)\s*)?(?:[A-Z]\.?\s*){0,4}[A-Z][A-Za-z'\-]{2,}(?:\s+(?!(?:Dr|Prof|MBBS|MD|MS|MRCP|FRCS|FRCPA|FRCPATH|MCPS|FCPS|DIP|DIPLOMA|SLMC|PHD|CONS|CONSULTANT|ASIRI|HOSPITAL|HOSPITALS|LABORATORY|LABORATORIES|DIAGNOSTICS)\b)[A-Z][A-Za-z'\-]{2,}){0,4})(?=\s*(?:\||,|;|\(|\b(?:Dr|Prof)\.?|\b(?:MBBS|MD|M\.D|MS|MRCP|FRCS|FRCPA|FRCPATH|MCPS|FCPS|D\.?PATH|D\.?CHEM|DIP|DIPLOMA|SLMC|PHD|CONS|CONSULTANT|ASIRI|HOSPITAL|HOSPITALS|LABORATORY|LABORATORIES|DIAGNOSTICS)\b|$))",
             re.IGNORECASE,
         ),
     ),
@@ -248,8 +255,18 @@ def _merge_overlapping(results: list[RecognizerResult]) -> list[RecognizerResult
 def mask_line(
     text: str,
     extra_pii_terms: list[tuple[str, str]] | None = None,
-) -> tuple[str, dict[str, int]]:
+) -> str:
     """Mask PII in a single row while preserving lab names, report dates, and numeric biomarker ranges."""
+    label_hits = _label_spans(text)
+    prop_hits = _propagated_spans(text, extra_pii_terms)
+
+    # Fast bypass for pure clinical/numeric biomarker rows: skip 400 MB spaCy NER when every
+    # word is a known clinical/unit token and no email, phone/NIC digits, labels, or propagated PII exist.
+    if not label_hits and not prop_hits and "@" not in text and not _FAST_LONG_DIGITS_RE.search(text):
+        words = [w.lower() for w in _FAST_ALPHA_WORD_RE.findall(text)]
+        if words and all(w in _FAST_CLINICAL_SAFE_WORDS for w in words):
+            return text
+
     warm_up_masker()
     assert _analyzer is not None and _anonymizer is not None
 
@@ -281,20 +298,16 @@ def mask_line(
                 continue
         filtered.append(r)
 
-    combined = _merge_overlapping(filtered + _label_spans(text) + _propagated_spans(text, extra_pii_terms))
+    combined = _merge_overlapping(filtered + label_hits + prop_hits)
     if not combined:
-        return text, {}
+        return text
 
     operators = {
         entity: OperatorConfig("replace", {"new_value": f"<{entity}>"})
         for entity in {r.entity_type for r in combined}
     }
     anonymized = _anonymizer.anonymize(text=text, analyzer_results=combined, operators=operators)
-
-    counts: dict[str, int] = {}
-    for r in combined:
-        counts[r.entity_type] = counts.get(r.entity_type, 0) + 1
-    return anonymized.text, counts
+    return anonymized.text
 
 
 _CTX_AGE_YM_RE = re.compile(
@@ -312,29 +325,46 @@ def _compute_age_bracket(age_val: int) -> str | None:
     return f"{low}-{low + 9}"
 
 
+_DOCTOR_NON_PROPAGATE_WORDS = {
+    "dr", "prof", "mrs", "miss", "mr", "ms", "consultant", "doctor", "physician", "clinician",
+    "haematologist", "hematologist", "histopathologist", "microbiologist", "pathologist",
+    "biochemist", "radiologist", "cardiologist", "oncologist", "surgeon", "specialist",
+    "clinical", "chemical", "diploma", "haematology", "hematology", "microbiology",
+    "mbbs", "slmc", "mrcp", "frcs", "frcpa", "frcpath", "mcps", "fcps", "phd",
+}
+
+
 def collect_document_pii_and_context(raw_rows: list[str]) -> tuple[list[tuple[str, str]], dict[str, str | None]]:
     """Strictly in-RAM helper run before row masking:
-      1. Collects PII terms (patient name tokens, NIC, DOB, patient IDs) from Page 1 header rows
-         so repeated mentions on later pages are also masked (never returned or persisted).
+      1. Collects PII terms (patient name tokens, doctor name tokens, NIC, DOB, patient IDs)
+         so repeated mentions across pages or footers are also masked (never returned or persisted).
       2. Extracts ONLY anonymized non-PII clinical context (`sex`, 10-year `age_bracket`).
     """
     extra_terms: list[tuple[str, str]] = []
     sex: str | None = None
     age_bracket: str | None = None
 
-    header_rows = raw_rows[:45]
-    for line in header_rows:
+    for idx, line in enumerate(raw_rows):
         # 1. Gather label-matched PII spans for cross-page propagation
         for sp in _label_spans(line):
             val = line[sp.start : sp.end].strip(" .|:-")
             if not val:
                 continue
-            if sp.entity_type == "PERSON":
-                for tok in val.replace(".", " ").split():
-                    if len(tok) >= 3 and tok.lower() not in _ALLOW_LOWER and tok.lower() not in _CLINICAL_NON_PERSON_WORDS:
-                        extra_terms.append(("PERSON", tok))
-            elif sp.entity_type in {"DOB", "PATIENT_ID"} and len(val) >= 4:
-                extra_terms.append((sp.entity_type, val))
+            if sp.entity_type == "DOCTOR":
+                for tok in re.sub(r"[(),.]", " ", val).split():
+                    low = tok.lower()
+                    if len(tok) >= 3 and low not in _ALLOW_LOWER and low not in _CLINICAL_NON_PERSON_WORDS and low not in _DOCTOR_NON_PROPAGATE_WORDS:
+                        extra_terms.append(("DOCTOR", tok))
+            elif idx < 65:
+                if sp.entity_type == "PERSON":
+                    for tok in val.replace(".", " ").split():
+                        if len(tok) >= 3 and tok.lower() not in _ALLOW_LOWER and tok.lower() not in _CLINICAL_NON_PERSON_WORDS:
+                            extra_terms.append(("PERSON", tok))
+                elif sp.entity_type in {"DOB", "PATIENT_ID"} and len(val) >= 4:
+                    extra_terms.append((sp.entity_type, val))
+
+        if idx >= 65:
+            continue
 
         # Catch Sri Lankan NIC anywhere in header for cross-page propagation
         for m_nic in re.finditer(r"\b(\d{9}[VvXx]|(?:19|20)\d{10})\b", line):

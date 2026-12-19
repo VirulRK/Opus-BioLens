@@ -1,5 +1,5 @@
 """Image decoding (JPEG/PNG/HEIF), strict photo quality gates, tile-level defect maps,
-colored-print preservation, perspective/deskew cleanup, and inverse coordinate projection."""
+and pastel-watermark suppression for colored printed text."""
 from __future__ import annotations
 
 import base64
@@ -23,7 +23,6 @@ except ImportError:
 
 MAX_PIXELS = 60_000_000
 MIN_SIDE = 400
-TARGET_WIDTH = 2000
 
 # Whole-page thresholds (hard-reject catastrophic inputs; flag unclear/dark/too-light/blurry for definite retake)
 BLUR_REJECT = 20.0
@@ -38,7 +37,7 @@ TOO_LIGHT_INK_P1_WARN = 165.0    # Even darkest 1% ink pixels are pale / washed-
 # Tile-level thresholds (for localized blur, shadow, flash glare, and faded ink)
 TILE_ROWS = 6
 TILE_COLS = 4
-TILE_BLUR_MIN = 70.0
+TILE_BLUR_MIN = 22.0  # Measured at 1000px-normalized scale so only genuinely severe localized blur triggers
 TILE_SHADOW_BRIGHTNESS = 115.0
 TILE_GLARE_RATIO = 0.42  # >=42% blown-out pixels (253..255) surrounded by darker paper
 TILE_FADED_CONTRAST = 52.0  # Local (paper_p90 - ink_p2) below this on an ink-bearing tile = faded
@@ -65,32 +64,6 @@ class QualityReport:
             "ink_darkness_p1": round(self.ink_darkness_p1, 1),
             "tile_defect_count": len(self.tile_defects),
         }
-
-
-@dataclass
-class PreparedImage:
-    original_bgr: np.ndarray
-    work_bgr: np.ndarray        # Deskewed color image aligned 1:1 with work_gray
-    raw_work_gray: np.ndarray   # Un-normalized ink grayscale BEFORE _even_lighting (for true contrast/faded checks)
-    work_gray: np.ndarray       # Lighting-normalized chrominance-preserving grayscale for OCR
-    work_binary: np.ndarray     # Otsu binary aligned 1:1 with work_gray
-    # 3x3 homography mapping WORK coordinates -> ORIGINAL image coordinates
-    work_to_orig: np.ndarray
-    quality: QualityReport
-
-    def project_box_to_original(self, x0: float, y0: float, x1: float, y1: float) -> list[float]:
-        """Project a bounding box from preprocessed work space back onto original image pixels."""
-        pts = np.array(
-            [[[x0, y0]], [[x1, y0]], [[x1, y1]], [[x0, y1]]],
-            dtype=np.float32,
-        )
-        mapped = cv2.perspectiveTransform(pts, self.work_to_orig).reshape(-1, 2)
-        h, w = self.original_bgr.shape[:2]
-        ox0 = float(np.clip(mapped[:, 0].min(), 0, w))
-        oy0 = float(np.clip(mapped[:, 1].min(), 0, h))
-        ox1 = float(np.clip(mapped[:, 0].max(), 0, w))
-        oy1 = float(np.clip(mapped[:, 1].max(), 0, h))
-        return [round(ox0, 1), round(oy0, 1), round(ox1, 1), round(oy1, 1)]
 
 
 def decode_image(data: bytes) -> np.ndarray:
@@ -185,6 +158,7 @@ def _detect_tile_defects(lum_gray: np.ndarray, ink_gray: np.ndarray) -> list[dic
 
     tile_h = h / TILE_ROWS
     tile_w = w / TILE_COLS
+    norm_scale = min(1.0, 1000.0 / float(max(w, 1)))
 
     for r in range(TILE_ROWS):
         for c in range(TILE_COLS):
@@ -199,9 +173,16 @@ def _detect_tile_defects(lum_gray: np.ndarray, ink_gray: np.ndarray) -> list[dic
             p10 = float(np.percentile(lum_patch, 10))
             spread = p90 - p10
             ink_p90 = float(np.percentile(ink_patch, 90))
-            ink_p2 = float(np.percentile(ink_patch, 2))
-            ink_contrast = ink_p90 - ink_p2
-            lap = float(cv2.Laplacian(ink_patch, cv2.CV_64F).var())
+            if norm_scale < 0.99:
+                ph, pw = ink_patch.shape[:2]
+                lap_patch = cv2.resize(
+                    ink_patch,
+                    (max(16, int(pw * norm_scale)), max(16, int(ph * norm_scale))),
+                    interpolation=cv2.INTER_AREA,
+                )
+            else:
+                lap_patch = ink_patch
+            lap = float(cv2.Laplacian(lap_patch, cv2.CV_64F).var())
             blown_ratio = float(np.mean(lum_patch >= 253))
 
             # 1. Localized shadow / dark patch (significantly darker than surrounding paper)
@@ -310,126 +291,3 @@ def assess_quality(bgr: np.ndarray, strict: bool = True) -> QualityReport:
     if tile_defects:
         q.warnings.append("partial_unreadable_regions")
     return q
-
-
-def _order_corners(pts: np.ndarray) -> np.ndarray:
-    s = pts.sum(axis=1)
-    d = np.diff(pts, axis=1).ravel()
-    return np.array(
-        [pts[np.argmin(s)], pts[np.argmin(d)], pts[np.argmax(s)], pts[np.argmax(d)]],
-        dtype=np.float32,
-    )
-
-
-def _flatten_page_with_matrix(bgr: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Flatten perspective if clear 4-corner page is visible; returns (warped, orig_to_flat_3x3)."""
-    identity = np.eye(3, dtype=np.float32)
-    h, w = bgr.shape[:2]
-    scale = 800.0 / max(h, w)
-    small = cv2.resize(bgr, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
-    gray = cv2.GaussianBlur(_to_gray(small), (7, 7), 0)
-    _, mask = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
-    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    if not contours:
-        return bgr, identity
-
-    biggest = max(contours, key=cv2.contourArea)
-    area_ratio = cv2.contourArea(biggest) / float(small.shape[0] * small.shape[1])
-    if not (0.35 <= area_ratio <= 0.96):
-        return bgr, identity
-
-    peri = cv2.arcLength(biggest, True)
-    approx = cv2.approxPolyDP(biggest, 0.02 * peri, True)
-    if len(approx) != 4 or not cv2.isContourConvex(approx):
-        return bgr, identity
-
-    corners = _order_corners(approx.reshape(4, 2).astype(np.float32)) / scale
-    tl, tr, br, bl = corners
-    width = int(max(np.linalg.norm(br - bl), np.linalg.norm(tr - tl)))
-    height = int(max(np.linalg.norm(tr - br), np.linalg.norm(tl - bl)))
-    if width < MIN_SIDE or height < MIN_SIDE:
-        return bgr, identity
-
-    dst = np.array([[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]], dtype=np.float32)
-    m = cv2.getPerspectiveTransform(corners, dst)
-    warped = cv2.warpPerspective(bgr, m, (width, height), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    return warped, m.astype(np.float32)
-
-
-def _estimate_skew(gray: np.ndarray, max_angle: float = 12.0) -> float:
-    h, w = gray.shape[:2]
-    scale = 600.0 / w
-    small = cv2.resize(gray, (600, max(1, int(h * scale))), interpolation=cv2.INTER_AREA)
-    _, ink = cv2.threshold(small, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-
-    def _rot_score(angle: float) -> float:
-        sh, sw = ink.shape[:2]
-        m = cv2.getRotationMatrix2D((sw / 2, sh / 2), angle, 1.0)
-        rot = cv2.warpAffine(ink, m, (sw, sh), flags=cv2.INTER_NEAREST, borderValue=0)
-        rows = rot.sum(axis=1).astype(np.float64)
-        return float(np.sum(np.diff(rows) ** 2))
-
-    coarse = max(np.arange(-max_angle, max_angle + 0.01, 1.0), key=_rot_score)
-    fine = max(np.arange(coarse - 1.0, coarse + 1.01, 0.25), key=_rot_score)
-    return float(fine)
-
-
-def _even_lighting(gray: np.ndarray) -> np.ndarray:
-    h, w = gray.shape[:2]
-    k = max(15, (min(h, w) // 30) | 1)
-    bg = cv2.medianBlur(cv2.dilate(gray, np.ones((7, 7), np.uint8)), k)
-    flat = cv2.divide(gray, bg, scale=255)
-    return cv2.normalize(flat, None, 0, 255, cv2.NORM_MINMAX)
-
-
-def prepare_image(bgr: np.ndarray, strict_quality: bool = True) -> PreparedImage:
-    """Clean image for OCR while preserving 100% of colored printed text and keeping
-    the exact inverse matrix back to original pixels."""
-    quality = assess_quality(bgr, strict=strict_quality)
-
-    # 1. Suppress ONLY faint pale pastel watermarks (preserve all printed red/blue/green text)
-    cleaned = suppress_colored_watermarks(bgr)
-
-    # 2. Perspective flatten
-    flat, m_flat = _flatten_page_with_matrix(cleaned)
-
-    # 3. Resize to TARGET_WIDTH (keep both color and chrominance-preserving raw ink gray)
-    fh, fw = flat.shape[:2]
-    scale = TARGET_WIDTH / float(fw)
-    target_size = (TARGET_WIDTH, max(1, int(fh * scale)))
-    interp = cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC
-    work_bgr = cv2.resize(flat, target_size, interpolation=interp)
-    raw_gray = _to_ink_gray(work_bgr)
-    m_scale = np.array([[scale, 0, 0], [0, scale, 0], [0, 0, 1]], dtype=np.float32)
-
-    # 4. Even lighting & deskew (apply identical deskew rotation to work_bgr, raw_gray, and work_gray)
-    gray = _even_lighting(raw_gray)
-    angle = _estimate_skew(gray)
-    m_rot3 = np.eye(3, dtype=np.float32)
-    if abs(angle) >= 0.4:
-        gh, gw = gray.shape[:2]
-        m2 = cv2.getRotationMatrix2D((gw / 2, gh / 2), angle, 1.0)
-        gray = cv2.warpAffine(gray, m2, (gw, gh), flags=cv2.INTER_CUBIC, borderValue=255)
-        raw_gray = cv2.warpAffine(raw_gray, m2, (gw, gh), flags=cv2.INTER_CUBIC, borderValue=255)
-        work_bgr = cv2.warpAffine(work_bgr, m2, (gw, gh), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255))
-        m_rot3[:2, :] = m2.astype(np.float32)
-
-    if "image_low_light" in quality.warnings or "image_blurry" in quality.warnings:
-        gray = cv2.fastNlMeansDenoising(gray, None, h=9, templateWindowSize=7, searchWindowSize=21)
-
-    _, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-
-    # Total forward matrix: orig -> flat -> resized -> rotated
-    orig_to_work = m_rot3 @ m_scale @ m_flat
-    work_to_orig = np.linalg.inv(orig_to_work).astype(np.float32)
-
-    return PreparedImage(
-        original_bgr=bgr,
-        work_bgr=work_bgr,
-        raw_work_gray=raw_gray,
-        work_gray=gray,
-        work_binary=binary,
-        work_to_orig=work_to_orig,
-        quality=quality,
-    )

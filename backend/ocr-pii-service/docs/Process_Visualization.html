@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Medical Report Reader · Process Flowchart</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='%23ffffff'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #070a12;
+    --surface: rgba(17, 23, 39, 0.95);
+    --surface-hi: rgba(26, 36, 62, 0.99);
+    --text: #f1f5ff;
+    --muted: #9aa7c7;
+
+    --c-entry: #38bdf8;
+    --c-digital: #22d3ee;
+    --c-scan: #fb923c;
+    --c-cloud: #f43f5e;
+    --c-align: #f472b6;
+    --c-extract: #34d399;
+    --c-privacy: #fbbf24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 16% 12%, rgba(99,102,241,0.14), transparent 42%),
+      radial-gradient(circle at 84% 28%, rgba(244,63,94,0.10), transparent 38%),
+      radial-gradient(circle at 50% 88%, rgba(52,211,153,0.09), transparent 44%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: var(--text);
+  }
+  #bgGrid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,0.10) 1.15px, transparent 1.15px);
+    background-size: 28px 28px;
+    background-position: 0px 0px;
+  }
+
+  .topbar {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    width: calc(100% - 28px);
+    max-width: 1080px;
+    padding: 10px 16px;
+    border-radius: 18px;
+    background: rgba(13, 18, 32, 0.92);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 18px 48px rgba(0,0,0,0.48);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar::-webkit-scrollbar { display: none; }
+  .brand {
+    display: flex; align-items: center; gap: 9px; flex-shrink: 0;
+    font-weight: 800; font-size: 14.5px; letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand-badge {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, #6366f1, #22d3ee);
+    display: grid; place-items: center; font-size: 14px;
+    box-shadow: 0 4px 16px rgba(99,102,241,0.45);
+  }
+  .cheat-btn {
+    border: 1px solid rgba(129,140,248,0.52);
+    background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(34,211,238,0.18));
+    color: #e0e7ff; padding: 7px 12px; border-radius: 10px;
+    font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    transition: all 0.16s ease; white-space: nowrap;
+  }
+  .cheat-btn:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 0 16px rgba(99,102,241,0.38);
+  }
+  .spacer { flex: 1; min-width: 8px; }
+
+  .pill-group {
+    display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0;
+    padding: 4px; border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+  }
+  .pill-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 7px 13px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all 0.18s ease; white-space: nowrap;
+  }
+  .pill-btn:hover { color: var(--text); }
+  .pill-btn.active-cyan {
+    background: linear-gradient(135deg, rgba(34,211,238,0.28), rgba(56,189,248,0.22));
+    color: #cffafe; box-shadow: 0 0 14px rgba(34,211,238,0.28);
+  }
+  .pill-btn.active-orange {
+    background: linear-gradient(135deg, rgba(251,146,60,0.3), rgba(244,114,182,0.22));
+    color: #ffedd5; box-shadow: 0 0 14px rgba(251,146,60,0.28);
+  }
+
+  .legend-bar {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    pointer-events: none;
+    width: calc(100% - 28px); max-width: 1080px;
+    padding: 6px 14px;
+    display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 3px 10px; border-radius: 999px;
+    background: rgba(7, 10, 18, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .zoom-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+  .zoom-stage.dragging { cursor: grabbing; }
+  .canvas-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1080px;
+    padding: 16px 108px 64px;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .zoom-dock {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 14px;
+    background: rgba(13, 18, 32, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 12px 34px rgba(0,0,0,0.52);
+  }
+  .zoom-btn {
+    border: none;
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    height: 30px;
+    min-width: 30px;
+    padding: 0 9px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    white-space: nowrap;
+  }
+  .zoom-btn:hover { background: rgba(99,102,241,0.34); }
+  .zoom-readout {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #cbd5e1;
+    min-width: 44px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #arrowsSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+    overflow: visible;
+  }
+  .flow-path {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 0.25s ease, stroke 0.25s ease;
+  }
+  .flow-path.active {
+    stroke-dasharray: 8 6;
+    animation: dashFlow 1.4s linear infinite;
+    filter: drop-shadow(0 0 6px currentColor);
+  }
+  .flow-path.dim { opacity: 0.10; stroke-dasharray: none; }
+  @keyframes dashFlow {
+    from { stroke-dashoffset: 28; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .flow-layer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 76px;
+  }
+
+  .stage-board {
+    --stage-tint: var(--c-entry);
+    width: 100%;
+    max-width: 538px;
+    padding: 20px 24px 32px;
+    border-radius: 24px;
+    background: rgba(11, 16, 30, 0.72);
+    border: 1.5px solid color-mix(in srgb, var(--stage-tint) 34%, rgba(255,255,255,0.10));
+    box-shadow: 0 18px 46px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 44px;
+    transition: opacity 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .stage-board.dimmed {
+    opacity: 0.24;
+    border-style: dashed;
+  }
+  .stage-board.startup-board {
+    border-style: dashed;
+    background: rgba(15, 20, 38, 0.56);
+    gap: 24px;
+    padding: 18px 24px 24px;
+  }
+  .stage-board.active-stage {
+    border-color: color-mix(in srgb, var(--stage-tint) 58%, rgba(255,255,255,0.12));
+    box-shadow: 0 18px 48px rgba(0,0,0,0.44), 0 0 36px color-mix(in srgb, var(--stage-tint) 12%, transparent);
+  }
+
+  .stage-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-pill {
+    position: relative;
+    z-index: 15;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 6px 15px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-transform: uppercase;
+    border: 1px solid color-mix(in srgb, var(--stage-tint) 42%, rgba(255,255,255,0.14));
+    background: color-mix(in srgb, var(--stage-tint) 14%, #0c1222);
+    color: var(--stage-tint);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.42);
+  }
+
+  .v-stack {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 64px;
+  }
+
+  .card {
+    --tint: var(--c-entry);
+    width: 100%;
+    max-width: 490px;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid color-mix(in srgb, var(--tint) 42%, rgba(255,255,255,0.1));
+    border-radius: 18px;
+    padding: 16px 18px;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.07);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 18px; right: 18px; height: 3px;
+    border-radius: 0 0 6px 6px;
+    background: var(--tint);
+    opacity: 0.9;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--tint);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.45), 0 0 24px color-mix(in srgb, var(--tint) 30%, transparent);
+    background: var(--surface-hi);
+  }
+  .stage-board.dimmed .card { cursor: default; }
+  .stage-board.dimmed .card:hover {
+    transform: none;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.07);
+    border-color: color-mix(in srgb, var(--tint) 42%, rgba(255,255,255,0.1));
+    background: var(--surface);
+  }
+
+  .card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
+  .icon-box {
+    width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 18px;
+    background: color-mix(in srgb, var(--tint) 22%, rgba(255,255,255,0.04));
+    border: 1px solid color-mix(in srgb, var(--tint) 44%, transparent);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--tint) 22%, transparent);
+  }
+  .card-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; }
+
+  .role-row {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    margin-bottom: 9px;
+  }
+  .role-tag {
+    font-size: 9.8px; font-weight: 800; letter-spacing: 0.04em;
+    padding: 2.5px 8px; border-radius: 999px; white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .role-tag.ess {
+    color: #6ee7b7; background: rgba(52,211,153,0.14);
+    border: 1px solid rgba(52,211,153,0.42);
+  }
+  .role-tag.opt {
+    color: #fcd34d; background: rgba(251,191,36,0.13);
+    border: 1px solid rgba(251,191,36,0.40);
+  }
+  .role-reason {
+    font-size: 11.4px; color: #e2e8f0; font-weight: 600;
+  }
+
+  .card-short { font-size: 12.2px; color: var(--muted); line-height: 1.46; margin-bottom: 10px; flex: 1; }
+
+  .tech-row {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .tech-badge {
+    font-size: 10.5px; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px;
+    color: #e2e8f0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid color-mix(in srgb, var(--tint) 32%, rgba(255,255,255,0.12));
+    white-space: nowrap;
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(4, 7, 14, 0.74);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    --tint: var(--c-cloud);
+    width: 100%; max-width: 560px;
+    background: #101627;
+    border: 1.5px solid color-mix(in srgb, var(--tint) 55%, rgba(255,255,255,0.12));
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.72), 0 0 40px color-mix(in srgb, var(--tint) 22%, transparent);
+    display: flex; flex-direction: column; gap: 14px;
+    animation: popIn 0.16s ease-out;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-card.stack-modal {
+    max-width: 780px;
+    --tint: #818cf8;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .close-x {
+    width: 32px; height: 32px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05); color: var(--muted);
+    font-size: 16px; cursor: pointer; display: grid; place-items: center;
+  }
+  .close-x:hover { color: var(--text); background: rgba(255,255,255,0.12); }
+
+  .mini-box {
+    padding: 13px 15px; border-radius: 14px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .mini-box.viva {
+    background: rgba(99,102,241,0.10);
+    border-color: rgba(129,140,248,0.36);
+  }
+  .mini-box.why {
+    background: rgba(52,211,153,0.08);
+    border-color: rgba(52,211,153,0.32);
+  }
+  .mini-label {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .mini-box.viva .mini-label { color: #a5b4fc; }
+  .mini-box.why .mini-label { color: #6ee7b7; }
+  .mini-val { font-size: 13.5px; line-height: 1.56; color: #e2e8f0; }
+
+  .modal-techs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .modal-tech-pill {
+    font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 8px;
+    color: #f8fafc;
+    background: color-mix(in srgb, var(--tint) 20%, rgba(255,255,255,0.05));
+    border: 1px solid color-mix(in srgb, var(--tint) 48%, transparent);
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stack-group {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.09);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stack-group-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .stack-group.full { grid-column: 1 / -1; }
+  .change-list { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.52; color: #e2e8f0; }
+  .change-list b { color: #f8fafc; }
+
+  @media (max-width: 720px) {
+    .canvas-wrap { padding: 14px 22px 50px; }
+    .stage-board { padding: 16px 14px 24px; max-width: 100%; }
+    .stage-pill { max-width: 100%; white-space: normal; text-align: center; }
+    .stack-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="bgGrid" aria-hidden="true"></div>
+
+<nav class="topbar">
+  <div class="brand">
+    <span class="brand-badge">✚</span>
+    <span>Medical Report Reader · Process Flowchart</span>
+  </div>
+
+  <span class="spacer"></span>
+
+  <button class="cheat-btn" id="btnStack">🧰 Tools &amp; What Changed</button>
+
+  <div class="pill-group">
+    <button class="pill-btn active-cyan" id="btnDigital">📄 Digital PDF</button>
+    <button class="pill-btn" id="btnScanned">📷 Photo / Scanned PDF</button>
+  </div>
+</nav>
+
+<div class="legend-bar">
+  <span class="legend-item"><span class="role-tag ess">★ Essential</span> Core step required for every scan</span>
+  <span class="legend-item"><span class="role-tag opt">◐ Optional</span> Only runs when needed</span>
+  <span class="legend-item">Faded section = skipped for this file type</span>
+</div>
+
+<div class="zoom-stage" id="zoomStage">
+<div class="canvas-wrap" id="canvasWrap">
+  <svg id="arrowsSvg">
+    <defs>
+      <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+      </marker>
+      <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c" />
+      </marker>
+      <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+      </marker>
+      <marker id="arr-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f472b6" />
+      </marker>
+      <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+      </marker>
+      <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+      </marker>
+    </defs>
+    <g id="arrowsGroup"></g>
+  </svg>
+
+  <!-- SERVER STARTUP (RUNS ONCE, OUTSIDE PER-UPLOAD FLOW) -->
+  <section class="flow-layer" style="margin-bottom:44px">
+    <div class="stage-board startup-board" id="boardStartup" style="--stage-tint:#a78bfa">
+      <div class="stage-header">
+        <span class="stage-pill">⚡ Server Startup · Runs Once Before Any Upload</span>
+      </div>
+      <div class="v-stack">
+        <div class="card" id="n_azure" style="--tint:#a78bfa"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 1 -->
+  <section class="flow-layer">
+    <div class="stage-board active-stage" id="boardEntry" style="--stage-tint:var(--c-entry)">
+      <div class="stage-header">
+        <span class="stage-pill">① Upload, Safety Check &amp; Page Sorting</span>
+      </div>
+      <div class="v-stack">
+        <div class="card" id="n_upload" style="--tint:var(--c-entry)"></div>
+        <div class="card" id="n_magic" style="--tint:var(--c-entry)"></div>
+        <div class="card" id="n_hash" style="--tint:var(--c-entry)"></div>
+        <div class="card" id="n_queue" style="--tint:var(--c-entry)"></div>
+        <div class="card" id="n_router" style="--tint:var(--c-entry)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2 (DIGITAL) -->
+  <section class="flow-layer">
+    <div class="stage-board active-stage" id="boardDigital" style="--stage-tint:var(--c-digital)">
+      <div class="stage-header">
+        <span class="stage-pill">② Digital PDF · Direct Text Reading</span>
+      </div>
+      <div class="v-stack">
+        <div class="card" id="n_native" style="--tint:var(--c-digital)"></div>
+        <div class="card" id="n_letterhead" style="--tint:var(--c-digital)"></div>
+        <div class="card" id="n_xrows" style="--tint:var(--c-digital)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3 (SCANNED) -->
+  <section class="flow-layer">
+    <div class="stage-board dimmed" id="boardScanned" style="--stage-tint:var(--c-scan)">
+      <div class="stage-header">
+        <span class="stage-pill">③ Photo Prep &amp; Quality Check</span>
+      </div>
+      <div class="v-stack">
+        <div class="card" id="n_heif" style="--tint:var(--c-scan)"></div>
+        <div class="card" id="n_quality" style="--tint:var(--c-scan)"></div>
+        <div class="card" id="n_tiles" style="--tint:var(--c-scan)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4 (SCANNED) -->
+  <section class="flow-layer">
+    <div class="stage-board dimmed" id="boardAzure" style="--stage-tint:var(--c-cloud)">
+      <div class="stage-header">
+        <span class="stage-pill">④ Cloud Document Reader</span>
+      </div>
+      <div class="v-stack">
+        <div class="card" id="n_azuredi" style="--tint:var(--c-cloud)"></div>
+        <div class="card" id="n_handwriting" style="--tint:var(--c-cloud)"></div>
+        <div class="card" id="n_tables" style="--tint:var(--c-cloud)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5 (SCANNED) -->
+  <section class="flow-layer">
+    <div class="stage-board dimmed" id="boardGuard" style="--stage-tint:var(--c-align)">
+      <div class="stage-header">
+        <span class="stage-pill">⑤ Clarity Check &amp; Retake Decision</span>
+      </div>
+      <div class="v-stack">
+        <div class="card" id="n_reconcile" style="--tint:var(--c-align)"></div>
+        <div class="card" id="n_lowconf" style="--tint:var(--c-align)"></div>
+        <div class="card" id="n_retake" style="--tint:var(--c-align)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 6 -->
+  <section class="flow-layer">
+    <div class="stage-board active-stage" id="boardExtract" style="--stage-tint:var(--c-extract)">
+      <div class="stage-header">
+        <span class="stage-pill">⑥ Medical Report Gate</span>
+      </div>
+      <div class="v-stack">
+        <div class="card" id="n_medgate" style="--tint:var(--c-extract)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 7 -->
+  <section class="flow-layer" style="margin-bottom:0">
+    <div class="stage-board active-stage" id="boardPrivacy" style="--stage-tint:var(--c-privacy)">
+      <div class="stage-header">
+        <span class="stage-pill">⑦ Local Privacy Shield</span>
+      </div>
+      <div class="v-stack">
+        <div class="card" id="n_context" style="--tint:var(--c-privacy)"></div>
+        <div class="card" id="n_masker" style="--tint:var(--c-privacy)"></div>
+        <div class="card" id="n_payload" style="--tint:var(--c-privacy)"></div>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- FLOATING ZOOM CONTROLS -->
+<div class="zoom-dock" aria-label="Zoom controls">
+  <button class="zoom-btn" id="zOut" title="Zoom out">−</button>
+  <span class="zoom-readout" id="zPct">100%</span>
+  <button class="zoom-btn" id="zIn" title="Zoom in">+</button>
+  <button class="zoom-btn" id="zFit" title="Fit full workflow on screen">Fit All</button>
+  <button class="zoom-btn" id="zReset" title="Reset to 100%">100%</button>
+</div>
+
+<!-- CARD DETAIL MODAL -->
+<div class="modal-backdrop" id="modalBg">
+  <div class="modal-card" id="modalCard">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="icon-box" id="mIcon"></div>
+        <div>
+          <div class="card-title" id="mTitle" style="font-size:16px"></div>
+          <div class="role-row" id="mRoleRow" style="margin:5px 0 0"></div>
+        </div>
+      </div>
+      <button class="close-x" id="mClose">✕</button>
+    </div>
+
+    <div class="mini-box">
+      <span class="mini-label">🧰 Tools Used</span>
+      <div class="modal-techs" id="mTechs"></div>
+    </div>
+
+    <div class="mini-box">
+      <span class="mini-label">✅ What It Does</span>
+      <div class="mini-val" id="mDoes"></div>
+    </div>
+
+    <div class="mini-box viva">
+      <span class="mini-label">🎓 Why We Built It This Way</span>
+      <div class="mini-val" id="mViva"></div>
+    </div>
+
+    <div class="mini-box why">
+      <span class="mini-label" id="mEssentialLabel">🛡️ Why It Matters (And What Breaks Without It)</span>
+      <div class="mini-val" id="mEssential"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLS & CHANGES MODAL -->
+<div class="modal-backdrop" id="stackBg">
+  <div class="modal-card stack-modal">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="icon-box" style="--tint:#818cf8">🧰</div>
+        <div>
+          <div class="card-title" style="font-size:16px">Tools Used &amp; Recent Improvements</div>
+          <div class="role-reason" style="margin-top:3px">Plain-English overview of how BioLens reads and protects medical reports</div>
+        </div>
+      </div>
+      <button class="close-x" id="stackClose">✕</button>
+    </div>
+
+    <div class="stack-grid" id="stackGrid"></div>
+  </div>
+</div>
+
+<script>
+const STACK_GROUPS = [
+  {
+    title: "🌐 Upload & Access", color: "#38bdf8",
+    items: ["FastAPI", "Secure Sign-In Tokens", "Background Queue", "Duplicate File Check"]
+  },
+  {
+    title: "📄 Digital PDF Reading", color: "#22d3ee",
+    items: ["PyMuPDF", "Password Unlock", "Picture Header Recovery", "Smart Row Grouping"]
+  },
+  {
+    title: "📷 Photo Quality Checks", color: "#fb923c",
+    items: ["Pillow", "iPhone Photo Support", "OpenCV", "24-Zone Defect Scanner"]
+  },
+  {
+    title: "☁️ Cloud Text Reader", color: "#f43f5e",
+    items: ["Microsoft Azure Document Reader", "Instant Cloud Deletion", "Handwriting Removal", "Table Reconstruction"]
+  },
+  {
+    title: "🛡️ Local Privacy Shield", color: "#fbbf24",
+    items: ["Microsoft Presidio", "spaCy Name Detection", "Sri Lankan ID & Phone Rules", "Doctor Name Hiding", "Cross-Page Name Memory"]
+  },
+  {
+    title: "🚀 Cloud Hosting", color: "#a78bfa",
+    items: ["Docker", "Azure Cloud Hosting", "Duplicate File Storage"]
+  }
+];
+
+const CHANGES_HTML = `
+  <div><b>Simplified &amp; Cleaned Up:</b> Removed the older offline photo reader, the separate lab-details section, saved header image copies, green privacy-count badges in the viewer, and extra status counters that were not needed by the AI.</div>
+  <div><b>Stronger Privacy:</b> Photos sent to Microsoft's cloud reader are now deleted from the cloud immediately after reading finishes. Both patient names and doctor names (including small-print doctor lists at the bottom of pages) are hidden across every page before anything reaches the AI, while medical specialties like "Consultant Haematologist" stay visible.</div>
+  <div><b>Smarter Accuracy:</b> Blurry-spot checks now scale fairly for sharp phone cameras, ignore stray punctuation dots during double-checks, and keep small-print footer lines from mixing together. Each word in the review screen is highlighted in only one clear colour at a time.</div>
+  <div><b>Stricter Safety Gates:</b> Unclear photos and non-medical uploads (like lecture notes or random pictures) are stopped early—they never produce AI text, never get sent to the AI, and are never saved.</div>
+`;
+
+const NODES = {
+  n_azure: {
+    icon: "☁️", title: "Cloud Hosting & Startup Warm-Up", tint: "#a78bfa",
+    optional: true, reason: "Keeps the service ready in the cloud without slow first scans",
+    techs: ["Docker", "Azure Cloud Hosting", "spaCy"],
+    short: "Packages the service with its local privacy tools, warms everything up on startup, and waits until it is ready before accepting visitors.",
+    does: "Runs the service inside a lightweight cloud package that includes the local privacy engine. When the service starts up, it loads the name-detection tools first and holds back incoming requests until everything is awake. When nobody is using the app, it automatically scales down to save cloud credits.",
+    viva: "Because photo reading is handled by Microsoft's cloud reader, our server stays small and starts quickly, while still keeping all privacy checks running locally inside our own memory.",
+    essential: "Only needed when running online in the cloud. Without the warm-up check, the very first person to scan a report after a quiet period would hit a delay or an error."
+  },
+  n_upload: {
+    icon: "🖥️", title: "Secure Sign-In & Quick Preview", tint: "var(--c-entry)",
+    optional: false, reason: "The safe front door for every report upload",
+    techs: ["FastAPI", "Secure Sign-In", "PyMuPDF"],
+    short: "Checks who is signed in, shows a quick preview of the pages before scanning, and accepts the file for reading.",
+    does: "Confirms the user's sign-in pass so every person only sees their own reports. Before any paid scanning starts, it can show a fast preview of the pages so the user can double-check they picked the right file. Once confirmed, it sends the file (and password, if locked) into the reading pipeline.",
+    viva: "The mobile app, website, and review screen all use this same front door. Letting users preview pages first avoids wasting scans on the wrong document.",
+    essential: "Essential for security and user privacy. Without it, anyone could access the scanner and users could not confirm their file before scanning."
+  },
+  n_queue: {
+    icon: "🚦", title: "Traffic & Queue Manager", tint: "var(--c-entry)",
+    optional: false, reason: "Keeps the app smooth when several people scan at once",
+    techs: ["Background Queue"],
+    short: "Runs heavy scanning work in the background and limits how many scans run at the same time so the server never slows down or crashes.",
+    does: "Allows up to two full scans to run side by side while keeping the rest of the app responsive. Any extra uploads wait briefly in line instead of piling up at once, which also keeps us safely within Microsoft's free-tier speed limits.",
+    viva: "Limiting simultaneous scans protects our memory and prevents sudden bursts of uploads from being turned away by the cloud reader.",
+    essential: "Essential whenever multiple people use the app together. Without it, several large multi-page reports at once could overload the server."
+  },
+  n_hash: {
+    icon: "🔑", title: "Duplicate Report Detector", tint: "var(--c-entry)",
+    optional: true, reason: "Warns if you accidentally upload the exact same report twice",
+    techs: ["Digital Fingerprint", "MongoDB"],
+    short: "Creates a unique digital fingerprint of the uploaded file and checks whether you have already saved that exact report.",
+    does: "Calculates a one-way fingerprint from the uploaded file and compares it against the fingerprints of your previously saved reports. If it matches, the app shows a friendly duplicate warning while still letting the scan finish.",
+    viva: "Comparing fingerprints spots exact re-uploads instantly without ever needing to store or compare the original medical file.",
+    essential: "Optional for a single scan, but very helpful over time. Without it, uploading the same report twice could double-count results on your health charts."
+  },
+  n_magic: {
+    icon: "🔍", title: "File Safety Check & PDF Unlock", tint: "var(--c-entry)",
+    optional: false, reason: "Blocks unsafe or oversized files and unlocks password-protected hospital PDFs right away",
+    techs: ["File Inspection", "PyMuPDF"],
+    short: "Verifies the real file type, enforces size and page limits, and unlocks password-protected hospital reports before any heavy work starts.",
+    does: "Inspects the actual file data (not just the file ending) to allow only genuine PDFs and photos up to 10 MB and 20 pages. If a hospital PDF is password-protected, it prompts for the password immediately so bad or locked files never waste time waiting in the scan queue.",
+    viva: "Many Sri Lankan hospital reports arrive password-protected. Validating and unlocking files upfront stops broken or oversized uploads before they touch the scanning queue.",
+    essential: "Essential gatekeeper. Without it, locked hospital reports would fail and spoofed or oversized files could overload the scanner."
+  },
+  n_router: {
+    icon: "🔀", title: "Page Sorting (Digital vs Photo)", tint: "var(--c-entry)",
+    optional: false, reason: "Sends every page down the fastest, most accurate reading path",
+    techs: ["PyMuPDF", "Page Inspector"],
+    short: "Checks each page one by one: pages with clean built-in text take the free digital path, while photos and scanned pages take the photo path.",
+    does: "Inspects every page individually instead of guessing from the file name. Digital PDF pages with enough real printed text go straight to Stage 2 for free direct reading. Photo uploads—and PDFs that are really a scanned photo with a tiny printed footer—go to Stage 3 for photo quality checks and cloud reading.",
+    viva: "Some hospital PDFs mix digital pages and scanned pages inside the same file. Sorting page by page ensures every page uses the cheapest path that can read it accurately.",
+    essential: "Essential traffic splitter. Without it, scanned PDFs would be misread as blank digital pages, or clean digital PDFs would waste cloud scans."
+  },
+
+  n_native: {
+    icon: "📄", title: "Direct Digital Text Reading", tint: "var(--c-digital)",
+    optional: false, reason: "Reads digital PDFs with 100% accuracy for free",
+    techs: ["PyMuPDF"],
+    short: "Copies every printed word straight out of the digital PDF in any ink colour, with exact positions and zero reading mistakes.",
+    does: "Reads the built-in text directly from the PDF—whether printed in black, red, blue, or green—along with where each word sits on the page. It also clears away any overlapping duplicate word boxes so every word is counted once.",
+    viva: "Digital PDFs never need a cloud reader: reading them locally is instant, completely free, and avoids any chance of misreading a lab number.",
+    essential: "Essential for digital reports. Without it, we would have to convert clean PDFs into pictures and re-read them in the cloud, adding cost, delay, and possible typos."
+  },
+  n_letterhead: {
+    icon: "🏷️", title: "Picture Header & Footer Recovery", tint: "var(--c-digital)",
+    optional: true, reason: "Reads hospital logos and footers that were pasted as pictures",
+    techs: ["PyMuPDF", "OpenCV", "Azure Document Reader"],
+    short: "Finds header or footer areas stored as pictures inside a digital PDF, reads just those strips cleanly without caching them, and merges the words back in.",
+    does: "Checks the top and bottom of digital PDF pages for printed text that was saved as an image instead of selectable text. It ignores pen markings, crops only those picture strips, reads them with the cloud reader (saving zero copies and deleting the cloud result immediately), and places the recovered words back in their exact spots.",
+    viva: "Many local lab PDFs embed the hospital banner or bottom doctor list as an image. Reading only those small strips recovers the missing details without slowing down the rest of the page or keeping any cached copies.",
+    essential: "Optional: it only runs when a digital PDF contains picture-based headers or footers. Without it, hospital names or footer doctor blocks saved as images would be missed."
+  },
+  n_xrows: {
+    icon: "🧱", title: "Smart Row & Column Grouping", tint: "var(--c-digital)",
+    optional: false, reason: "Keeps test rows neat and stops small-print footers from scrambling together",
+    techs: ["Smart Row Builder"],
+    short: "Lines up words into clean rows using each word's own size, so tiny doctor names at the bottom stay separate from their degrees underneath.",
+    does: "Measures each word's own height when grouping words into lines and separating columns, instead of assuming every line on the page is the same size. When a report prints two test tables side by side, it splits them cleanly into left and right sections so rows never collide.",
+    viva: "Small-print doctor lists at the bottom of a report sit much closer together than normal test results. Grouping by each word's own size keeps doctor names separate from medical degrees underneath, so our privacy shield catches every doctor accurately.",
+    essential: "Essential for digital pages. Without it, tightly spaced footer lines would jumble together and two-column lab tables would merge into unreadable rows."
+  },
+
+  n_heif: {
+    icon: "📱", title: "Phone Photo Opener & Auto-Rotate", tint: "var(--c-scan)",
+    optional: false, reason: "Turns any phone photo or screenshot into a clean, upright page",
+    techs: ["Pillow", "iPhone Photo Support", "OpenCV"],
+    short: "Opens iPhone and Android photos, turns sideways shots upright automatically, and places transparent screenshots onto a clean white background.",
+    does: "Supports common camera and screenshot formats including iPhone photos, blocks huge oversized images, reads camera rotation tags so sideways photos stand upright, and fills transparent areas with plain white so text stays crisp.",
+    viva: "Most iPhones save photos in a special Apple format, and transparent screenshots turn black if not placed on white first. Handling all of this upfront makes every photo uniform.",
+    essential: "Essential for every photo upload. Without it, iPhone photos would fail to open, sideways pages would stay rotated, and screenshots could turn unreadable."
+  },
+  n_quality: {
+    icon: "🛑", title: "Whole-Page Photo Quality Check", tint: "var(--c-scan)",
+    optional: false, reason: "Catches blurry, dark, or washed-out photos before spending cloud credits",
+    techs: ["OpenCV"],
+    short: "Checks overall sharpness, brightness, and contrast locally, and stops unclear photos immediately before they ever reach the cloud reader.",
+    does: "Measures how sharp, bright, and readable the whole page is—treating coloured ink just as clearly as black ink. Hopeless photos (pitch dark, blank, or tiny) are rejected on the spot. Photos that are too blurry, dim, washed out, or low-resolution skip the cloud reader and immediately ask the user for a clearer retake.",
+    viva: "Checking photo quality locally before calling the cloud saves money and gives the user instant feedback when a photo is too blurry or dark to trust.",
+    essential: "Essential for accuracy and cost control. Without it, poor photos would waste cloud scans and risk producing wrong lab numbers."
+  },
+  n_tiles: {
+    icon: "🟥", title: "24-Zone Local Defect Scanner", tint: "var(--c-scan)",
+    optional: false, reason: "Spots thumb shadows, camera glare, faded ink, or severe blur in any corner",
+    techs: ["OpenCV"],
+    short: "Divides the page into 24 small zones to catch local shadows, glare, faded print, or severe blur without falsely flagging crisp phone photos.",
+    does: "Inspects a 6-by-4 grid across the page. It checks each zone for dark shadows, camera flash glare, faded ink, and severe blur (scaled fairly so sharp high-resolution phone photos are never falsely flagged). If any zone has a shadow, glare, or faded print, the scan stops right away to ask for a retake; blurry zones move forward for a final reading double-check.",
+    viva: "A photo can look fine overall while a single flash reflection hides one critical test value. Scaling the blur check fairly stops sharp phone photos from getting false pink warnings while still catching real blur.",
+    essential: "Essential for patient safety. Without it, a glare spot or thumb shadow over one lab result could slip past unnoticed."
+  },
+
+  n_azuredi: {
+    icon: "☁️", title: "Cloud Document Reader & Instant Cleanup", tint: "var(--c-cloud)",
+    optional: false, reason: "Reads printed text and tables from photos, then deletes the cloud copy immediately",
+    techs: ["Microsoft Azure Document Reader"],
+    short: "Sends clear photos to Microsoft's document reader with automatic pacing and retries, then deletes the temporary cloud result the moment reading finishes.",
+    does: "Prepares a clean, sized image of the page and sends it to Microsoft's cloud reader, pacing requests safely and retrying automatically if the service is busy. As soon as the words and tables come back, it immediately sends a delete request so Microsoft does not keep the temporary scan result for 24 hours. If the cloud reader is not configured, it stops cleanly instead of guessing.",
+    viva: "Using Microsoft's cloud layout reader gives us accurate word reading, table structure, and handwriting detection in one step—and deleting the result right after reading shrinks cloud retention from 24 hours down to seconds.",
+    essential: "Essential for photos and scanned PDFs. Without it, the app cannot read text from camera images."
+  },
+  n_handwriting: {
+    icon: "✍️", title: "Handwriting & Signature Remover", tint: "var(--c-cloud)",
+    optional: false, reason: "Strips out pen notes and doctor signatures automatically",
+    techs: ["Azure Handwriting Detection"],
+    short: "Uses the cloud reader's handwriting detection to erase every handwritten note and pen signature, leaving only printed lab text.",
+    does: "Finds every word flagged as handwritten and removes it cleanly from the word list, lines, and table cells. It records how many handwritten words were skipped and shows a quiet notice so the user knows pen notes were ignored.",
+    viva: "Handwritten margin notes like 'repeat in 2 weeks' or a doctor's wet signature should never turn into a fake lab value or leak a personal name.",
+    essential: "Essential for clean, safe results. Without it, handwritten scribbles could mix into test rows and confuse the AI."
+  },
+  n_tables: {
+    icon: "🧩", title: "Table & Reading-Order Builder", tint: "var(--c-cloud)",
+    optional: false, reason: "Rebuilds the whole page into neat rows from top to bottom",
+    techs: ["Azure Table Reader"],
+    short: "Turns detected lab tables into clean 'Test | Result | Unit | Range' rows and puts all headers and footers back in natural reading order.",
+    does: "Rebuilds every table row across its columns so each test stays matched with its own value, unit, and normal range. It then weaves in all non-table lines—like the report date, patient header, and doctor footer—sorted neatly from top to bottom, and removes any overlapping duplicate words.",
+    viva: "Reading only the table would lose the report date and patient/doctor headers. Putting tables and surrounding lines back in vertical order keeps the full picture intact.",
+    essential: "Essential for accurate results. Without it, lab values could drift into the wrong rows and dates could disappear."
+  },
+
+  n_reconcile: {
+    icon: "✅", title: "Blur Double-Check", tint: "var(--c-align)",
+    optional: true, reason: "Clears false blur warnings when the text was actually read clearly",
+    techs: ["Clarity Cross-Check"],
+    short: "Removes an earlier blur warning if the actual letters and numbers inside that zone were read clearly by the cloud reader.",
+    does: "For any zone earlier marked as blurry, it checks the reading clarity of real words and numbers inside that zone—ignoring tiny stray punctuation marks or bullet dots. If the text came back crystal clear, the blur warning is cleared. Shadows, glare, and faded spots are never cleared.",
+    viva: "Ignoring tiny punctuation dots ensures a single faint bullet point never causes a completely readable paragraph to stay flagged as blurry.",
+    essential: "Optional: only runs when a zone was flagged for blur. Without it, perfectly readable phone photos could still be turned away because of a stray dot."
+  },
+  n_lowconf: {
+    icon: "🔢", title: "Uncertain Number & Word Checker", tint: "var(--c-align)",
+    optional: false, reason: "Flags any hard-to-read lab number as unreadable",
+    techs: ["Reading Clarity Rules"],
+    short: "Applies stricter clarity standards to numbers than to ordinary words, marking any doubtful figure as an unreadable pink box.",
+    does: "Checks how certain the reader was about every single word and number. Numbers face a tougher clarity threshold than regular text because one misread digit can completely change a medical result. Any uncertain spot is marked as an unreadable region and shown once as a pink dotted box in the review screen.",
+    viva: "Misreading a blood sugar or HbA1c digit can mislead a patient, so numbers are held to a much stricter standard than everyday words.",
+    essential: "Essential for medical safety. Without it, a guessed lab number could quietly slip into the patient's health record."
+  },
+  n_retake: {
+    icon: "⛔", title: "Strict Retake Gate", tint: "var(--c-align)",
+    optional: false, reason: "Stops unclear photos from ever producing medical results or being saved",
+    techs: ["Retake Decision Gate"],
+    short: "If any photo page has blur, shadow, glare, fading, low resolution, unreadable spots, or weak overall clarity, it blocks the scan and asks for a retake.",
+    does: "Digital PDFs always pass this check. Photos and scanned pages must pass every single quality and clarity rule. If anything fails, the scan is stopped right here—it lists the exact reasons to fix, shows the colour highlights on the page, never sends anything to the AI, and never saves the report.",
+    viva: "This is a firm safety wall, not a soft warning: if the photo isn't clear enough to trust, we ask for a better photo rather than guessing medical values.",
+    essential: "Essential for patient safety. Without it, partially readable photos could store wrong or incomplete test results."
+  },
+
+  n_medgate: {
+    icon: "🩺", title: "Medical Report Check", tint: "var(--c-extract)",
+    optional: false, reason: "Stops non-medical files from producing AI data or cluttering saved history",
+    techs: ["Medical Keyword Check"],
+    short: "Checks for real lab headings, test names, and medical units, and completely blocks non-medical files like notes, receipts, or random photos.",
+    does: "Scores the document by looking for medical report headings, clinical test names, and lab measurement units, while spotting clearly non-medical topics like university lectures or assignments. If the file is not a medical report, it stops immediately: no AI text is built, the AI is never called, nothing is saved, and Copy/Download buttons are disabled.",
+    viva: "Stopping non-medical uploads early keeps the user's health history spotless and avoids wasting AI calls on random documents.",
+    essential: "Essential for data cleanliness and cost control. Without it, any random photo or note would generate empty junk records and trigger paid AI calls."
+  },
+  n_context: {
+    icon: "🧬", title: "Cross-Page Name Memory & Safe Context", tint: "var(--c-privacy)",
+    optional: false, reason: "Remembers patient and doctor names across all pages while keeping only safe health context",
+    techs: ["In-Memory Scanner", "10-Year Age Groups"],
+    short: "Spots patient details in headers and doctor names across every page (including footers) so repeats are hidden everywhere, keeping only sex and a 10-year age group.",
+    does: "Reads patient details from the top of the report and scans every row across all pages—including small-print footers—for doctor names, holding them briefly in temporary memory only so repeats on later pages get hidden too. Those real names are never saved or sent out. The only personal context kept is biological sex and a broad 10-year age group (like 30–39).",
+    viva: "A patient or doctor name often appears once with a label on page 1 and then repeats without a label on page 2 or in a footer. Remembering them briefly in memory catches every repeat without ever storing identities.",
+    essential: "Essential for thorough privacy. Without cross-page memory, unlabeled repeats of patient or doctor names could slip through to the AI."
+  },
+
+  n_masker: {
+    icon: "🛡️", title: "Local Privacy Shield", tint: "var(--c-privacy)",
+    optional: false, reason: "Hides every patient and doctor identity before anything reaches the AI",
+    techs: ["Microsoft Presidio", "spaCy", "Sri Lankan ID Rules", "Doctor Name Rules"],
+    short: "Replaces patient names, national IDs, phones, emails, birth dates, doctor names, ID numbers, and addresses with safe placeholders while staying fast on pure result rows.",
+    does: "Runs completely inside local temporary memory. Pure numeric test rows skip heavy name-scanning for speed while lab terms stay protected from false hiding. On all other rows, it hides patient names, Sri Lankan national IDs, phone numbers, emails, birth dates, hospital IDs, addresses, and doctor names (including side-by-side and all-caps doctor lists, stopping cleanly before degrees and never hiding medical specialties like Consultant Haematologist).",
+    viva: "This is the privacy wall before the AI: both patient details and every referring or footer doctor are swapped out for anonymous tags before a single line leaves our server for the AI.",
+    essential: "Essential for healthcare privacy. Without it, real patient and doctor identities would be sent directly to external AI services."
+  },
+  n_payload: {
+    icon: "📦", title: "Clean Anonymized Package", tint: "var(--c-privacy)",
+    optional: false, reason: "Outputs only the clean, privacy-safe report rows and nothing extra",
+    techs: ["Structured Package Builder"],
+    short: "Packs only the report fingerprint, page count, quality status, and anonymized rows—leaving out all extra counters and personal originals.",
+    does: "Assembles a lean, clean package containing strictly the anonymized text rows, their page positions, reading clarity, and whether any row should be double-checked. Extra status counters, privacy-count tallies, and original unmasked text are deliberately left out.",
+    viva: "Keeping this package minimal ensures downstream services only ever see clean medical rows with zero clutter and zero personal details.",
+    essential: "Essential for clean, reliable output. Without a strict minimal package, noisy extra fields or unmasked text could leak out."
+  }
+};
+
+const state = { input: "digital" };
+const $ = id => document.getElementById(id);
+
+function renderCards() {
+  for (const [id, n] of Object.entries(NODES)) {
+    const el = $(id);
+    if (!el) continue;
+    const badge = n.optional
+      ? `<span class="role-tag opt">◐ Optional</span>`
+      : `<span class="role-tag ess">★ Essential</span>`;
+    const techHtml = (n.techs || []).map(t => `<span class="tech-badge">${t}</span>`).join("");
+    el.innerHTML = `
+      <div class="card-top">
+        <div class="icon-box">${n.icon}</div>
+        <div class="card-title">${n.title}</div>
+      </div>
+      <div class="role-row">
+        ${badge}
+        <span class="role-reason">${n.reason}</span>
+      </div>
+      <div class="card-short">${n.short}</div>
+      <div class="tech-row">${techHtml}</div>
+    `;
+    el.onclick = () => {
+      const board = el.closest(".stage-board");
+      if (board && board.classList.contains("dimmed")) return;
+      openModal(id);
+    };
+  }
+}
+
+function renderStackSheet() {
+  $("stackGrid").innerHTML = STACK_GROUPS.map(g => `
+    <div class="stack-group" style="border-color:${g.color}33">
+      <div class="stack-group-title" style="color:${g.color}">${g.title}</div>
+      <div class="modal-techs">
+        ${g.items.map(it => `<span class="modal-tech-pill" style="--tint:${g.color}">${it}</span>`).join("")}
+      </div>
+    </div>
+  `).join("") + `
+    <div class="stack-group full" style="border-color:#f472b655">
+      <div class="stack-group-title" style="color:#f472b6">🔄 What Changed Recently</div>
+      <div class="change-list">${CHANGES_HTML}</div>
+    </div>
+  `;
+}
+
+function updateActiveStates() {
+  const isDig = state.input === "digital";
+  const scanActive = !isDig;
+
+  $("btnDigital").className = "pill-btn" + (isDig ? " active-cyan" : "");
+  $("btnScanned").className = "pill-btn" + (scanActive ? " active-orange" : "");
+
+  $("boardDigital").className = "stage-board " + (isDig ? "active-stage" : "dimmed");
+  $("boardScanned").className = "stage-board " + (scanActive ? "active-stage" : "dimmed");
+  $("boardAzure").className = "stage-board " + (scanActive ? "active-stage" : "dimmed");
+  $("boardGuard").className = "stage-board " + (scanActive ? "active-stage" : "dimmed");
+
+  requestAnimationFrame(drawArrows);
+}
+
+const cam = {
+  x: 0,
+  y: 112,
+  scale: 1,
+  minScale: 0.15,
+  maxScale: 1.5,
+  unscaledW: 1080,
+  unscaledH: 4000,
+  topInset: 112,
+  rafId: null,
+  animId: null
+};
+
+function refreshCameraBounds() {
+  const wrap = $("canvasWrap");
+  const legRect = document.querySelector(".legend-bar").getBoundingClientRect();
+  cam.unscaledW = wrap.offsetWidth || 1080;
+  cam.unscaledH = wrap.offsetHeight || 4000;
+  cam.topInset = Math.max(96, Math.ceil(legRect.bottom + 8));
+  const availH = Math.max(200, window.innerHeight - cam.topInset - 20);
+  const availW = Math.max(260, window.innerWidth - 32);
+  cam.minScale = Math.max(0.06, Math.min(availH / cam.unscaledH, availW / cam.unscaledW, 1));
+}
+
+function clampCamera(x, y, s) {
+  const scale = Math.min(cam.maxScale, Math.max(cam.minScale, s));
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const scaledW = cam.unscaledW * scale;
+  const scaledH = cam.unscaledH * scale;
+  const availH = vh - cam.topInset - 20;
+
+  let nx = x;
+  if (scaledW <= vw - 24) {
+    nx = (vw - scaledW) / 2;
+  } else {
+    nx = Math.min(24, Math.max(vw - scaledW - 24, x));
+  }
+
+  let ny = y;
+  if (scaledH <= availH) {
+    ny = cam.topInset + (availH - scaledH) / 2;
+  } else {
+    ny = Math.min(cam.topInset, Math.max(vh - scaledH - 24, y));
+  }
+  return { x: nx, y: ny, scale };
+}
+
+function renderCamera() {
+  cam.rafId = null;
+  const wrap = $("canvasWrap");
+  wrap.style.transform = `translate3d(${cam.x.toFixed(2)}px, ${cam.y.toFixed(2)}px, 0) scale(${cam.scale.toFixed(5)})`;
+  $("zPct").textContent = `${Math.round(cam.scale * 100)}%`;
+
+  const grid = $("bgGrid");
+  if (grid) {
+    let step = 28 * cam.scale;
+    while (step < 14) step *= 2;
+    grid.style.backgroundSize = `${step.toFixed(2)}px ${step.toFixed(2)}px`;
+    grid.style.backgroundPosition = `${cam.x.toFixed(1)}px ${cam.y.toFixed(1)}px`;
+    grid.style.opacity = cam.scale < 0.35 ? "0.55" : "1";
+  }
+}
+
+function scheduleRender() {
+  if (!cam.rafId) cam.rafId = requestAnimationFrame(renderCamera);
+}
+
+function setCamera(x, y, s) {
+  const c = clampCamera(x, y, s);
+  cam.x = c.x; cam.y = c.y; cam.scale = c.scale;
+  scheduleRender();
+}
+
+function zoomAt(nextScale, clientX, clientY) {
+  if (cam.animId) { cancelAnimationFrame(cam.animId); cam.animId = null; }
+  const targetScale = Math.min(cam.maxScale, Math.max(cam.minScale, nextScale));
+  const worldX = (clientX - cam.x) / cam.scale;
+  const worldY = (clientY - cam.y) / cam.scale;
+  const nx = clientX - worldX * targetScale;
+  const ny = clientY - worldY * targetScale;
+  setCamera(nx, ny, targetScale);
+}
+
+function animateCameraTo(destScale, clientX = window.innerWidth / 2, clientY = window.innerHeight / 2) {
+  if (cam.animId) cancelAnimationFrame(cam.animId);
+  refreshCameraBounds();
+  const sx = cam.x, sy = cam.y, ss = cam.scale;
+  const targetScale = Math.min(cam.maxScale, Math.max(cam.minScale, destScale));
+  const worldX = (clientX - sx) / ss;
+  const worldY = (clientY - sy) / ss;
+  const end = clampCamera(clientX - worldX * targetScale, clientY - worldY * targetScale, targetScale);
+  const t0 = performance.now();
+  const dur = 220;
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    cam.x = sx + (end.x - sx) * ease;
+    cam.y = sy + (end.y - sy) * ease;
+    cam.scale = ss + (end.scale - ss) * ease;
+    renderCamera();
+    if (p < 1) { cam.animId = requestAnimationFrame(tick); }
+    else { cam.animId = null; }
+  };
+  cam.animId = requestAnimationFrame(tick);
+}
+
+function drawArrows() {
+  const wrap = $("canvasWrap");
+  const svg = $("arrowsSvg");
+  const g = $("arrowsGroup");
+  const scale = cam.scale || 1;
+  const wr = wrap.getBoundingClientRect();
+  const w = wrap.offsetWidth || (wr.width / scale);
+  const h = wrap.offsetHeight || (wr.height / scale);
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  g.innerHTML = "";
+
+  const isDig = state.input === "digital";
+  const scanActive = !isDig;
+
+  const boxOf = id => {
+    const r = $(id).getBoundingClientRect();
+    return {
+      left: (r.left - wr.left) / scale,
+      right: (r.right - wr.left) / scale,
+      top: (r.top - wr.top) / scale,
+      bottom: (r.bottom - wr.top) / scale,
+      cx: (r.left - wr.left + r.width / 2) / scale,
+      cy: (r.top - wr.top + r.height / 2) / scale
+    };
+  };
+
+  const emitPath = (d, color, marker, active) => {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", d);
+    p.setAttribute("stroke", color);
+    if (marker) p.setAttribute("marker-end", `url(#${marker})`);
+    p.setAttribute("class", "flow-path " + (active ? "active" : "dim"));
+    g.appendChild(p);
+  };
+
+  const addDown = (fromId, toId, color, marker, active) => {
+    const a = boxOf(fromId);
+    const b = boxOf(toId);
+    emitPath(`M ${a.cx} ${a.bottom + 2} L ${b.cx} ${b.top - 6}`, color, marker, active);
+  };
+
+  const addBypassRail = (fromCardId, fromBoardId, skipFirstId, skipLastId, toCardId, toBoardId, color, marker, active, side = "left") => {
+    const a = boxOf(fromCardId);
+    const brdFrom = boxOf(fromBoardId);
+    const s1 = boxOf(skipFirstId);
+    const s2 = boxOf(skipLastId);
+    const brdTo = boxOf(toBoardId);
+    const b = boxOf(toCardId);
+    const gutterX = side === "left"
+      ? Math.max(16, Math.min(s1.left, s2.left) - 34)
+      : Math.min(w - 16, Math.max(s1.right, s2.right) + 34);
+    const yEnter = s1.top + 24;
+    const yLeave = s2.bottom - 24;
+    const d = [
+      `M ${a.cx} ${a.bottom + 2}`,
+      `C ${a.cx} ${brdFrom.bottom + 44}, ${gutterX} ${brdFrom.bottom + 16}, ${gutterX} ${yEnter}`,
+      `L ${gutterX} ${yLeave}`,
+      `C ${gutterX} ${brdTo.top - 16}, ${b.cx} ${brdTo.top - 44}, ${b.cx} ${brdTo.top + 4}`,
+      `L ${b.cx} ${b.top - 6}`
+    ].join(" ");
+    emitPath(d, color, marker, active);
+  };
+
+  // Right-side shortcut rail showing bad photos skipping the cloud reader straight to the Retake Gate
+  const addSideShortcut = (fromCardId, skipBoardId, toCardId, color, marker, active, label) => {
+    const a = boxOf(fromCardId);
+    const s = boxOf(skipBoardId);
+    const b = boxOf(toCardId);
+    const gutterX = Math.min(w - 22, s.right + 42);
+    const yEnter = s.top + 16;
+    const yLeave = s.bottom - 16;
+    const d = [
+      `M ${a.right + 2} ${a.cy}`,
+      `C ${gutterX} ${a.cy}, ${gutterX} ${a.cy + 40}, ${gutterX} ${yEnter}`,
+      `L ${gutterX} ${yLeave}`,
+      `C ${gutterX} ${b.cy - 40}, ${gutterX} ${b.cy}, ${b.right + 6} ${b.cy}`
+    ].join(" ");
+    emitPath(d, color, marker, active);
+
+    if (label && active) {
+      const midY = (yEnter + yLeave) / 2;
+      const pillW = 148;
+      const pillH = 24;
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", gutterX - pillW / 2);
+      rect.setAttribute("y", midY - pillH / 2);
+      rect.setAttribute("width", pillW);
+      rect.setAttribute("height", pillH);
+      rect.setAttribute("rx", "12");
+      rect.setAttribute("fill", "#151026");
+      rect.setAttribute("stroke", color);
+      rect.setAttribute("stroke-width", "1.2");
+      g.appendChild(rect);
+
+      const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      txt.setAttribute("x", gutterX);
+      txt.setAttribute("y", midY + 4);
+      txt.setAttribute("text-anchor", "middle");
+      txt.setAttribute("fill", "#fbcfe8");
+      txt.setAttribute("font-size", "10.5");
+      txt.setAttribute("font-weight", "700");
+      txt.textContent = label;
+      g.appendChild(txt);
+    }
+  };
+
+  // ① Shared entry (Upload → Safety & Unlock → Duplicate Check → Queue → Page Sorting)
+  addDown("n_upload", "n_magic", "#38bdf8", "arr-cyan", true);
+  addDown("n_magic", "n_hash", "#38bdf8", "arr-cyan", true);
+  addDown("n_hash", "n_queue", "#38bdf8", "arr-cyan", true);
+  addDown("n_queue", "n_router", "#38bdf8", "arr-cyan", true);
+
+  // Router: Digital → ② directly · Photo/Scan → right rail around ② into ③
+  addDown("n_router", "n_native", "#22d3ee", "arr-cyan", isDig);
+  addBypassRail("n_router", "boardEntry", "boardDigital", "boardDigital", "n_heif", "boardScanned", "#fb923c", "arr-orange", scanActive, "right");
+
+  // ② Digital path → left rail around ③④⑤ into ⑥
+  addDown("n_native", "n_letterhead", "#22d3ee", "arr-cyan", isDig);
+  addDown("n_letterhead", "n_xrows", "#22d3ee", "arr-cyan", isDig);
+  addBypassRail("n_xrows", "boardDigital", "boardScanned", "boardGuard", "n_medgate", "boardExtract", "#22d3ee", "arr-cyan", isDig, "left");
+
+  // ③ → ④ → ⑤ → ⑥ Photo / scanned path (+ bad-photo short-circuit skipping ④ straight to Retake Gate)
+  addDown("n_heif", "n_quality", "#fb923c", "arr-orange", scanActive);
+  addDown("n_quality", "n_tiles", "#fb923c", "arr-orange", scanActive);
+  addDown("n_tiles", "n_azuredi", "#f43f5e", "arr-rose", scanActive);
+  addSideShortcut("n_tiles", "boardAzure", "n_retake", "#f472b6", "arr-pink", scanActive, "Bad photo skips cloud");
+  addDown("n_azuredi", "n_handwriting", "#f43f5e", "arr-rose", scanActive);
+  addDown("n_handwriting", "n_tables", "#f43f5e", "arr-rose", scanActive);
+  addDown("n_tables", "n_reconcile", "#f472b6", "arr-pink", scanActive);
+  addDown("n_reconcile", "n_lowconf", "#f472b6", "arr-pink", scanActive);
+  addDown("n_lowconf", "n_retake", "#f472b6", "arr-pink", scanActive);
+  addDown("n_retake", "n_medgate", "#34d399", "arr-green", scanActive);
+
+  // ⑥ Medical Report Gate → ⑦ Local Privacy Shield
+  addDown("n_medgate", "n_context", "#34d399", "arr-green", true);
+  addDown("n_context", "n_masker", "#fbbf24", "arr-gold", true);
+  addDown("n_masker", "n_payload", "#fbbf24", "arr-gold", true);
+}
+
+function openModal(id) {
+  const n = NODES[id];
+  $("modalCard").style.setProperty("--tint", n.tint);
+  $("mIcon").textContent = n.icon;
+  $("mTitle").textContent = n.title;
+  const badge = n.optional
+    ? `<span class="role-tag opt">◐ Optional</span>`
+    : `<span class="role-tag ess">★ Essential</span>`;
+  $("mRoleRow").innerHTML = badge;
+  $("mTechs").innerHTML = (n.techs || []).map(t => `<span class="modal-tech-pill">${t}</span>`).join("");
+  $("mDoes").textContent = n.does;
+  $("mViva").textContent = n.viva;
+  $("mEssentialLabel").textContent = n.optional
+    ? "◐ When It Runs (And Why It Helps)"
+    : "🛡️ Why It Matters (And What Breaks Without It)";
+  $("mEssential").textContent = n.essential;
+  $("modalBg").classList.add("open");
+}
+
+function closeModals() {
+  $("modalBg").classList.remove("open");
+  $("stackBg").classList.remove("open");
+}
+
+$("mClose").onclick = closeModals;
+$("stackClose").onclick = closeModals;
+$("btnStack").onclick = () => $("stackBg").classList.add("open");
+$("modalBg").onclick = e => { if (e.target === $("modalBg")) closeModals(); };
+$("stackBg").onclick = e => { if (e.target === $("stackBg")) closeModals(); };
+document.onkeydown = e => { if (e.key === "Escape") closeModals(); };
+
+$("btnDigital").onclick = () => { state.input = "digital"; updateActiveStates(); };
+$("btnScanned").onclick = () => { state.input = "scanned"; updateActiveStates(); };
+
+const isModalOpen = () => $("modalBg").classList.contains("open") || $("stackBg").classList.contains("open");
+
+const stageEl = $("zoomStage");
+let lastPointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+window.addEventListener("pointermove", e => { lastPointer.x = e.clientX; lastPointer.y = e.clientY; }, { passive: true });
+
+// Trackpad pinch-to-zoom and two-finger scroll pan
+stageEl.addEventListener("wheel", e => {
+  if (isModalOpen()) return;
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) {
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    const clampedDy = Math.max(-80, Math.min(80, dy));
+    const factor = Math.exp(-clampedDy * 0.012);
+    zoomAt(cam.scale * factor, e.clientX, e.clientY);
+  } else {
+    if (cam.animId) { cancelAnimationFrame(cam.animId); cam.animId = null; }
+    const dx = e.deltaMode === 1 ? e.deltaX * 24 : e.deltaX;
+    const dy = e.deltaMode === 1 ? e.deltaY * 24 : e.deltaY;
+    setCamera(cam.x - dx, cam.y - dy, cam.scale);
+  }
+}, { passive: false });
+
+// Safari native trackpad gesture pinch
+let gestureBase = 1;
+window.addEventListener("gesturestart", e => {
+  if (isModalOpen()) return;
+  e.preventDefault();
+  gestureBase = cam.scale;
+}, { passive: false });
+window.addEventListener("gesturechange", e => {
+  if (isModalOpen()) return;
+  e.preventDefault();
+  zoomAt(gestureBase * e.scale, lastPointer.x, lastPointer.y);
+}, { passive: false });
+window.addEventListener("gestureend", e => {
+  if (isModalOpen()) return;
+  e.preventDefault();
+}, { passive: false });
+
+// Click-and-drag pan on empty canvas background
+let drag = null;
+stageEl.addEventListener("pointerdown", e => {
+  if (isModalOpen() || e.button !== 0 || e.target.closest(".card")) return;
+  if (cam.animId) { cancelAnimationFrame(cam.animId); cam.animId = null; }
+  drag = { sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y, pid: e.pointerId };
+  stageEl.setPointerCapture(e.pointerId);
+  stageEl.classList.add("dragging");
+});
+stageEl.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  setCamera(drag.cx + (e.clientX - drag.sx), drag.cy + (e.clientY - drag.sy), cam.scale);
+});
+const endDrag = e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  drag = null;
+  stageEl.classList.remove("dragging");
+};
+stageEl.addEventListener("pointerup", endDrag);
+stageEl.addEventListener("pointercancel", endDrag);
+
+// Two-finger touch pinch & one-finger touch pan
+let touchPinch = null;
+let touchPan = null;
+stageEl.addEventListener("touchstart", e => {
+  if (isModalOpen()) return;
+  if (e.touches.length === 2) {
+    touchPan = null;
+    touchPinch = {
+      dist: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY),
+      scale: cam.scale
+    };
+  } else if (e.touches.length === 1 && !e.target.closest(".card")) {
+    touchPan = { sx: e.touches[0].clientX, sy: e.touches[0].clientY, cx: cam.x, cy: cam.y };
+  }
+}, { passive: true });
+stageEl.addEventListener("touchmove", e => {
+  if (isModalOpen()) return;
+  if (e.touches.length === 2 && touchPinch) {
+    e.preventDefault();
+    const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+    const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    zoomAt(touchPinch.scale * (dist / touchPinch.dist), midX, midY);
+  } else if (e.touches.length === 1 && touchPan) {
+    e.preventDefault();
+    setCamera(touchPan.cx + (e.touches[0].clientX - touchPan.sx), touchPan.cy + (e.touches[0].clientY - touchPan.sy), cam.scale);
+  }
+}, { passive: false });
+stageEl.addEventListener("touchend", () => { touchPinch = null; touchPan = null; }, { passive: true });
+
+// Zoom dock buttons
+$("zOut").onclick = () => animateCameraTo(cam.scale * 0.78);
+$("zIn").onclick = () => animateCameraTo(cam.scale * 1.28);
+$("zFit").onclick = () => { refreshCameraBounds(); animateCameraTo(cam.minScale); };
+$("zReset").onclick = () => {
+  refreshCameraBounds();
+  const end = clampCamera((window.innerWidth - cam.unscaledW) / 2, cam.topInset, 1);
+  if (cam.animId) cancelAnimationFrame(cam.animId);
+  const sx = cam.x, sy = cam.y, ss = cam.scale;
+  const t0 = performance.now();
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / 220);
+    const ease = 1 - Math.pow(1 - p, 3);
+    cam.x = sx + (end.x - sx) * ease;
+    cam.y = sy + (end.y - sy) * ease;
+    cam.scale = ss + (end.scale - ss) * ease;
+    renderCamera();
+    if (p < 1) { cam.animId = requestAnimationFrame(tick); }
+    else { cam.animId = null; }
+  };
+  cam.animId = requestAnimationFrame(tick);
+};
+
+window.addEventListener("resize", () => {
+  refreshCameraBounds();
+  setCamera(cam.x, cam.y, cam.scale);
+  requestAnimationFrame(drawArrows);
+});
+
+renderCards();
+renderStackSheet();
+updateActiveStates();
+requestAnimationFrame(() => {
+  refreshCameraBounds();
+  const start = clampCamera((window.innerWidth - cam.unscaledW) / 2, cam.topInset, 1);
+  cam.x = start.x; cam.y = start.y; cam.scale = start.scale;
+  renderCamera();
+  drawArrows();
+});
+</script>
+</body>
+</html>

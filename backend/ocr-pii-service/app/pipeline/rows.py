@@ -70,24 +70,30 @@ def _group_column_tokens(
         return []
     heights = sorted(max(4.0, t.y1 - t.y0) for t in tokens)
     med_h = heights[len(heights) // 2]
-    y_tol = max(4.0, med_h * 0.42)
 
     sorted_toks = sorted(tokens, key=lambda t: ((t.y0 + t.y1) / 2.0, t.x0))
     lines: list[list[OCRToken]] = []
     line_ys: list[float] = []
+    line_hs: list[float] = []
     line_spans: list[tuple[float, float]] = []
 
     for tok in sorted_toks:
         cy = (tok.y0 + tok.y1) / 2.0
+        tok_h = max(4.0, tok.y1 - tok.y0)
         same_line = False
         if lines:
             ly0, ly1 = line_spans[-1]
+            local_h = min(tok_h, line_hs[-1])
+            local_y_tol = max(2.5, local_h * 0.42)
             v_overlap = min(tok.y1, ly1) - max(tok.y0, ly0)
-            if abs(cy - line_ys[-1]) <= y_tol and (v_overlap > 0 or abs(cy - line_ys[-1]) <= med_h * 0.30):
+            if abs(cy - line_ys[-1]) <= local_y_tol and (
+                v_overlap >= local_h * 0.20 or abs(cy - line_ys[-1]) <= local_h * 0.28
+            ):
                 same_line = True
         if same_line:
             lines[-1].append(tok)
             line_ys[-1] = sum((t.y0 + t.y1) / 2.0 for t in lines[-1]) / len(lines[-1])
+            line_hs[-1] = sum(max(4.0, t.y1 - t.y0) for t in lines[-1]) / len(lines[-1])
             line_spans[-1] = (
                 min(t.y0 for t in lines[-1]),
                 max(t.y1 for t in lines[-1]),
@@ -95,16 +101,19 @@ def _group_column_tokens(
         else:
             lines.append([tok])
             line_ys.append(cy)
+            line_hs.append(tok_h)
             line_spans.append((tok.y0, tok.y1))
 
     rows: list[ReconstructedRow] = []
     for offset, line in enumerate(lines):
         line.sort(key=lambda t: t.x0)
-        # Preserve wide horizontal column gaps with " | " so Current vs Previous columns stay clear for AI
+        line_avg_h = sum(max(4.0, t.y1 - t.y0) for t in line) / len(line)
+        gap_thresh = min(med_h, line_avg_h) * 2.8
+        # Preserve wide horizontal column gaps with " | " so columns stay clear for AI & PII masking
         parts: list[str] = [line[0].text]
         for prev, curr in zip(line, line[1:]):
             gap = curr.x0 - prev.x1
-            if gap > med_h * 2.8:
+            if gap > gap_thresh:
                 parts.append(" | ")
             else:
                 parts.append(" ")

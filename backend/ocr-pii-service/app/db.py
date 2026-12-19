@@ -64,10 +64,19 @@ class ReportRepository:
     def backend_name(self) -> str:
         return "mongodb" if self._col is not None else "local_json_dev"
 
-    def has_hash(self, user_id: str, report_hash: str) -> bool:
+    def get_by_hash(self, user_id: str, report_hash: str) -> dict[str, Any] | None:
         if self._col is not None:
-            return self._col.count_documents({"user_id": user_id, "report_hash": report_hash}, limit=1) > 0
-        return any(r["user_id"] == user_id and r["report_hash"] == report_hash for r in self._mem.values())
+            doc = self._col.find_one({"user_id": user_id, "report_hash": report_hash})
+            if doc:
+                doc.pop("_id", None)
+            return doc
+        for r in self._mem.values():
+            if r.get("user_id") == user_id and r.get("report_hash") == report_hash:
+                return r
+        return None
+
+    def has_hash(self, user_id: str, report_hash: str) -> bool:
+        return self.get_by_hash(user_id, report_hash) is not None
 
     def save(self, user_id: str, doc: dict[str, Any]) -> dict[str, Any]:
         record = {
