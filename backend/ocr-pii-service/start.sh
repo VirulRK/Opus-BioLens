@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PY="./.venv/bin/python"
 
-"$PY" -c "import pillow_heif, fitz, presidio_analyzer" 2>/dev/null || "$PY" -m pip install -r requirements.txt
+"$PY" -c "import pillow_heif, pymupdf, presidio_analyzer" 2>/dev/null || "$PY" -m pip install -r requirements.txt
 
 export DEV_MODE=true
 

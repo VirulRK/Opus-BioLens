@@ -18,7 +18,7 @@ Unified FastAPI backend service for laboratory report ingestion, strict photo qu
    - Protects clinical biomarker phrases (e.g., `LDL Cholesterol`, `Fasting Glucose`), lab names, report dates (`REPORT DATE`, `REPORTED TIME`), and all numeric values/ranges while masking patient names, NICs, DOBs, phones, doctor names, addresses, and hospital IDs (`UHID`, `REFERENCE No.`, `AHM...`).
    - Extracts only anonymized non-PII `patient_context` (`sex`, 10-year `age_bracket`) for clinical context.
 4. **Structured Extraction, Analysis & Storage (`app/services/ai_service.py`, `app/db.py`)**
-   - Extracts `LabOrigin` + unlimited `BiomarkerItem` entries with strict ISO `test_date_iso` and numeric `ref_min` / `ref_max` bounds for longitudinal trend graphs.
+   - Extracts unlimited `BiomarkerItem` entries with strict ISO `test_date_iso` and numeric `ref_min` / `ref_max` bounds for longitudinal trend graphs.
    - Persists PII-stripped records to MongoDB (with compound indexes) and caches educational AI analysis (`POST /reports/{id}/analyze`).
 
 ## Quick Start

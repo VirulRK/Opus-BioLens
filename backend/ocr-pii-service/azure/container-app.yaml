@@ -1,4 +1,4 @@
-# Azure Container Apps deployment spec for Medical Data Extractor (OCRia-nano-1 + Privacy Wall)
+# Azure Container Apps deployment spec for Medical Data Extractor (PyMuPDF + Azure Document Intelligence + Privacy Wall)
 # Deployed on Azure for Students with scale-to-zero (minReplicas: 0) to preserve credits.
 properties:
   configuration:
