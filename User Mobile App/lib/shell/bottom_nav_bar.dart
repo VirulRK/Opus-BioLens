@@ -134,14 +134,20 @@ class _BioLensBottomNavBarState extends State<BioLensBottomNavBar> {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected
-                      ? FontWeight.w800
-                      : (isHovered ? FontWeight.w700 : FontWeight.w500),
-                  color: color,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected
+                        ? FontWeight.w800
+                        : (isHovered ? FontWeight.w700 : FontWeight.w500),
+                    color: color,
+                  ),
                 ),
               ),
             ],
@@ -226,14 +232,20 @@ class _BioLensBottomNavBarState extends State<BioLensBottomNavBar> {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
-                "AI Chat",
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  color: isSelected
-                      ? BioLensColors.forest
-                      : BioLensColors.textMuted,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  "AI Chat",
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                    color: isSelected
+                        ? BioLensColors.forest
+                        : BioLensColors.textMuted,
+                  ),
                 ),
               ),
             ],

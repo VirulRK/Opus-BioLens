@@ -275,16 +275,25 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
             ),
           ),
 
+          const SizedBox(width: 8),
           // Title
-          const Text(
-            "Select Reports",
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              color: BioLensColors.forest,
-              letterSpacing: -0.4,
+          const Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: Text(
+                "Select Reports",
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: BioLensColors.forest,
+                  letterSpacing: -0.4,
+                ),
+              ),
             ),
           ),
+          const SizedBox(width: 8),
 
           // Top Right: Select All & Green Right Arrow Button
           Row(
@@ -356,14 +365,14 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                     decoration: BoxDecoration(
                       color: hasSelection
                           ? BioLensColors.forest
-                          : Colors.grey.shade200,
+                          : BioLensColors.borderLight,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: hasSelection
                             ? (_isSubmitHovered
                                   ? BioLensColors.emerald
                                   : BioLensColors.forest)
-                            : Colors.grey.shade300,
+                            : BioLensColors.border,
                         width: 1.5,
                       ),
                       boxShadow: hasSelection
@@ -382,7 +391,9 @@ class _SelectReportScreenState extends State<SelectReportScreen> {
                     child: Icon(
                       Icons.arrow_forward_rounded,
                       size: 22,
-                      color: hasSelection ? Colors.white : Colors.grey.shade400,
+                      color: hasSelection
+                          ? Colors.white
+                          : BioLensColors.textMuted,
                     ),
                   ),
                 ),

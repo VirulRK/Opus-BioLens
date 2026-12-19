@@ -19,13 +19,18 @@ class PrintPreviewDialog extends StatelessWidget {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+        ),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Top Bar
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -113,20 +118,30 @@ class PrintPreviewDialog extends StatelessWidget {
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        "Patient: Randinu Perera",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: BioLensColors.textPrimary,
+                      Expanded(
+                        child: Text(
+                          "Patient: Randinu Perera",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: BioLensColors.textPrimary,
+                          ),
                         ),
                       ),
-                      Text(
-                        "Test Date: 14 Oct 2026",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: BioLensColors.textPrimary,
+                      SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          "Test Date: 14 Oct 2026",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: BioLensColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -135,18 +150,28 @@ class PrintPreviewDialog extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        "Source Lab: ${report.labName}",
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          color: BioLensColors.textSecondary,
+                      Expanded(
+                        child: Text(
+                          "Source Lab: ${report.labName}",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            color: BioLensColors.textSecondary,
+                          ),
                         ),
                       ),
-                      const Text(
-                        "Generated: 19 Oct 2026",
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          color: BioLensColors.textSecondary,
+                      const SizedBox(width: 8),
+                      const Flexible(
+                        child: Text(
+                          "Generated: 19 Oct 2026",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: BioLensColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -238,9 +263,13 @@ class PrintPreviewDialog extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.print_outlined, size: 20),
-                label: const Text(
-                  "Download / Print Supplementary PDF",
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                label: const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    "Download / Print Supplementary PDF",
+                    maxLines: 1,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: BioLensColors.forest,
@@ -252,6 +281,7 @@ class PrintPreviewDialog extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

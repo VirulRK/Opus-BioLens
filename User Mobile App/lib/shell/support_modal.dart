@@ -70,41 +70,51 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        padding: const EdgeInsets.fromLTRB(22, 22, 22, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Bar
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Top Bar
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(
-                        color: BioLensColors.mint,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.headset_mic_outlined,
-                        size: 22,
-                        color: BioLensColors.forest,
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: const BoxDecoration(
+                              color: BioLensColors.mint,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.headset_mic_outlined,
+                              size: 22,
+                              color: BioLensColors.forest,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              "Customer Support",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 23,
+                                fontWeight: FontWeight.w900,
+                                color: BioLensColors.textPrimary,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    const Text(
-                      "Customer Support",
-                      style: TextStyle(
-                        fontSize: 25,
-                        fontWeight: FontWeight.w900,
-                        color: BioLensColors.textPrimary,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                  ],
-                ),
+                    const SizedBox(width: 8),
                 InkWell(
                   onTap: () => Navigator.pop(context),
                   borderRadius: BorderRadius.circular(20),
@@ -290,14 +300,19 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          "Previous Support Tickets",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            color: BioLensColors.textPrimary,
+                        const Expanded(
+                          child: Text(
+                            "Previous Support Tickets",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: BioLensColors.textPrimary,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -350,6 +365,8 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
               ),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );
@@ -444,24 +461,35 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
           // Rating Row: Either already rated or interactive star selector
           if (ticket.userRating != null)
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+                const Icon(
+                  Icons.star_rounded,
+                  color: BioLensColors.warning,
+                  size: 20,
+                ),
                 const SizedBox(width: 6),
-                Text(
-                  "Rated ${ticket.userRating}/5 Stars — \"Very clear response!\"",
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: BioLensColors.attention,
+                Expanded(
+                  child: Text(
+                    "Rated ${ticket.userRating}/5 Stars — \"Very clear response!\"",
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: BioLensColors.attention,
+                    ),
                   ),
                 ),
               ],
             )
           else
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 10,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: List.generate(5, (index) {
                     final starIndex = index + 1;
                     return InkWell(
@@ -476,7 +504,7 @@ class _CustomerSupportModalState extends State<CustomerSupportModal> {
                           starIndex <= _pendingStarRating
                               ? Icons.star_rounded
                               : Icons.star_border_rounded,
-                          color: Colors.amber,
+                          color: BioLensColors.warning,
                           size: 24,
                         ),
                       ),

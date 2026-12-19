@@ -333,7 +333,7 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: BioLensColors.forest,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.grey.shade300,
+                    disabledBackgroundColor: BioLensColors.border,
                     elevation: 2,
                     shape: BioLensShapes.superellipse(
                       radius: 24,
@@ -592,71 +592,79 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
           ),
           const SizedBox(height: 14),
 
-          // Stepper + Unit Row
-          Row(
+          // Stepper + Unit Wrap
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 12,
             children: [
-              // Decrement
-              InkWell(
-                onTap: () {
-                  if (_customDurationValue > 1) {
-                    setState(() => _customDurationValue--);
-                  }
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: BioLensColors.scaffoldBackground,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: BioLensColors.border),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Decrement
+                  InkWell(
+                    onTap: () {
+                      if (_customDurationValue > 1) {
+                        setState(() => _customDurationValue--);
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: BioLensColors.scaffoldBackground,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: BioLensColors.border),
+                      ),
+                      child: const Icon(
+                        Icons.remove,
+                        size: 20,
+                        color: BioLensColors.textPrimary,
+                      ),
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.remove,
-                    size: 20,
-                    color: BioLensColors.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
+                  const SizedBox(width: 10),
 
-              // Number Display
-              Container(
-                width: 60,
-                alignment: Alignment.center,
-                child: Text(
-                  "$_customDurationValue",
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    color: BioLensColors.forest,
+                  // Number Display
+                  Container(
+                    width: 48,
+                    alignment: Alignment.center,
+                    child: Text(
+                      "$_customDurationValue",
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        color: BioLensColors.forest,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 14),
+                  const SizedBox(width: 10),
 
-              // Increment
-              InkWell(
-                onTap: () {
-                  setState(() => _customDurationValue++);
-                },
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: BioLensColors.scaffoldBackground,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: BioLensColors.border),
+                  // Increment
+                  InkWell(
+                    onTap: () {
+                      setState(() => _customDurationValue++);
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: BioLensColors.scaffoldBackground,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: BioLensColors.border),
+                      ),
+                      child: const Icon(
+                        Icons.add,
+                        size: 20,
+                        color: BioLensColors.textPrimary,
+                      ),
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.add,
-                    size: 20,
-                    color: BioLensColors.textPrimary,
-                  ),
-                ),
+                ],
               ),
-              const Spacer(),
 
               // Unit Selector: Hours / Days / Weeks
               Container(
@@ -669,6 +677,7 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                 ),
                 padding: const EdgeInsets.all(3),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: ["Hours", "Days", "Weeks"].map((unit) {
                     final bool isUnitSelected = _customDurationUnit == unit;
                     return InkWell(
@@ -1162,7 +1171,10 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                 20,
                 16,
                 20,
-                mediaQuery.viewInsets.bottom + 20,
+                (mediaQuery.viewInsets.bottom > 0
+                        ? mediaQuery.viewInsets.bottom
+                        : mediaQuery.viewPadding.bottom) +
+                    20,
               ),
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -1576,74 +1588,82 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 10,
+                              runSpacing: 10,
                               children: [
-                                // Stepper decrement
-                                InkWell(
-                                  onTap: () {
-                                    if (editCustomValue > 1) {
-                                      setModalState(() => editCustomValue--);
-                                    }
-                                  },
-                                  borderRadius: BorderRadius.circular(14),
-                                  child: Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: BoxDecoration(
-                                      color: BioLensColors.scaffoldBackground,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: BioLensColors.border,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // Stepper decrement
+                                    InkWell(
+                                      onTap: () {
+                                        if (editCustomValue > 1) {
+                                          setModalState(() => editCustomValue--);
+                                        }
+                                      },
+                                      borderRadius: BorderRadius.circular(14),
+                                      child: Container(
+                                        width: 40,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: BioLensColors.scaffoldBackground,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: BioLensColors.border,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.remove,
+                                          size: 18,
+                                          color: BioLensColors.textPrimary,
+                                        ),
                                       ),
                                     ),
-                                    child: const Icon(
-                                      Icons.remove,
-                                      size: 18,
-                                      color: BioLensColors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
+                                    const SizedBox(width: 10),
 
-                                // Value
-                                Container(
-                                  width: 50,
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    "$editCustomValue",
-                                    style: const TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w900,
-                                      color: BioLensColors.forest,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-
-                                // Increment
-                                InkWell(
-                                  onTap: () {
-                                    setModalState(() => editCustomValue++);
-                                  },
-                                  borderRadius: BorderRadius.circular(14),
-                                  child: Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: BoxDecoration(
-                                      color: BioLensColors.scaffoldBackground,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: BioLensColors.border,
+                                    // Value
+                                    Container(
+                                      width: 44,
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        "$editCustomValue",
+                                        style: const TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w900,
+                                          color: BioLensColors.forest,
+                                        ),
                                       ),
                                     ),
-                                    child: const Icon(
-                                      Icons.add,
-                                      size: 18,
-                                      color: BioLensColors.textPrimary,
+                                    const SizedBox(width: 10),
+
+                                    // Increment
+                                    InkWell(
+                                      onTap: () {
+                                        setModalState(() => editCustomValue++);
+                                      },
+                                      borderRadius: BorderRadius.circular(14),
+                                      child: Container(
+                                        width: 40,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: BioLensColors.scaffoldBackground,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: BioLensColors.border,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.add,
+                                          size: 18,
+                                          color: BioLensColors.textPrimary,
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                                const Spacer(),
 
                                 // Unit Selector
                                 Container(
@@ -1658,6 +1678,7 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                                   ),
                                   padding: const EdgeInsets.all(2),
                                   child: Row(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: ["Hours", "Days", "Weeks"].map((
                                       unit,
                                     ) {

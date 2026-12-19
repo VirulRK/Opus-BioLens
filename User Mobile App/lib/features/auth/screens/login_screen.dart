@@ -5,6 +5,7 @@ import 'package:biolens/core/state/session_state.dart';
 
 import '../state/auth_state.dart';
 
+import 'package:biolens/core/theme/biolens_responsive.dart';
 import 'package:biolens/core/theme/biolens_theme.dart';
 import 'package:biolens/core/widgets/avatar_widget.dart';
 import 'package:biolens/core/widgets/ambient_glow_background.dart';
@@ -123,154 +124,174 @@ class _LoginScreenState extends State<LoginScreen> {
           bottom: MediaQuery.of(pickerCtx).viewInsets.bottom,
         ),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(pickerCtx).height * 0.85,
+          ),
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: BioLensColors.border,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Row(
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.add_a_photo_outlined,
-                    color: BioLensColors.forest,
-                    size: 24,
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: BioLensColors.border,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
                   ),
-                  SizedBox(width: 10),
-                  Text(
-                    "Profile Picture (Optional)",
+                  const SizedBox(height: 20),
+                  const Row(
+                    children: [
+                      Icon(
+                        Icons.add_a_photo_outlined,
+                        color: BioLensColors.forest,
+                        size: 24,
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          "Profile Picture (Optional)",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: BioLensColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    "Select a preset avatar or enter an image link. You can also skip this step.",
                     style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: BioLensColors.textPrimary,
+                      fontSize: 14,
+                      color: BioLensColors.textSecondary,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                "Select a preset avatar or enter an image link. You can also skip this step.",
-                style: TextStyle(
-                  fontSize: 14,
-                  color: BioLensColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-              // Presets Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  ...kAvatarPresets.map((preset) {
-                    final isSelected = _selectedProfileImage == preset.key;
-                    return InkWell(
-                      onTap: () {
-                        setState(() => _selectedProfileImage = preset.key);
-                        Navigator.pop(pickerCtx);
-                      },
-                      borderRadius: BorderRadius.circular(30),
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? BioLensColors.forest
-                                : Colors.transparent,
-                            width: 3,
-                          ),
-                        ),
-                        child: Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: preset.backgroundColor,
-                          ),
-                          child: Icon(
-                            preset.icon,
-                            color: Colors.white,
-                            size: 26,
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              TextField(
-                controller: urlCtrl,
-                decoration: InputDecoration(
-                  hintText: "Or paste image URL (e.g. https://...)",
-                  hintStyle: const TextStyle(fontSize: 14, color: Colors.grey),
-                  filled: true,
-                  fillColor: BioLensColors.mintBackground,
-                  prefixIcon: const Icon(
-                    Icons.link,
-                    size: 22,
-                    color: Colors.grey,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: const Icon(
-                      Icons.check_circle,
-                      color: BioLensColors.forest,
+                  // Presets Wrap
+                  Center(
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        ...kAvatarPresets.map((preset) {
+                          final isSelected = _selectedProfileImage == preset.key;
+                          return InkWell(
+                            onTap: () {
+                              setState(() => _selectedProfileImage = preset.key);
+                              Navigator.pop(pickerCtx);
+                            },
+                            borderRadius: BorderRadius.circular(30),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? BioLensColors.forest
+                                      : Colors.transparent,
+                                  width: 3,
+                                ),
+                              ),
+                              child: Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: preset.backgroundColor,
+                                ),
+                                child: Icon(
+                                  preset.icon,
+                                  color: Colors.white,
+                                  size: 26,
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
                     ),
-                    onPressed: () {
-                      if (urlCtrl.text.trim().isNotEmpty) {
-                        setState(
-                          () => _selectedProfileImage = urlCtrl.text.trim(),
-                        );
-                      }
-                      Navigator.pop(pickerCtx);
-                    },
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
+                  const SizedBox(height: 20),
 
-              if (_selectedProfileImage != null)
-                Center(
-                  child: TextButton.icon(
-                    onPressed: () {
-                      setState(() => _selectedProfileImage = null);
-                      Navigator.pop(pickerCtx);
-                    },
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: BioLensColors.danger,
-                      size: 18,
-                    ),
-                    label: const Text(
-                      "Remove Selected Picture",
-                      style: TextStyle(
-                        color: BioLensColors.danger,
+                  TextField(
+                    controller: urlCtrl,
+                    decoration: InputDecoration(
+                      hintText: "Or paste image URL (e.g. https://...)",
+                      hintStyle: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        color: BioLensColors.textMuted,
+                      ),
+                      filled: true,
+                      fillColor: BioLensColors.mintBackground,
+                      prefixIcon: const Icon(
+                        Icons.link,
+                        size: 22,
+                        color: BioLensColors.textMuted,
+                      ),
+                      suffixIcon: IconButton(
+                        icon: const Icon(
+                          Icons.check_circle,
+                          color: BioLensColors.forest,
+                        ),
+                        onPressed: () {
+                          if (urlCtrl.text.trim().isNotEmpty) {
+                            setState(
+                              () => _selectedProfileImage = urlCtrl.text.trim(),
+                            );
+                          }
+                          Navigator.pop(pickerCtx);
+                        },
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: BorderSide.none,
                       ),
                     ),
                   ),
-                ),
-            ],
+                  const SizedBox(height: 14),
+
+                  if (_selectedProfileImage != null)
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () {
+                          setState(() => _selectedProfileImage = null);
+                          Navigator.pop(pickerCtx);
+                        },
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: BioLensColors.danger,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          "Remove Selected Picture",
+                          style: TextStyle(
+                            color: BioLensColors.danger,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -282,10 +303,15 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: BioLensColors.mintBackground,
       body: AmbientGlowBackground(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-            child: Column(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: BioLensResponsive.maxPhoneContentWidth,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+                child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
@@ -434,24 +460,31 @@ class _LoginScreenState extends State<LoginScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Row(
-                                      children: [
-                                        Icon(
-                                          Icons.cake_outlined,
-                                          size: 18,
-                                          color: BioLensColors.forest,
-                                        ),
-                                        SizedBox(width: 6),
-                                        Text(
-                                          "Date of Birth",
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                            color: BioLensColors.textPrimary,
+                                    const Expanded(
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.cake_outlined,
+                                            size: 18,
+                                            color: BioLensColors.forest,
                                           ),
-                                        ),
-                                      ],
+                                          SizedBox(width: 6),
+                                          Flexible(
+                                            child: Text(
+                                              "Date of Birth",
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w700,
+                                                color: BioLensColors.textPrimary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
+                                    const SizedBox(width: 8),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
@@ -464,7 +497,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         ),
                                       ),
                                       child: Text(
-                                        "Current Age: $_calculatedAge yrs",
+                                        "Age: $_calculatedAge yrs",
                                         style: const TextStyle(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w800,
@@ -543,13 +576,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               hintText: 'Enter your password',
                               hintStyle: const TextStyle(
                                 fontSize: 14,
-                                color: Colors.grey,
+                                color: BioLensColors.textMuted,
                               ),
                               filled: true,
                               fillColor: Colors.white,
                               prefixIcon: const Icon(
                                 Icons.lock_outline,
-                                color: Colors.grey,
+                                color: BioLensColors.textMuted,
                                 size: 22,
                               ),
                               suffixIcon: IconButton(
@@ -557,7 +590,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   _obscurePassword
                                       ? Icons.visibility_off
                                       : Icons.visibility,
-                                  color: Colors.grey,
+                                  color: BioLensColors.textMuted,
                                   size: 22,
                                 ),
                                 onPressed: () => setState(
@@ -686,9 +719,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 28),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                const SizedBox(height: 24),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       _isLogin
@@ -719,6 +753,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
               ],
+            ),
+              ),
             ),
           ),
         ),
@@ -782,10 +818,13 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(fontSize: 14, color: Colors.grey),
+            hintStyle: const TextStyle(
+              fontSize: 14,
+              color: BioLensColors.textMuted,
+            ),
             filled: true,
             fillColor: Colors.white,
-            prefixIcon: Icon(icon, color: Colors.grey, size: 22),
+            prefixIcon: Icon(icon, color: BioLensColors.textMuted, size: 22),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
               borderSide: BorderSide.none,

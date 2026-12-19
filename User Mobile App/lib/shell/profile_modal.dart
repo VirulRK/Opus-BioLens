@@ -72,7 +72,12 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (pickerCtx) => Container(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          20,
+          24,
+          MediaQuery.viewPaddingOf(pickerCtx).bottom + 24,
+        ),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -248,7 +253,12 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: BioLensShapes.subtleGreenHalo,
       ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        MediaQuery.viewPaddingOf(context).bottom + 24,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -209,7 +209,12 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
         child: AmbientGlowBackground(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(22, 20, 22, 32),
+            padding: EdgeInsets.fromLTRB(
+              22,
+              20,
+              22,
+              MediaQuery.viewPaddingOf(context).bottom + 24,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,13 +236,17 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      "Set Health Target",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        color: BioLensColors.forest,
-                        letterSpacing: -0.4,
+                    const Expanded(
+                      child: Text(
+                        "Set Health Target",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          color: BioLensColors.forest,
+                          letterSpacing: -0.4,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -265,17 +274,22 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      _showAllBiomarkers
-                          ? "All Laboratory Biomarkers"
-                          : "Suggested Biomarkers",
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: BioLensColors.textPrimary,
-                        letterSpacing: -0.2,
+                    Expanded(
+                      child: Text(
+                        _showAllBiomarkers
+                            ? "All Laboratory Biomarkers"
+                            : "Suggested Biomarkers",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: BioLensColors.textPrimary,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     InkWell(
                       onTap: () {
                         setState(() {
@@ -379,14 +393,17 @@ class _GoalSettingModalState extends State<GoalSettingModal> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              "Auto-Suggested Reference Range",
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: BioLensColors.textPrimary,
+                            const Expanded(
+                              child: Text(
+                                "Auto-Suggested Reference Range",
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: BioLensColors.textPrimary,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 9,

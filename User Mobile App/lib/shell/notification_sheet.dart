@@ -39,7 +39,12 @@ class _NotificationsModalSheetState extends State<NotificationsModalSheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: BioLensShapes.subtleGreenHalo,
       ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        MediaQuery.viewPaddingOf(context).bottom + 24,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,44 +66,53 @@ class _NotificationsModalSheetState extends State<NotificationsModalSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.notifications_active_outlined,
-                    color: BioLensColors.forest,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    "Notifications",
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      color: BioLensColors.textPrimary,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.notifications_active_outlined,
+                      color: BioLensColors.forest,
+                      size: 22,
                     ),
-                  ),
-                  if (hasUnread) ...[
                     const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: ShapeDecoration(
-                        color: BioLensColors.mint,
-                        shape: BioLensShapes.superellipse(radius: 10),
-                      ),
-                      child: Text(
-                        "${state.notificationState.unreadNotificationsCount} new",
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: BioLensColors.forest,
+                    const Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Notifications",
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: BioLensColors.textPrimary,
+                          ),
                         ),
                       ),
                     ),
+                    if (hasUnread) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: ShapeDecoration(
+                          color: BioLensColors.mint,
+                          shape: BioLensShapes.superellipse(radius: 10),
+                        ),
+                        child: Text(
+                          "${state.notificationState.unreadNotificationsCount} new",
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: BioLensColors.forest,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
 
               Row(
