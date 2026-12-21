@@ -5,6 +5,7 @@ import 'package:biolens/core/theme/biolens_responsive.dart';
 import 'package:biolens/core/theme/biolens_theme.dart';
 import 'package:biolens/features/auth/screens/login_screen.dart';
 import 'package:biolens/features/auth/screens/onboarding_screen.dart';
+import 'package:biolens/features/doctor_share/screens/doctor_view_screen.dart';
 import 'package:biolens/features/doctor_share/screens/select_report_screen.dart';
 import 'package:biolens/features/home/widgets/goal_modal.dart';
 import 'package:biolens/features/reports/screens/print_preview_dialog.dart';
@@ -121,6 +122,18 @@ void main() {
     // SelectReportScreen
     await tester.pumpWidget(
       _themedHarness(SelectReportScreen(reportsStore: appState.reportsStore)),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.takeException(), isNull);
+
+    // DoctorViewScreen (preview of doctor portal)
+    await tester.pumpWidget(
+      _themedHarness(
+        DoctorViewScreen(
+          reports: appState.reportsStore.reports,
+          sessionTitle: 'Dr. Perera — Family GP',
+        ),
+      ),
     );
     await tester.pump(const Duration(milliseconds: 250));
     expect(tester.takeException(), isNull);

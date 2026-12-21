@@ -26,18 +26,44 @@ class DoctorShareTab extends StatefulWidget {
   State<DoctorShareTab> createState() => _DoctorShareTabState();
 }
 
+enum _ShareDurationMode { presets, custom, untilRevoked }
+
 class _DoctorShareTabState extends State<DoctorShareTab> {
   final Set<String> _selectedReportIds = {"REP-01", "REP-02"};
+  final TextEditingController _doctorNameController = TextEditingController();
 
   // Duration configuration
-  bool _isCustomDuration = false;
+  _ShareDurationMode _durationMode = _ShareDurationMode.presets;
   String _selectedPresetDuration = "24 Hours";
   int _customDurationValue = 3;
   String _customDurationUnit = "Days"; // "Hours" | "Days" | "Weeks"
 
+  @override
+  void dispose() {
+    _doctorNameController.dispose();
+    super.dispose();
+  }
+
+  bool get _isUntilRevokedMode =>
+      _durationMode == _ShareDurationMode.untilRevoked;
+
+  bool get _canGeneratePass {
+    if (_selectedReportIds.isEmpty) return false;
+    if (_isUntilRevokedMode && _doctorNameController.text.trim().isEmpty) {
+      return false;
+    }
+    return true;
+  }
+
   String get _effectiveDurationText {
-    if (!_isCustomDuration) return _selectedPresetDuration;
-    return "$_customDurationValue $_customDurationUnit";
+    switch (_durationMode) {
+      case _ShareDurationMode.presets:
+        return _selectedPresetDuration;
+      case _ShareDurationMode.custom:
+        return "$_customDurationValue $_customDurationUnit";
+      case _ShareDurationMode.untilRevoked:
+        return "Until Revoked";
+    }
   }
 
   Future<void> _openSelectReportsScreen() async {
@@ -245,7 +271,7 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                     ),
                   ),
 
-                  // Separate Toggle: Presets vs Custom
+                  // Separate Toggle: Presets vs Custom vs Family GP (Until Revoked)
                   Container(
                     decoration: ShapeDecoration(
                       color: BioLensColors.scaffoldBackground,
@@ -260,14 +286,33 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _buildModeToggle("Presets", !_isCustomDuration, () {
-                            setState(() => _isCustomDuration = false);
-                          }),
                           _buildModeToggle(
-                            "Custom Time",
-                            _isCustomDuration,
+                            "Presets",
+                            _durationMode == _ShareDurationMode.presets,
                             () {
-                              setState(() => _isCustomDuration = true);
+                              setState(
+                                () =>
+                                    _durationMode = _ShareDurationMode.presets,
+                              );
+                            },
+                          ),
+                          _buildModeToggle(
+                            "Custom",
+                            _durationMode == _ShareDurationMode.custom,
+                            () {
+                              setState(
+                                () => _durationMode = _ShareDurationMode.custom,
+                              );
+                            },
+                          ),
+                          _buildModeToggle(
+                            "Family GP",
+                            _durationMode == _ShareDurationMode.untilRevoked,
+                            () {
+                              setState(
+                                () => _durationMode =
+                                    _ShareDurationMode.untilRevoked,
+                              );
                             },
                           ),
                         ],
@@ -279,7 +324,7 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
               const SizedBox(height: 14),
 
               // Duration Configuration Body
-              if (!_isCustomDuration)
+              if (_durationMode == _ShareDurationMode.presets)
                 Row(
                   children: [
                     _buildDurationPill("1 Hour", Icons.timer_outlined),
@@ -292,8 +337,10 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                     _buildDurationPill("7 Days", Icons.date_range_outlined),
                   ],
                 )
+              else if (_durationMode == _ShareDurationMode.custom)
+                _buildCustomDurationSetter()
               else
-                _buildCustomDurationSetter(),
+                _buildUntilRevokedSetter(),
 
               const SizedBox(height: 22),
 
@@ -302,7 +349,7 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                 width: double.infinity,
                 height: 54,
                 child: ElevatedButton.icon(
-                  onPressed: _selectedReportIds.isEmpty
+                  onPressed: !_canGeneratePass
                       ? null
                       : () {
                           if (widget.isViewOnly) {
@@ -322,7 +369,14 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                               reportTitles: selectedReports
                                   .map((r) => r.title)
                                   .toList(),
+                              isUntilRevoked: _isUntilRevokedMode,
+                              doctorName: _isUntilRevokedMode
+                                  ? _doctorNameController.text.trim()
+                                  : null,
                             );
+                            if (_isUntilRevokedMode) {
+                              _doctorNameController.clear();
+                            }
                             QrPassDialog.show(
                               context,
                               state.doctorPasses.first,
@@ -747,12 +801,164 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
     );
   }
 
+  Widget _buildUntilRevokedSetter() {
+    final bool hasName = _doctorNameController.text.trim().isNotEmpty;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: ShapeDecoration(
+        color: Colors.white,
+        shape: BioLensShapes.superellipse(
+          radius: 22,
+          side: BorderSide(
+            color: BioLensColors.forest.withValues(alpha: 0.28),
+            width: 1.3,
+          ),
+        ),
+        shadows: [
+          BoxShadow(
+            color: BioLensColors.forest.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Expanded(
+                child: Text(
+                  "Family Doctor Access",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w900,
+                    color: BioLensColors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: ShapeDecoration(
+                  color: BioLensColors.mint,
+                  shape: BioLensShapes.superellipse(radius: 12),
+                ),
+                child: const Text(
+                  "Until Revoked",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: BioLensColors.forest,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            "Doctor / Clinic Name (Required)",
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: BioLensColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _doctorNameController,
+            onChanged: (_) => setState(() {}),
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              hintText: "e.g., Dr. Perera — Family GP",
+              prefixIcon: const Icon(
+                Icons.medical_services_outlined,
+                size: 18,
+                color: BioLensColors.forest,
+              ),
+              filled: true,
+              fillColor: BioLensColors.scaffoldBackground,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: BioLensColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(
+                  color: hasName
+                      ? BioLensColors.forest.withValues(alpha: 0.45)
+                      : BioLensColors.border,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(
+                  color: BioLensColors.forest,
+                  width: 1.6,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: ShapeDecoration(
+              color: BioLensColors.attentionLight,
+              shape: BioLensShapes.superellipse(
+                radius: 14,
+                side: BorderSide(
+                  color: BioLensColors.warning.withValues(alpha: 0.35),
+                ),
+              ),
+            ),
+            child: const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.shield_outlined,
+                  size: 18,
+                  color: BioLensColors.attention,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    "Active until you manually revoke it. A fresh 8-character OTP is required per device, with a 90-day security review reminder.",
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: BioLensColors.attention,
+                      height: 1.35,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildActivePassCard(
     BuildContext context,
     DoctorShareState state,
     DoctorSharePassModel pass,
     int sessionNumber,
   ) {
+    final String cardTitle =
+        (pass.doctorName != null && pass.doctorName!.isNotEmpty)
+        ? pass.doctorName!
+        : "Session $sessionNumber";
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       clipBehavior: Clip.antiAlias,
@@ -783,7 +989,7 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
               children: [
                 Expanded(
                   child: Text(
-                    "Session $sessionNumber",
+                    cardTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -797,6 +1003,27 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                   ),
                 ),
                 const SizedBox(width: 8),
+                if (pass.isUntilRevoked && !pass.isRevoked) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: ShapeDecoration(
+                      color: BioLensColors.attentionLight,
+                      shape: BioLensShapes.superellipse(radius: 10),
+                    ),
+                    child: const Text(
+                      "Family GP",
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: BioLensColors.attention,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -914,7 +1141,7 @@ class _DoctorShareTabState extends State<DoctorShareTab> {
                           reports: sharedReportModels.isNotEmpty
                               ? sharedReportModels
                               : null,
-                          sessionTitle: "Session $sessionNumber",
+                          sessionTitle: cardTitle,
                         ),
                       ),
                     );
