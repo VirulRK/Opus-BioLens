@@ -7,38 +7,42 @@ import 'package:biolens/features/reports/screens/reports_tab.dart';
 import 'package:biolens/features/reports/screens/upload_report_modal.dart';
 
 void main() {
-  testWidgets('ReportsTab renders seeded reports and syncs ReportsFilterState', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(() => tester.view.resetPhysicalSize());
+  testWidgets(
+    'ReportsTab renders seeded reports and syncs ReportsFilterState',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
 
-    final appState = BioLensAppState();
+      final appState = BioLensAppState();
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ReportsTab(
-            reportsStore: appState.reportsStore,
-            filterState: appState.reportsFilter,
-            onShareWithDoctor: () {},
-            onAskAiWithContext: (_) {},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ReportsTab(
+              reportsStore: appState.reportsStore,
+              filterState: appState.reportsFilter,
+              onShareWithDoctor: () {},
+              onAskAiWithContext: (_) {},
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Medical Reports'), findsOneWidget);
-    expect(find.text('Comprehensive Metabolic & Lipid Panel'), findsOneWidget);
-    expect(appState.reportsStore.reports.length, greaterThanOrEqualTo(4));
+      expect(find.text('Medical Reports'), findsOneWidget);
+      expect(
+        find.text('Comprehensive Metabolic & Lipid Panel'),
+        findsOneWidget,
+      );
+      expect(appState.reportsStore.reports.length, greaterThanOrEqualTo(4));
 
-    // Verify ReportsFilterState is wired as the single source of truth
-    await tester.tap(find.text('Needs Attention'));
-    await tester.pumpAndSettle();
-    expect(appState.reportsFilter.selectedFilter, 'Needs Attention');
-  });
+      // Verify ReportsFilterState is wired as the single source of truth
+      await tester.tap(find.text('Needs Attention'));
+      await tester.pumpAndSettle();
+      expect(appState.reportsFilter.selectedFilter, 'Needs Attention');
+    },
+  );
 
   testWidgets(
     'TrendLineChartWidget plots real report history and avoids fake data for single-point biomarkers',
@@ -59,10 +63,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Fasting Glucose Trajectory'), findsOneWidget);
-      expect(
-        find.textContaining('+6.5%', findRichText: true),
-        findsWidgets,
-      );
+      expect(find.textContaining('+6.5%', findRichText: true), findsWidgets);
 
       // TSH appears in only 1 seeded report -> must show insufficient data, not fake glucose data
       await tester.pumpWidget(

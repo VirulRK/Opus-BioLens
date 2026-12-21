@@ -155,7 +155,18 @@ class TrendLineChartWidget extends StatelessWidget {
 
     // 2. Real cross-report computation when ReportsStore reports are supplied
     if (reports != null) {
-      final matched = <({DateTime date, String label, double value, double rMin, double rMax, String rText, String unit})>[];
+      final matched =
+          <
+            ({
+              DateTime date,
+              String label,
+              double value,
+              double rMin,
+              double rMax,
+              String rText,
+              String unit,
+            })
+          >[];
       for (final report in reports!) {
         if (report.isProcessing || report.hasAiAnalysisFailed) continue;
         for (final bio in report.biomarkers) {

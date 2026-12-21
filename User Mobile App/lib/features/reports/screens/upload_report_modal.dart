@@ -421,8 +421,7 @@ class _UploadReportModalState extends State<UploadReportModal> {
                       ),
                     ),
                     TextSpan(
-                      text:
-                          'PII (Name, NIC, Phone, UHID) is automatically stripped locally before AI clinical analysis.',
+                      text: 'PII (Name, NIC, Phone, UHID) is automatically stripped locally before AI clinical analysis.',
                     ),
                   ],
                 ),
@@ -532,7 +531,11 @@ class _UploadReportModalState extends State<UploadReportModal> {
         const SizedBox(height: 10),
         const Row(
           children: [
-            Icon(Icons.lock_outline_rounded, size: 15, color: BioLensColors.forest),
+            Icon(
+              Icons.lock_outline_rounded,
+              size: 15,
+              color: BioLensColors.forest,
+            ),
             SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -656,9 +659,7 @@ class _UploadReportModalState extends State<UploadReportModal> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  _retakeReason.isNotEmpty
-                      ? _retakeReason
-                      : 'The photo was not clear enough for safe medical extraction. Please capture a sharp, well-lit image.',
+                  _retakeReason.isNotEmpty ? _retakeReason : 'The photo was not clear enough for safe medical extraction. Please capture a sharp, well-lit image.',
                   style: const TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
@@ -680,9 +681,18 @@ class _UploadReportModalState extends State<UploadReportModal> {
           ),
         ),
         const SizedBox(height: 8),
-        _buildTipRow(Icons.wb_sunny_outlined, 'Use bright, even lighting without flash glare or shadows.'),
-        _buildTipRow(Icons.crop_free_rounded, 'Keep the paper flat and capture the full printed table.'),
-        _buildTipRow(Icons.picture_as_pdf_outlined, 'If available, upload the original lab PDF for 100% accuracy.'),
+        _buildTipRow(
+          Icons.wb_sunny_outlined,
+          'Use bright, even lighting without flash glare or shadows.',
+        ),
+        _buildTipRow(
+          Icons.crop_free_rounded,
+          'Keep the paper flat and capture the full printed table.',
+        ),
+        _buildTipRow(
+          Icons.picture_as_pdf_outlined,
+          'If available, upload the original lab PDF for 100% accuracy.',
+        ),
         const SizedBox(height: 20),
         SizedBox(
           width: double.infinity,
@@ -753,7 +763,11 @@ class _UploadReportModalState extends State<UploadReportModal> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.shield_outlined, size: 14, color: BioLensColors.forest),
+                  Icon(
+                    Icons.shield_outlined,
+                    size: 14,
+                    color: BioLensColors.forest,
+                  ),
                   SizedBox(width: 5),
                   Text(
                     'PII Anonymized',
@@ -770,7 +784,10 @@ class _UploadReportModalState extends State<UploadReportModal> {
             const Expanded(
               child: Text(
                 'Verify extracted numbers before saving.',
-                style: TextStyle(fontSize: 12.5, color: BioLensColors.textMuted),
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: BioLensColors.textMuted,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
