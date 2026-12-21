@@ -31,7 +31,9 @@ class DoctorSharePassModel {
   });
 
   String get duration =>
-      isUntilRevoked ? 'Until Revoked' : expiryText.replaceFirst('Expires in ', '').trim();
+      isUntilRevoked
+          ? 'Until Revoked'
+          : expiryText.replaceFirst('Expires in ', '').trim();
 
   DoctorSharePassModel copyWith({
     String? id,
