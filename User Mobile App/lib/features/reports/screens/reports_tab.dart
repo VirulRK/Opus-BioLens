@@ -6,6 +6,7 @@ import '../state/reports_filter_state.dart';
 
 import 'package:biolens/core/theme/biolens_theme.dart';
 import 'package:biolens/core/widgets/swipe_reveal_remove.dart';
+import 'package:biolens/core/widgets/trend_line_chart.dart';
 
 import 'upload_report_modal.dart';
 import 'report_detail_screen.dart';
@@ -31,14 +32,12 @@ class ReportsTab extends StatefulWidget {
 }
 
 class _ReportsTabState extends State<ReportsTab> {
-  String _selectedFilter = "All Reports";
-  String _searchQuery = "";
   bool _showAllReports = false;
-  final _searchController = TextEditingController();
+  late final TextEditingController _searchController;
   final _searchFocusNode = FocusNode();
 
-  // Reference date for date calculations (Current app timeline: late October 2026)
-  static final DateTime _referenceDate = DateTime(2026, 10, 28);
+  String get _selectedFilter => widget.filterState.selectedFilter;
+  String get _searchQuery => widget.filterState.searchQuery;
 
   // Categorized suggestions for the vertical + horizontal menu
   final List<Map<String, dynamic>> _biomarkerSuggestions = [
@@ -65,63 +64,68 @@ class _ReportsTabState extends State<ReportsTab> {
     {"label": "AI Analyzed", "icon": Icons.auto_awesome_rounded},
   ];
 
+  void _onExternalStateChanged() {
+    if (!mounted) return;
+    if (_searchController.text != widget.filterState.searchQuery) {
+      _searchController.text = widget.filterState.searchQuery;
+    }
+    setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    _searchController = TextEditingController(
+      text: widget.filterState.searchQuery,
+    );
+    widget.filterState.addListener(_onExternalStateChanged);
+    widget.reportsStore.addListener(_onExternalStateChanged);
     _searchFocusNode.addListener(() {
-      setState(() {});
+      if (mounted) setState(() {});
     });
   }
 
   @override
+  void didUpdateWidget(covariant ReportsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.filterState != widget.filterState) {
+      oldWidget.filterState.removeListener(_onExternalStateChanged);
+      widget.filterState.addListener(_onExternalStateChanged);
+    }
+    if (oldWidget.reportsStore != widget.reportsStore) {
+      oldWidget.reportsStore.removeListener(_onExternalStateChanged);
+      widget.reportsStore.addListener(_onExternalStateChanged);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.filterState.removeListener(_onExternalStateChanged);
+    widget.reportsStore.removeListener(_onExternalStateChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
   }
 
-  DateTime? _parseReportDate(String dateStr) {
-    try {
-      final parts = dateStr.trim().split(' ');
-      if (parts.length == 3) {
-        final day = int.tryParse(parts[0]) ?? 1;
-        const months = {
-          'JAN': 1,
-          'FEB': 2,
-          'MAR': 3,
-          'APR': 4,
-          'MAY': 5,
-          'JUN': 6,
-          'JUL': 7,
-          'AUG': 8,
-          'SEP': 9,
-          'OCT': 10,
-          'NOV': 11,
-          'DEC': 12,
-        };
-        final month = months[parts[1].toUpperCase()] ?? 1;
-        final year = int.tryParse(parts[2]) ?? 2026;
-        return DateTime(year, month, day);
-      }
-    } catch (_) {}
-    return null;
-  }
-
   bool _isWithinLast7Days(LabReportModel report) {
-    final d = _parseReportDate(report.date);
+    final d = parseBioLensDate(report.date);
     if (d == null) return false;
-    final diff = _referenceDate.difference(d).inDays;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = today.difference(DateTime(d.year, d.month, d.day)).inDays;
     return diff >= 0 && diff <= 7;
   }
 
   String _getChronologicalGroup(LabReportModel report) {
-    final d = _parseReportDate(report.date);
+    final d = parseBioLensDate(report.date);
     if (d == null) return "Older Archives";
-    final diff = _referenceDate.difference(d).inDays;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = today.difference(DateTime(d.year, d.month, d.day)).inDays;
     if (diff >= 0 && diff <= 7) {
-      return "7 days ago";
-    } else if (diff > 7 && diff <= 45) {
-      return "1 month ago";
+      return "Last 7 days";
+    } else if (diff > 7 && diff <= 30) {
+      return "Last 30 days";
     } else {
       const monthNames = [
         "",
@@ -143,23 +147,21 @@ class _ReportsTabState extends State<ReportsTab> {
   }
 
   void _onSelectSuggestion(String suggestion) {
-    setState(() {
-      if (_selectedFilter == suggestion) {
-        _selectedFilter = "All Reports";
-        _searchQuery = "";
+    if (_selectedFilter == suggestion) {
+      widget.filterState.setFilter("All Reports");
+      widget.filterState.clearSearch();
+      _searchController.clear();
+    } else {
+      widget.filterState.setFilter(suggestion);
+      // Do not force search query text if it's a category/status filter
+      if (_statusSuggestions.any((s) => s["label"] == suggestion)) {
+        widget.filterState.clearSearch();
         _searchController.clear();
       } else {
-        _selectedFilter = suggestion;
-        // Do not force search query text if it's a category/status filter
-        if (_statusSuggestions.any((s) => s["label"] == suggestion)) {
-          _searchQuery = "";
-          _searchController.clear();
-        } else {
-          _searchQuery = suggestion;
-          _searchController.text = suggestion;
-        }
+        widget.filterState.setSearchQuery(suggestion);
+        _searchController.text = suggestion;
       }
-    });
+    }
   }
 
   @override
@@ -197,17 +199,21 @@ class _ReportsTabState extends State<ReportsTab> {
       return true;
     }).toList();
 
-    // Default view: Reports in last 7 days unless user clicks View All or an active filter/search is engaged
+    // Default view: Reports in last 7 days, falling back to recent reports when none fall in last 7 days
     final reportsInLast7Days = allFilteredReports
         .where(_isWithinLast7Days)
         .toList();
+    final bool hasRecent7Days = reportsInLast7Days.isNotEmpty;
+    final recentFallback = hasRecent7Days
+        ? reportsInLast7Days
+        : allFilteredReports.take(3).toList();
     final bool displayAllGrouped =
         _showAllReports ||
         _searchQuery.isNotEmpty ||
         _selectedFilter != "All Reports";
     final displayedReports = displayAllGrouped
         ? allFilteredReports
-        : reportsInLast7Days;
+        : recentFallback;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -262,15 +268,13 @@ class _ReportsTabState extends State<ReportsTab> {
               controller: _searchController,
               focusNode: _searchFocusNode,
               onChanged: (val) {
-                setState(() {
-                  _searchQuery = val;
-                  if (val.isEmpty &&
-                      _selectedFilter != "Needs Attention" &&
-                      _selectedFilter != "Lab Delivered" &&
-                      _selectedFilter != "AI Analyzed") {
-                    _selectedFilter = "All Reports";
-                  }
-                });
+                widget.filterState.setSearchQuery(val);
+                if (val.isEmpty &&
+                    _selectedFilter != "Needs Attention" &&
+                    _selectedFilter != "Lab Delivered" &&
+                    _selectedFilter != "AI Analyzed") {
+                  widget.filterState.setFilter("All Reports");
+                }
               },
               style: const TextStyle(
                 fontSize: 15,
@@ -301,11 +305,9 @@ class _ReportsTabState extends State<ReportsTab> {
                           color: BioLensColors.textMuted,
                         ),
                         onPressed: () {
-                          setState(() {
-                            _searchQuery = "";
-                            _searchController.clear();
-                            _selectedFilter = "All Reports";
-                          });
+                          widget.filterState.clearSearch();
+                          _searchController.clear();
+                          widget.filterState.setFilter("All Reports");
                         },
                       ),
                     Padding(
@@ -341,7 +343,9 @@ class _ReportsTabState extends State<ReportsTab> {
                 child: Text(
                   displayAllGrouped
                       ? "All Reports (${displayedReports.length})"
-                      : "Reports in last 7 days (${displayedReports.length})",
+                      : hasRecent7Days
+                      ? "Reports in last 7 days (${displayedReports.length})"
+                      : "Recent Reports (${displayedReports.length})",
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
@@ -710,6 +714,7 @@ class _ReportsTabState extends State<ReportsTab> {
               MaterialPageRoute(
                 builder: (context) => ReportDetailScreen(
                   report: report,
+                  allReports: widget.reportsStore.reports,
                   onShareWithDoctor: widget.onShareWithDoctor,
                   onAskAiWithContext: widget.onAskAiWithContext,
                 ),
@@ -974,13 +979,11 @@ class _ReportsTabState extends State<ReportsTab> {
     final bool isSelected = _selectedFilter == label;
     return InkWell(
       onTap: () {
-        setState(() {
-          _selectedFilter = label;
-          if (label == "All Reports") {
-            _searchQuery = "";
-            _searchController.clear();
-          }
-        });
+        widget.filterState.setFilter(label);
+        if (label == "All Reports") {
+          widget.filterState.clearSearch();
+          _searchController.clear();
+        }
       },
       borderRadius: BorderRadius.circular(16),
       child: AnimatedContainer(

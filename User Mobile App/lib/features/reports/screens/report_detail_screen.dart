@@ -7,12 +7,14 @@ import 'package:biolens/core/widgets/ambient_glow_background.dart';
 
 class ReportDetailScreen extends StatefulWidget {
   final LabReportModel report;
+  final List<LabReportModel>? allReports;
   final VoidCallback onShareWithDoctor;
   final ValueChanged<String> onAskAiWithContext;
 
   const ReportDetailScreen({
     super.key,
     required this.report,
+    this.allReports,
     required this.onShareWithDoctor,
     required this.onAskAiWithContext,
   });
@@ -445,8 +447,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // 1. AI Summary Card (Styled exactly like the Home menu AI summary card)
-                      _buildAiSummaryCard(),
+                      // 1. AI Summary Card (or Failed Analysis Banner)
+                      if (widget.report.hasAiAnalysisFailed)
+                        _buildFailedAnalysisCard()
+                      else
+                        _buildAiSummaryCard(),
                       const SizedBox(height: 24),
 
                       // 2. Biomarkers Section Header
@@ -461,10 +466,13 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      // List of Visual Biomarker Cards with Red Non-Healthy Zones & Current Amount Dot
-                      ...widget.report.biomarkers.map(
-                        (bio) => _buildBiomarkerRangeCard(bio),
-                      ),
+                      if (widget.report.biomarkers.isEmpty)
+                        _buildEmptyBiomarkersCard()
+                      else
+                        // List of Visual Biomarker Cards with Red Non-Healthy Zones & Current Amount Dot
+                        ...widget.report.biomarkers.map(
+                          (bio) => _buildBiomarkerRangeCard(bio),
+                        ),
                     ],
                   ),
                 ),
@@ -501,6 +509,119 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFailedAnalysisCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 18),
+      decoration: ShapeDecoration(
+        color: BioLensColors.dangerLight,
+        shape: BioLensShapes.superellipse(
+          radius: 24,
+          side: BorderSide(
+            color: BioLensColors.danger.withValues(alpha: 0.35),
+            width: 1.2,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.error_outline_rounded,
+                color: BioLensColors.danger,
+                size: 18,
+              ),
+              SizedBox(width: 8),
+              Text(
+                "EXTRACTION / ANALYSIS FAILED",
+                style: TextStyle(
+                  color: BioLensColors.danger,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ...widget.report.aiSummaryBullets.map(
+            (bullet) => Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "• ",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 15,
+                      color: BioLensColors.danger,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      bullet,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        color: BioLensColors.textPrimary,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyBiomarkersCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: ShapeDecoration(
+        color: Colors.white,
+        shape: BioLensShapes.superellipse(
+          radius: 20,
+          side: const BorderSide(color: BioLensColors.border, width: 1.2),
+        ),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.science_outlined,
+            size: 30,
+            color: BioLensColors.textMuted,
+          ),
+          SizedBox(height: 10),
+          Text(
+            "No biomarkers extracted for this report",
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w800,
+              color: BioLensColors.textPrimary,
+            ),
+          ),
+          SizedBox(height: 4),
+          Text(
+            "Re-upload a clear printed PDF or high-resolution photo to view biomarker ranges and trends.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: BioLensColors.textSecondary,
+              height: 1.35,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -651,7 +772,11 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                           shape: BioLensShapes.superellipse(radius: 8),
                         ),
                         child: Text(
-                          isAbnormal ? "⚠️ Review" : "✅ Normal",
+                          bio.isHigh
+                              ? "High"
+                              : bio.isLow
+                              ? "Low"
+                              : "Normal",
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
@@ -713,6 +838,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                 biomarkerName: bio.name,
                 title: "${bio.name} History",
                 refIntervalText: "Ref: ${bio.refIntervalText} ${bio.unit}",
+                refMin: bio.refMin,
+                refMax: bio.refMax,
+                reports: widget.allReports,
               ),
             ),
           ],
