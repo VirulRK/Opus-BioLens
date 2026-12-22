@@ -290,10 +290,14 @@ class _HomeTabState extends State<HomeTab> {
         ),
     ];
 
+    final textScale = MediaQuery.textScalerOf(context)
+        .scale(1.0)
+        .clamp(1.0, 1.35);
+
     return Column(
       children: [
         SizedBox(
-          height: 295,
+          height: (295 * textScale).clamp(295.0, 380.0),
           child: PageView.builder(
             controller: _aiSummaryController,
             itemCount: cards.length,
@@ -423,6 +427,8 @@ class _HomeTabState extends State<HomeTab> {
                                 fontWeight: FontWeight.w600,
                                 height: 1.35,
                               ),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -537,15 +543,19 @@ class _HomeTabState extends State<HomeTab> {
       pinnedData.add(match.value);
     }
 
+    final textScale = MediaQuery.textScalerOf(context)
+        .scale(1.0)
+        .clamp(1.0, 1.35);
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: pinnedData.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 0.98,
+        mainAxisExtent: (164 * textScale).clamp(164.0, 218.0),
       ),
       itemBuilder: (context, index) {
         final b = pinnedData[index];

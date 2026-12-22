@@ -219,6 +219,50 @@ class _QrPassDialogState extends State<QrPassDialog> {
                 const SizedBox(height: 12),
               ],
 
+              // Optional Named Family Doctor Label
+              if (pass.doctorName != null && pass.doctorName!.isNotEmpty) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
+                  decoration: ShapeDecoration(
+                    color: BioLensColors.attentionLight,
+                    shape: BioLensShapes.superellipse(
+                      radius: 14,
+                      side: BorderSide(
+                        color: BioLensColors.warning.withValues(alpha: 0.35),
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.medical_services_outlined,
+                        size: 16,
+                        color: BioLensColors.attention,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          "Family Doctor: ${pass.doctorName}",
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: BioLensColors.attention,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+
               // 1. Highlight Duration
               Container(
                 width: double.infinity,
@@ -233,15 +277,19 @@ class _QrPassDialogState extends State<QrPassDialog> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
-                      Icons.timer_outlined,
+                    Icon(
+                      pass.isUntilRevoked
+                          ? Icons.verified_user_outlined
+                          : Icons.timer_outlined,
                       size: 18,
                       color: BioLensColors.forest,
                     ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        "${pass.expiryText.toUpperCase()} • ${pass.timeRemaining}",
+                        pass.isUntilRevoked
+                            ? "UNTIL REVOKED • 90-DAY REVIEW"
+                            : "${pass.expiryText.toUpperCase()} • ${pass.timeRemaining}",
                         style: const TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w900,
@@ -452,6 +500,18 @@ class _QrPassDialogState extends State<QrPassDialog> {
                         isMono: true,
                       ),
                     ),
+                    if (pass.requiresFreshOtp) ...[
+                      const SizedBox(height: 5),
+                      const Text(
+                        "Fresh OTP required on each new device",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: BioLensColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

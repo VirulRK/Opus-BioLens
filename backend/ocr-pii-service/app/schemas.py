@@ -8,7 +8,6 @@ from pydantic import BaseModel, Field
 
 class TokenBox(BaseModel):
     text: str
-    masked_text: str | None = None
     confidence: float
     level: Literal["high", "medium"]
     # Coordinates mapped back to the ORIGINAL uploaded page image (pixels)
@@ -21,10 +20,7 @@ class ProblemRegion(BaseModel):
         "localized_shadow",
         "flash_glare",
         "localized_faded",
-        "faded_text_region",
-        "dark_text_region",
         "low_confidence_region",
-        "unrecognized_text_region",
     ]
     bbox: list[float] = Field(..., description="[x0, y0, x1, y1] in original image pixels")
     score: float | None = None
@@ -67,26 +63,12 @@ class BiomarkerItem(BaseModel):
     issues: list[str] = Field(default_factory=list)
 
 
-class LabOrigin(BaseModel):
-    lab_name: str | None = None
-    report_date: str | None = None
-    test_date_iso: str | None = None
-    report_id: str | None = None
-    address: str | None = None
-    email: str | None = None
-    contact: str | None = None
-
-
 class AIPayload(BaseModel):
     """The EXACT PII-free payload sent to the Frontier AI for structured extraction."""
 
     report_hash: str
     page_count: int
-    is_medical_report: bool = True
-    has_unreadable_regions: bool
-    unreadable_region_count: int
     quality_decision: Literal["accepted", "retake_required"] = "accepted"
-    redaction_counts: dict[str, int]
     masked_rows: list[MaskedRow]
 
 
@@ -102,9 +84,8 @@ class ExtractResponse(BaseModel):
     retake_reason: str | None = None
     timings_ms: dict[str, float]
     warnings: list[str]
-    redaction_counts: dict[str, int]
     ai_payload: AIPayload
-    lab_origin: LabOrigin
+    test_date: str | None = None
     biomarkers: list[BiomarkerItem]
     needs_review_count: int
     pages: list[PageDiagnostic] = Field(default_factory=list)
@@ -113,7 +94,7 @@ class ExtractResponse(BaseModel):
 
 class ConfirmReportRequest(BaseModel):
     report_hash: str
-    lab_origin: LabOrigin
+    test_date: str | None = None
     biomarkers: list[BiomarkerItem]
     patient_context: dict[str, str | None] = Field(default_factory=dict)
 
@@ -122,7 +103,7 @@ class SavedReportResponse(BaseModel):
     id: str
     user_id: str
     report_hash: str
-    lab_origin: LabOrigin
+    test_date: str | None = None
     biomarkers: list[BiomarkerItem]
     patient_context: dict[str, str | None] = Field(default_factory=dict)
     analysis: dict[str, Any] | None = None
@@ -150,6 +131,6 @@ class AnalysisResponse(BaseModel):
     cached: bool
     provider: str
     report_type: str
-    lab_origin: LabOrigin | None = None
+    test_date: str | None = None
     biomarkers: list[BiomarkerItem] = Field(default_factory=list)
     analysis: AnalysisDetails

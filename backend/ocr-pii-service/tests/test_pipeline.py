@@ -4,17 +4,19 @@ from __future__ import annotations
 from unittest.mock import patch
 
 import cv2
-import fitz
+import httpx
 import numpy as np
+import pymupdf
 from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import app
+from app.pipeline import azure_doc_intel as az_mod
 from app.pipeline import ingest as ingest_mod
 from app.pipeline.azure_doc_intel import parse_azure_layout_result
 from app.pipeline.masker import collect_document_pii_and_context, mask_line
 from app.pipeline.ocr import OCRToken, deduplicate_overlapping_tokens
-from app.pipeline.orchestrator import _evaluate_retake_guard, _extract_local_lab_origin
+from app.pipeline.orchestrator import _evaluate_retake_guard
 from app.pipeline.preprocess import _to_ink_gray, assess_quality, suppress_colored_watermarks
 from app.schemas import PageDiagnostic, ProblemRegion, TokenBox
 from app.services.ai_service import (
@@ -31,7 +33,7 @@ def _make_dummy_pdf(
     password: str | None = None,
     add_ink_annotation: bool = False,
 ) -> bytes:
-    doc = fitz.open()
+    doc = pymupdf.open()
     pg = doc.new_page(width=595, height=842)
     y = 60
     for item in lines:
@@ -45,7 +47,7 @@ def _make_dummy_pdf(
         pg.add_ink_annot([[(320, 420), (360, 445), (410, 415), (455, 455)]])
     if password:
         data = doc.tobytes(
-            encryption=fitz.PDF_ENCRYPT_AES_256,
+            encryption=pymupdf.PDF_ENCRYPT_AES_256,
             user_pw=password,
             owner_pw=password,
         )
@@ -93,14 +95,19 @@ def test_medical_digital_pdf_zero_pii_colored_text_and_always_passes_quality():
     assert body["quality_decision"] == "accepted"
     assert body["retake_reason"] is None
     assert "ownership" not in body
-    assert "ASIRI" in (body["lab_origin"]["lab_name"] or "").upper()
-    assert body["lab_origin"]["email"] == "matara@asiri.lk"
-    assert body["lab_origin"]["test_date_iso"] == "2026-03-14"
+    assert "lab_origin" not in body
+    assert body["test_date"] == "2026-03-14"
     payload_text = "\n".join(r["text"] for r in body["ai_payload"]["masked_rows"])
+    assert "ASIRI HOSPITAL MATARA" in payload_text.upper()
     assert "KASUN" not in payload_text.upper()
     assert "199813204567" not in payload_text
     assert "Hemoglobin" in payload_text and "13.5" in payload_text
     assert "Fasting Glucose" in payload_text and "185" in payload_text
+    assert "redaction_counts" not in body
+    assert "redaction_counts" not in body["ai_payload"]
+    assert "is_medical_report" not in body["ai_payload"]
+    assert "has_unreadable_regions" not in body["ai_payload"]
+    assert "unreadable_region_count" not in body["ai_payload"]
     assert "retake_reason" not in body["ai_payload"]
     assert "warnings" not in body["ai_payload"]
 
@@ -182,7 +189,7 @@ def test_photo_azure_e2e_crisp_passes_and_blurry_retakes():
     )
     with patch.object(ingest_mod, "settings", configured), patch.object(
         ingest_mod, "run_azure_doc_intel_on_bgr", return_value=(fake_tokens, fake_rows, 2)
-    ):
+    ) as mock_az:
         # 1. Crisp typed photo passes and records ignored handwriting warning
         r_ok = client.post(
             "/reports/extract",
@@ -196,8 +203,9 @@ def test_photo_azure_e2e_crisp_passes_and_blurry_retakes():
         payload_txt = "\n".join(r["text"] for r in b_ok["ai_payload"]["masked_rows"])
         assert "SANDUN" not in payload_txt.upper()
         assert "Hemoglobin" in payload_txt and "14.2" in payload_txt
+        assert mock_az.call_count == 1
 
-        # 2. Blurry photo MUST be rejected for retake (zero biomarkers returned)
+        # 2. Blurry photo MUST short-circuit before Azure and reject for retake (zero biomarkers)
         mod_blur = cv2.GaussianBlur(crisp, (5, 5), 1.6)
         ok2, blur_buf = cv2.imencode(".png", mod_blur)
         assert ok2
@@ -209,6 +217,7 @@ def test_photo_azure_e2e_crisp_passes_and_blurry_retakes():
         b_blur = r_blur.json()
         assert b_blur["quality_decision"] == "retake_required"
         assert b_blur["biomarkers"] == []
+        assert mock_az.call_count == 1
 
 
 def test_password_protected_pdf_unlock():
@@ -248,7 +257,7 @@ def test_unsupported_file_rejected():
 
 
 def test_masker_no_false_positive_on_missing_and_context_extraction():
-    masked, _ = mask_line("11. What is the purpose of handling missing values before model training?")
+    masked = mask_line("11. What is the purpose of handling missing values before model training?")
     assert "missing values" in masked
     assert "<PERSON>" not in masked
 
@@ -280,7 +289,8 @@ def test_preview_non_medical_gate_and_clean_payload():
     assert ext.status_code == 200
     body = ext.json()
     assert body["is_medical_report"] is False
-    assert body["lab_origin"]["lab_name"] is None
+    assert "lab_origin" not in body
+    assert body["test_date"] is None
     assert "retake_reason" not in body["ai_payload"]
     assert "warnings" not in body["ai_payload"]
 
@@ -325,14 +335,16 @@ def test_deduplicate_and_strict_retake_guard_for_photos_vs_digital_pdfs():
 
 
 def test_digital_pdf_recovers_embedded_raster_colored_letterhead_via_azure():
-    banner = np.full((220, 1100, 3), 255, dtype=np.uint8)
-    cv2.putText(banner, "ASIRI LABORATORIES", (40, 85), cv2.FONT_HERSHEY_SIMPLEX, 2.0, (175, 55, 15), 4, cv2.LINE_AA)
+    banner = np.full((180, 520, 3), 255, dtype=np.uint8)
+    cv2.putText(banner, "ASIRI", (25, 110), cv2.FONT_HERSHEY_SIMPLEX, 2.2, (175, 55, 15), 5, cv2.LINE_AA)
     ok, banner_png = cv2.imencode(".png", banner)
     assert ok
 
-    doc = fitz.open()
+    doc = pymupdf.open()
     pg = doc.new_page(width=595, height=842)
-    pg.insert_image(fitz.Rect(20, 15, 575, 130), stream=banner_png.tobytes())
+    # Place native text ABOVE the compact (<25% width) corner wordmark to test universal ink detection
+    pg.insert_text((485, 18), "Page 1 of 1")
+    pg.insert_image(pymupdf.Rect(20, 26, 155, 98), stream=banner_png.tobytes())
     pg.insert_text((45, 220), "Report Date: 05/06/2026")
     pg.insert_text((45, 245), "Patient Name: MR. SANDUN SUDARAKA")
     pg.insert_text((45, 290), "Hemoglobin   14.2   g/dL   13.0 - 17.0")
@@ -361,32 +373,33 @@ def test_digital_pdf_recovers_embedded_raster_colored_letterhead_via_azure():
     body = res.json()
     assert body["quality_decision"] == "accepted"
     assert body["ocr_engine"] == "pymupdf-native+azure"
-    assert "ASIRI" in (body["lab_origin"]["lab_name"] or "").upper()
-    assert body["lab_origin"]["email"] == "prlab@asiri.lk"
+    assert body["test_date"] == "2026-06-05"
     payload_text = "\n".join(r["text"] for r in body["ai_payload"]["masked_rows"])
+    assert "Asiri Laboratories" in payload_text
+    assert "<EMAIL_ADDRESS>" in payload_text and "prlab@asiri.lk" not in payload_text
     assert "Hemoglobin" in payload_text and "14.2" in payload_text
     assert "SANDUN" not in payload_text.upper()
 
 
 def test_asiri_real_world_pii_masking_and_one_sided_ranges():
-    row_ref, _ = mask_line("REFERENCE No. | : | 04 0248 05/06/26")
+    row_ref = mask_line("REFERENCE No. | : | 04 0248 05/06/26")
     assert "0248" not in row_ref and "<PATIENT_ID>" in row_ref
 
-    row_code, _ = mask_line("REPORT DATE & TIME | : | 05/06/2026 19:10 | AHM2300385 / ahm0996")
+    row_code = mask_line("REPORT DATE & TIME | : | 05/06/2026 19:10 | AHM2300385 / ahm0996")
     assert "AHM2300385" not in row_code and "ahm0996" not in row_code
     assert "05/06/2026" in row_code
 
-    row_age_dob, _ = mask_line("SAMPLE DATE & TIME | : | 05/06/2026 16:54 | AGE | : | 23 Y/M | 07/05/2003")
+    row_age_dob = mask_line("SAMPLE DATE & TIME | : | 05/06/2026 16:54 | AGE | : | 23 Y/M | 07/05/2003")
     assert "07/05/2003" not in row_age_dob and "<DOB>" in row_age_dob
     assert "05/06/2026" in row_age_dob
 
-    row_caps, _ = mask_line("MR. SANDUN SUDARAKA .")
+    row_caps = mask_line("MR. SANDUN SUDARAKA .")
     assert "SANDUN" not in row_caps.upper() and "SUDARAKA" not in row_caps.upper()
 
-    row_phone, _ = mask_line("Mobile: +94 77 123 4567")
+    row_phone = mask_line("Mobile: +94 77 123 4567")
     assert "123 4567" not in row_phone and "<PHONE_NUMBER>" in row_phone
 
-    row_bio, _ = mask_line("HbA1c | 6.1 | % | < 5.7 | Vitamin B12 | 420 | pg/mL")
+    row_bio = mask_line("HbA1c | 6.1 | % | < 5.7 | Vitamin B12 | 420 | pg/mL")
     assert "HbA1c" in row_bio and "B12" in row_bio and "6.1" in row_bio
 
     pdf_bytes = _make_dummy_pdf([
@@ -531,17 +544,6 @@ def test_reference_bounds_and_iso_date_helpers():
     assert normalize_report_date_iso("14 Oct 2026") == "2026-10-14"
     assert normalize_report_date_iso("27 Oct 2025") == "2025-10-27"
 
-    origin = _extract_local_lab_origin([
-        "MEDICAL LAB | 34, Hospital Circular Road, Vavuniya.",
-        "Reception: 024 2225571, 075 7641591",
-        "Hot Line: 0714-346774",
-        "57 Years | COLLECTED TIME | : 27 Oct 2025 18:52 PM",
-        "Male | REPORTED TIME | : 27 Oct 2025 19:57 PM",
-    ])
-    assert origin["report_date"] == "27 Oct 2025"
-    assert origin["address"] == "34, Hospital Circular Road, Vavuniya."
-
-
 def test_normalize_biomarker_dict_handles_llm_variants():
     b_high = _normalize_biomarker_dict({
         "name": "Fasting Glucose",
@@ -576,10 +578,7 @@ def test_normalize_biomarker_dict_handles_llm_variants():
 def test_confirm_and_analyze_report_schema_and_cache():
     confirm_payload = {
         "report_hash": "test-hash-analyze-001",
-        "lab_origin": {
-            "lab_name": "Nawaloka",
-            "report_date": "07/10/2025",
-        },
+        "test_date": "07/10/2025",
         "biomarkers": [
             {
                 "name": "Fasting Glucose",
@@ -611,7 +610,7 @@ def test_confirm_and_analyze_report_schema_and_cache():
     assert a1["report_id"] == report_id
     assert a1["cached"] is False
     assert a1["report_type"]
-    assert a1["lab_origin"]["lab_name"] == "Nawaloka"
+    assert a1["test_date"] == "2025-10-07"
     assert len(a1["biomarkers"]) == 2
     details = a1["analysis"]
     assert details["urgency"] == "moderate"
@@ -625,3 +624,148 @@ def test_confirm_and_analyze_report_schema_and_cache():
     assert res_a2.json()["cached"] is True
 
     client.delete(f"/reports/{report_id}")
+
+
+def test_azure_doc_intel_retries_http_429_on_post_and_polling(monkeypatch):
+    monkeypatch.setattr(
+        az_mod,
+        "settings",
+        Settings(
+            azure_doc_intel_endpoint="https://mock.cognitiveservices.azure.com/",
+            azure_doc_intel_key="mock-key",
+        ),
+    )
+    monkeypatch.setattr(az_mod, "_MIN_REQUEST_GAP_S", 0.0)
+    monkeypatch.setattr(az_mod, "_POLL_INTERVAL_S", 0.0)
+    monkeypatch.setattr(az_mod.time, "sleep", lambda _s: None)
+
+    post_calls = 0
+    get_calls = 0
+
+    class FakeClient:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def post(self, _url, **_kwargs):
+            nonlocal post_calls
+            post_calls += 1
+            if post_calls == 1:
+                return httpx.Response(429, headers={"Retry-After": "1"})
+            return httpx.Response(202, headers={"Operation-Location": "https://mock.azure.com/op/1"})
+
+        def get(self, _url, **_kwargs):
+            nonlocal get_calls
+            get_calls += 1
+            if get_calls == 1:
+                return httpx.Response(429, headers={"Retry-After": "1"})
+            if get_calls == 2:
+                return httpx.Response(200, json={"status": "running"})
+            return httpx.Response(
+                200,
+                json={
+                    "status": "succeeded",
+                    "analyzeResult": {
+                        "content": "ASIRI",
+                        "pages": [
+                            {
+                                "pageNumber": 1,
+                                "width": 200,
+                                "height": 100,
+                                "words": [
+                                    {
+                                        "content": "ASIRI",
+                                        "confidence": 0.99,
+                                        "polygon": [10, 10, 80, 10, 80, 30, 10, 30],
+                                    }
+                                ],
+                                "lines": [
+                                    {
+                                        "content": "ASIRI",
+                                        "polygon": [10, 10, 80, 10, 80, 30, 10, 30],
+                                        "spans": [{"offset": 0, "length": 5}],
+                                    }
+                                ],
+                            }
+                        ],
+                    },
+                },
+            )
+
+    monkeypatch.setattr(az_mod.httpx, "Client", FakeClient)
+    dummy_bgr = np.full((100, 200, 3), 255, dtype=np.uint8)
+    tokens, rows, hw = az_mod.run_azure_doc_intel_on_bgr(dummy_bgr)
+    assert post_calls == 2
+    assert get_calls == 3
+    assert [t.text for t in tokens] == ["ASIRI"]
+    assert rows == ["ASIRI"]
+    assert hw == 0
+
+
+def test_small_print_doctor_footer_and_cross_page_doctor_masking():
+    from app.pipeline.rows import build_rows
+
+    # Large normal body tokens (height=24) + tiny stacked 2-line footer (height=8, 10px apart)
+    toks = [
+        OCRToken("HAEMOGLOBIN", 50, 200, 200, 224, 1.0),
+        OCRToken("11.6", 350, 200, 410, 224, 1.0),
+        OCRToken("g/dL", 460, 200, 520, 224, 1.0),
+        OCRToken("DR.", 20, 900, 42, 908, 1.0),
+        OCRToken("CHAMPIKA", 46, 900, 110, 908, 1.0),
+        OCRToken("GAMAGE", 114, 900, 170, 908, 1.0),
+        OCRToken("DR.", 260, 900, 282, 908, 1.0),
+        OCRToken("CARMALITA", 286, 900, 360, 908, 1.0),
+        OCRToken("SENARATH", 364, 900, 430, 908, 1.0),
+        OCRToken("MBBS,", 20, 910, 62, 918, 1.0),
+        OCRToken("D.PATH.M.D", 66, 910, 145, 918, 1.0),
+        OCRToken("MBBS.MD", 260, 910, 320, 918, 1.0),
+    ]
+    rows = build_rows(toks, page=1, page_width=1000, is_digital=True)
+    row_texts = [r.text for r in rows]
+    assert any("DR. CHAMPIKA GAMAGE | DR. CARMALITA SENARATH" in t for t in row_texts)
+    assert any("MBBS, D.PATH.M.D | MBBS.MD" in t for t in row_texts)
+
+    footer_names = (
+        "DR. CHAMPIKA GAMAGE | DR. CARMALITA SENARATH | "
+        "DR. A. A. DEEPIKA PRIYANTHI | DR. N. G. WITHANA PATHIRANA"
+    )
+    masked_names = mask_line(footer_names)
+    for leaked in ("CHAMPIKA", "GAMAGE", "CARMALITA", "SENARATH", "DEEPIKA", "PRIYANTHI", "WITHANA", "PATHIRANA"):
+        assert leaked not in masked_names.upper()
+    assert masked_names.count("<DOCTOR>") == 4
+
+    specialties = "CONSULTANT HAEMATOLOGIST | CONSULTANT HISTOPATHOLOGIST | CONSULTANT CLINICAL MICROBIOLOGIST"
+    masked_specs = mask_line(specialties)
+    assert "<DOCTOR>" not in masked_specs
+    assert "CONSULTANT HAEMATOLOGIST" in masked_specs
+
+    extra_terms, _ = collect_document_pii_and_context([footer_names])
+    assert ("DOCTOR", "GAMAGE") in extra_terms
+    assert ("DOCTOR", "SENARATH") in extra_terms
+    assert "<DOCTOR>" in mask_line("Signed by GAMAGE", extra_pii_terms=extra_terms)
+
+
+def test_duplicate_report_detected_and_not_saved_twice():
+    from app.db import ReportRepository
+
+    r = ReportRepository.__new__(ReportRepository)
+    r._mem = {}
+    r._col = None
+    r._flush_local = lambda: None
+
+    uid = "test-dup-user"
+    h = "abc123hash"
+    assert r.get_by_hash(uid, h) is None
+    assert r.has_hash(uid, h) is False
+
+    saved = r.save(uid, {"filename": "lab.pdf", "report_hash": h})
+    found = r.get_by_hash(uid, h)
+    assert found is not None
+    assert found["id"] == saved["id"]
+    assert r.has_hash(uid, h) is True
+    assert r.has_hash("other-user", h) is False

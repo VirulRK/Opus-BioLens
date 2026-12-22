@@ -5,6 +5,9 @@ class DoctorSharePassModel {
   final String expiryText;
   final String timeRemaining;
   final bool isRevoked;
+  final bool isUntilRevoked;
+  final String? doctorName;
+  final bool requiresFreshOtp;
   final String shortUrl;
   final String otp;
   final List<String> reportTitles;
@@ -16,6 +19,9 @@ class DoctorSharePassModel {
     required this.expiryText,
     required this.timeRemaining,
     this.isRevoked = false,
+    this.isUntilRevoked = false,
+    this.doctorName,
+    this.requiresFreshOtp = false,
     this.shortUrl = 'biolens.lk/dr/BL-84A',
     this.otp = 'BL84-K9X2',
     this.reportTitles = const [
@@ -24,7 +30,9 @@ class DoctorSharePassModel {
     ],
   });
 
-  String get duration => expiryText.replaceFirst('Expires in ', '').trim();
+  String get duration => isUntilRevoked
+      ? 'Until Revoked'
+      : expiryText.replaceFirst('Expires in ', '').trim();
 
   DoctorSharePassModel copyWith({
     String? id,
@@ -33,6 +41,10 @@ class DoctorSharePassModel {
     String? expiryText,
     String? timeRemaining,
     bool? isRevoked,
+    bool? isUntilRevoked,
+    String? doctorName,
+    bool clearDoctorName = false,
+    bool? requiresFreshOtp,
     String? shortUrl,
     String? otp,
     List<String>? reportTitles,
@@ -44,6 +56,9 @@ class DoctorSharePassModel {
       expiryText: expiryText ?? this.expiryText,
       timeRemaining: timeRemaining ?? this.timeRemaining,
       isRevoked: isRevoked ?? this.isRevoked,
+      isUntilRevoked: isUntilRevoked ?? this.isUntilRevoked,
+      doctorName: clearDoctorName ? null : (doctorName ?? this.doctorName),
+      requiresFreshOtp: requiresFreshOtp ?? this.requiresFreshOtp,
       shortUrl: shortUrl ?? this.shortUrl,
       otp: otp ?? this.otp,
       reportTitles: reportTitles ?? this.reportTitles,
@@ -58,6 +73,9 @@ class DoctorSharePassModel {
       expiryText: json['expiryText'] as String? ?? '',
       timeRemaining: json['timeRemaining'] as String? ?? '',
       isRevoked: json['isRevoked'] as bool? ?? false,
+      isUntilRevoked: json['isUntilRevoked'] as bool? ?? false,
+      doctorName: json['doctorName'] as String?,
+      requiresFreshOtp: json['requiresFreshOtp'] as bool? ?? false,
       shortUrl: json['shortUrl'] as String? ?? 'biolens.lk/dr/BL-84A',
       otp: json['otp'] as String? ?? 'BL84-K9X2',
       reportTitles: (json['reportTitles'] as List<dynamic>? ?? const [])
@@ -73,6 +91,9 @@ class DoctorSharePassModel {
     'expiryText': expiryText,
     'timeRemaining': timeRemaining,
     'isRevoked': isRevoked,
+    'isUntilRevoked': isUntilRevoked,
+    'doctorName': doctorName,
+    'requiresFreshOtp': requiresFreshOtp,
     'shortUrl': shortUrl,
     'otp': otp,
     'reportTitles': reportTitles,

@@ -22,6 +22,7 @@ class ReportsRouter {
           settings: settings,
           builder: (_) => ReportDetailScreen(
             report: args.report,
+            allReports: reportsStore.reports,
             onShareWithDoctor: onShareWithDoctor,
             onAskAiWithContext: onAskAiWithContext,
           ),

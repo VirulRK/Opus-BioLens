@@ -1,10 +1,11 @@
 """Provider-agnostic Frontier AI client (mock | gemini | groq | openai | azure_openai).
 
-Receives ONLY Presidio-masked rows (Call #1: structured extraction of unlimited biomarkers + lab origin)
+Receives ONLY Presidio-masked rows (Call #1: structured extraction of unlimited biomarkers + report date)
 or user-confirmed PII-free biomarkers (Call #2: educational medical analysis).
 """
 from __future__ import annotations
 
+from datetime import datetime
 import json
 import re
 from typing import Any
@@ -13,7 +14,7 @@ import httpx
 
 from app.config import settings
 from app.errors import ReportError
-from app.schemas import AIPayload, BiomarkerItem, LabOrigin
+from app.schemas import AIPayload, BiomarkerItem
 
 DISCLAIMER = (
     "This analysis is for general educational purposes only and is not a medical diagnosis. "
@@ -23,7 +24,7 @@ DISCLAIMER = (
 EXTRACTION_SYSTEM_PROMPT = """You are a clinical lab report parser. You receive ONLY Presidio-masked text rows
 from a medical report along with per-row OCR confidence scores.
 Return STRICT JSON with keys:
-- lab_origin: {lab_name, report_date, report_id, contact}
+- report_date: string (report or test date as printed, or null if absent)
 - biomarkers: list of {name, value_raw, value_numeric, operator, unit, reference_range, status, previous_value, row_confidence, needs_review, issues}
 Rules:
 1. Extract ALL biomarkers present (unlimited test types — numeric AND qualitative like Negative, Trace, Reactive, < 0.5, > 90).
@@ -66,21 +67,10 @@ STRICT RULES:
 6. NEVER diagnose any disease or prescribe medication. Always include the exact disclaimer.
 """
 
-_KNOWN_LABS = [
-    "Asiri Laboratories", "Asiri Health", "Asiri Hospital", "Asiri",
-    "Nawaloka Metropolis", "Nawaloka Hospital", "Nawaloka",
-    "Durdans Laboratory", "Durdans Hospital", "Durdans",
-    "Lanka Hospitals Diagnostics", "Lanka Hospitals",
-    "Hemas Laboratories", "Hemas Hospital", "Hemas",
-    "Ninewells", "Suwasewana", "Melsta", "Medihelp",
-]
 _DATE_RE = re.compile(
-    r"(?:report\s*date|collected\s*date|date\s*reported|date)\s*[:\-]?\s*(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}|\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2})",
-    re.IGNORECASE,
-)
-_REPORT_ID_RE = re.compile(r"(?:report\s*(?:id|no\.?)|ref\.?\s*no\.?)\s*[:\-]\s*([A-Za-z0-9\-\/]{4,24})", re.IGNORECASE)
-_LAB_CONTACT_RE = re.compile(
-    r"((?:\+94|0)\s*(?:11|2\d|3\d|4\d|5\d|6\d|7\d|8\d|9\d)[\-\s]?\d{3}[\-\s]?\d{4}(?:-\d+)?(?:\s*/\s*\d{4,10})?)",
+    r"(?:report(?:ed)?\s*(?:date|time)|date\s*reported|printed\s*(?:date|time)|collect(?:ed|ion)\s*(?:date|time)|sample\s*(?:date|time)|test\s*date|date)"
+    r"(?:\s*(?:&|and)\s*time)?(?:\s*[:\-\|]\s*|\s)+"
+    r"(\d{1,2}[\/\-\.\s](?:\d{1,2}|[A-Za-z]{3,9})[\/\-\.\s]\d{2,4}|\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2})",
     re.IGNORECASE,
 )
 _BIOMARKER_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9\s,\.\-\(\)\/&%]{1,46}$")
@@ -98,13 +88,29 @@ _RANGE_RE = re.compile(r"(\d+(?:\.\d+)?)\s*[-–to]+\s*(\d+(?:\.\d+)?)", re.IGNO
 _ONE_SIDED_RANGE_RE = re.compile(r"((?:<=|>=|<|>|≤|≥|up\s*to)\s*\d+(?:\.\d+)?)", re.IGNORECASE)
 _UNIT_RE = re.compile(r"^(?:%|x?\s*10\^?\d\/[A-Za-zµμ]+|[A-Za-zµμ%]+(?:\/[A-Za-zµμ0-9\^\.]+)?)$")
 
+_ASYNC_POOL: dict[str, httpx.AsyncClient | None] = {"client": None}
 
-def _mock_extract(payload: AIPayload) -> tuple[LabOrigin, list[BiomarkerItem]]:
+
+def get_ai_http_client() -> httpx.AsyncClient:
+    """Return a shared connection-pooled httpx.AsyncClient for Frontier LLM calls."""
+    client = _ASYNC_POOL["client"]
+    if client is None or client.is_closed:
+        client = httpx.AsyncClient(timeout=45.0)
+        _ASYNC_POOL["client"] = client
+    return client
+
+
+async def close_ai_http_client() -> None:
+    """Close the shared Frontier LLM AsyncClient on application shutdown."""
+    client = _ASYNC_POOL["client"]
+    _ASYNC_POOL["client"] = None
+    if client is not None and not client.is_closed:
+        await client.aclose()
+
+
+def _mock_extract(payload: AIPayload) -> tuple[str | None, list[BiomarkerItem]]:
     """Local column-aware parser used when AI_PROVIDER=mock (handles pipe-separated columns & dotted test names)."""
-    lab_name = None
     report_date = None
-    report_id = None
-    contact = None
     biomarkers: list[BiomarkerItem] = []
 
     skip_prefixes = (
@@ -118,25 +124,14 @@ def _mock_extract(payload: AIPayload) -> tuple[LabOrigin, list[BiomarkerItem]]:
     for row in payload.masked_rows:
         txt = row.text.strip()
         low = txt.lower()
-        if not lab_name:
-            for lab in _KNOWN_LABS:
-                if lab.lower() in low:
-                    lab_name = lab
-                    break
-        if not report_date and "dob" not in low and "birth" not in low:
-            m = _DATE_RE.search(txt)
-            if m:
-                report_date = m.group(1)
-        if not report_id:
-            m = _REPORT_ID_RE.search(txt)
-            if m:
-                report_id = m.group(1)
-        if not contact and row.row_index < 12:
-            m = _LAB_CONTACT_RE.search(txt)
-            if m:
-                contact = m.group(1).strip()
+        if not report_date and "<dob>" not in low and "dob" not in low and "birth" not in low:
+            m_date = _DATE_RE.search(txt)
+            if m_date:
+                report_date = m_date.group(1).strip()
 
-        if any(low.startswith(p) for p in skip_prefixes) or any(tag in txt for tag in ("<PERSON>", "<LK_NIC>", "<DOB>", "<ADDRESS>", "<DOCTOR>", "<PHONE_NUMBER>")):
+        if any(low.startswith(p) for p in skip_prefixes) or any(
+            tag in txt for tag in ("<PERSON>", "<LK_NIC>", "<DOB>", "<ADDRESS>", "<DOCTOR>", "<PHONE_NUMBER>")
+        ):
             continue
 
         name = None
@@ -153,7 +148,6 @@ def _mock_extract(payload: AIPayload) -> tuple[LabOrigin, list[BiomarkerItem]]:
             if len(cols) >= 2 and _BIOMARKER_NAME_RE.match(cols[0]):
                 cand_name = cols[0].strip(" :|-")
                 if not any(k in cand_name.lower() for k in bad_name_kw):
-                    # Scan remaining columns for value, unit, range, previous value
                     for col in cols[1:]:
                         rng = _RANGE_RE.search(col)
                         if rng and not ref_range:
@@ -165,7 +159,6 @@ def _mock_extract(payload: AIPayload) -> tuple[LabOrigin, list[BiomarkerItem]]:
                                 ref_range = one_rng.group(1).strip()
                                 continue
                         if not val_str:
-                            # Column may be "13.5 g/dL" or "13.5" or "< 0.5 mg/L"
                             mv = _VAL_TOKEN_RE.match(col)
                             if mv:
                                 op = mv.group("op")
@@ -225,7 +218,6 @@ def _mock_extract(payload: AIPayload) -> tuple[LabOrigin, list[BiomarkerItem]]:
                         one_rng = _ONE_SIDED_RANGE_RE.search(rest)
                         if one_rng:
                             ref_range = one_rng.group(1).strip()
-                    # Check for previous numeric value strictly BEFORE the reference range
                     rng_match = rng or one_rng
                     if not prev_val and rest:
                         pre_rng = rest[: rng_match.start()] if rng_match else rest
@@ -245,13 +237,9 @@ def _mock_extract(payload: AIPayload) -> tuple[LabOrigin, list[BiomarkerItem]]:
         except ValueError:
             pass
 
+        # Numeric range comparisons (both 2-sided and 1-sided) are resolved uniformly in extract_with_ai()
         status = "unknown"
-        if ref_range and val_num is not None:
-            rm = _RANGE_RE.search(ref_range)
-            if rm:
-                lo, hi = float(rm.group(1)), float(rm.group(2))
-                status = "low" if val_num < lo else "high" if val_num > hi else "normal"
-        elif explicit_flag:
+        if explicit_flag and not ref_range:
             fl = explicit_flag.strip().lower()
             if fl in {"h", "high"}:
                 status = "high"
@@ -284,13 +272,13 @@ def _mock_extract(payload: AIPayload) -> tuple[LabOrigin, list[BiomarkerItem]]:
             )
         )
 
-    return LabOrigin(lab_name=lab_name, report_date=report_date, report_id=report_id, contact=contact), biomarkers
+    return report_date, biomarkers
 
 
 def _mock_analyze(
     report_id: str,
     biomarkers: list[BiomarkerItem],
-    lab_origin: dict[str, Any] | None = None,
+    test_date: str | None = None,
 ) -> dict[str, Any]:
     abnormal = [b for b in biomarkers if b.status in {"low", "high", "abnormal"}]
     out_of_range = [
@@ -318,7 +306,7 @@ def _mock_analyze(
         "report_id": report_id,
         "provider": "mock",
         "report_type": "Laboratory Diagnostic Panel",
-        "lab_origin": lab_origin or {},
+        "test_date": test_date,
         "biomarkers": [b.model_dump() for b in biomarkers],
         "analysis": {
             "summary": summary,
@@ -356,78 +344,78 @@ async def _call_frontier_json(system_prompt: str, user_payload: dict[str, Any]) 
         raise ReportError("ai_key_missing", f"AI_API_KEY is required for provider '{provider}'.", 500)
 
     content_str = json.dumps(user_payload, ensure_ascii=False)
+    client = get_ai_http_client()
 
-    async with httpx.AsyncClient(timeout=45.0) as client:
-        if provider == "gemini":
-            model = settings.ai_model or "gemini-2.5-flash"
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-            body = {
-                "system_instruction": {"parts": [{"text": system_prompt}]},
-                "contents": [{"role": "user", "parts": [{"text": content_str}]}],
-                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
-            }
-            resp = await client.post(url, headers={"x-goog-api-key": api_key}, json=body)
-            resp.raise_for_status()
-            text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-            return _parse_json_response(text)
+    if provider == "gemini":
+        model = settings.ai_model or "gemini-2.5-flash"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        body = {
+            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": content_str}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+        }
+        resp = await client.post(url, headers={"x-goog-api-key": api_key}, json=body)
+        resp.raise_for_status()
+        text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        return _parse_json_response(text)
 
-        if provider == "groq":
-            model = settings.ai_model or "openai/gpt-oss-120b"
-            resp = await client.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
-                    "model": model,
-                    "response_format": {"type": "json_object"},
-                    "temperature": 0.2,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": content_str},
-                    ],
-                },
-            )
-            resp.raise_for_status()
-            return _parse_json_response(resp.json()["choices"][0]["message"]["content"])
+    if provider == "groq":
+        model = settings.ai_model or "openai/gpt-oss-120b"
+        resp = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "model": model,
+                "response_format": {"type": "json_object"},
+                "temperature": 0.2,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": content_str},
+                ],
+            },
+        )
+        resp.raise_for_status()
+        return _parse_json_response(resp.json()["choices"][0]["message"]["content"])
 
-        if provider == "openai":
-            model = settings.ai_model or "gpt-4o-mini"
-            resp = await client.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
-                    "model": model,
-                    "response_format": {"type": "json_object"},
-                    "temperature": 0.2,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": content_str},
-                    ],
-                },
-            )
-            resp.raise_for_status()
-            return _parse_json_response(resp.json()["choices"][0]["message"]["content"])
+    if provider == "openai":
+        model = settings.ai_model or "gpt-4o-mini"
+        resp = await client.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "model": model,
+                "response_format": {"type": "json_object"},
+                "temperature": 0.2,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": content_str},
+                ],
+            },
+        )
+        resp.raise_for_status()
+        return _parse_json_response(resp.json()["choices"][0]["message"]["content"])
 
-        if provider == "azure_openai":
-            if not settings.azure_openai_endpoint or not settings.ai_model:
-                raise ReportError("azure_ai_misconfigured", "Set AZURE_OPENAI_ENDPOINT and AI_MODEL deployment name.", 500)
-            url = (
-                f"{settings.azure_openai_endpoint.rstrip('/')}/openai/deployments/{settings.ai_model}"
-                f"/chat/completions?api-version={settings.azure_openai_api_version}"
-            )
-            resp = await client.post(
-                url,
-                headers={"api-key": api_key},
-                json={
-                    "response_format": {"type": "json_object"},
-                    "temperature": 0.2,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": content_str},
-                    ],
-                },
-            )
-            resp.raise_for_status()
-            return _parse_json_response(resp.json()["choices"][0]["message"]["content"])
+    if provider == "azure_openai":
+        if not settings.azure_openai_endpoint or not settings.ai_model:
+            raise ReportError("azure_ai_misconfigured", "Set AZURE_OPENAI_ENDPOINT and AI_MODEL deployment name.", 500)
+        url = (
+            f"{settings.azure_openai_endpoint.rstrip('/')}/openai/deployments/{settings.ai_model}"
+            f"/chat/completions?api-version={settings.azure_openai_api_version}"
+        )
+        resp = await client.post(
+            url,
+            headers={"api-key": api_key},
+            json={
+                "response_format": {"type": "json_object"},
+                "temperature": 0.2,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": content_str},
+                ],
+            },
+        )
+        resp.raise_for_status()
+        return _parse_json_response(resp.json()["choices"][0]["message"]["content"])
 
     raise ReportError("unsupported_ai_provider", f"Unsupported AI_PROVIDER: {provider}", 500)
 
@@ -453,7 +441,6 @@ def normalize_report_date_iso(raw_date: str | None) -> str | None:
     """Normalize Sri Lankan DD/MM/YYYY, DD-MMM-YYYY, or YYYY-MM-DD strings into strict ISO YYYY-MM-DD."""
     if not raw_date:
         return None
-    from datetime import datetime
 
     clean = re.sub(r"\s+", " ", raw_date.strip())
     for fmt in (
@@ -541,18 +528,15 @@ def _normalize_biomarker_dict(raw: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-async def extract_with_ai(payload: AIPayload) -> tuple[LabOrigin, list[BiomarkerItem]]:
-    """Call #1: Parse Presidio-masked rows into LabOrigin + unlimited BiomarkerItems."""
+async def extract_with_ai(payload: AIPayload) -> tuple[str | None, list[BiomarkerItem]]:
+    """Call #1: Parse Presidio-masked rows into normalized ISO test_date + unlimited BiomarkerItems."""
     if settings.ai_provider == "mock" or not settings.ai_api_key:
-        origin, items = _mock_extract(payload)
+        raw_date, items = _mock_extract(payload)
     else:
         raw = await _call_frontier_json(EXTRACTION_SYSTEM_PROMPT, payload.model_dump())
-        raw_origin = raw.get("lab_origin") if isinstance(raw.get("lab_origin"), dict) else {}
-        clean_origin = {
-            k: _to_optional_str(raw_origin.get(k))
-            for k in ("lab_name", "report_date", "test_date_iso", "report_id", "address", "email", "contact")
-        }
-        origin = LabOrigin(**clean_origin)
+        raw_date = raw.get("report_date")
+        if not raw_date and isinstance(raw.get("lab_origin"), dict):
+            raw_date = raw["lab_origin"].get("report_date")
         items = []
         for b in raw.get("biomarkers") or []:
             if not isinstance(b, dict):
@@ -561,8 +545,7 @@ async def extract_with_ai(payload: AIPayload) -> tuple[LabOrigin, list[Biomarker
             if cleaned:
                 items.append(BiomarkerItem(**cleaned))
 
-    if not origin.test_date_iso and origin.report_date:
-        origin.test_date_iso = normalize_report_date_iso(origin.report_date)
+    test_date_iso = normalize_report_date_iso(str(raw_date)) if raw_date else None
 
     for item in items:
         if item.ref_min is None and item.ref_max is None and item.reference_range:
@@ -577,18 +560,18 @@ async def extract_with_ai(payload: AIPayload) -> tuple[LabOrigin, list[Biomarker
             elif item.ref_min is not None or item.ref_max is not None:
                 item.status = "normal"
 
-    return origin, items
+    return test_date_iso, items
 
 
 async def analyze_with_ai(
     report_id: str,
     biomarkers: list[BiomarkerItem],
     patient_context: dict[str, str | None],
-    lab_origin: dict[str, Any] | None = None,
+    test_date: str | None = None,
 ) -> dict[str, Any]:
     """Call #2: Educational medical analysis on strictly confirmed, PII-free biomarkers."""
     if settings.ai_provider == "mock" or not settings.ai_api_key:
-        return _mock_analyze(report_id, biomarkers, lab_origin)
+        return _mock_analyze(report_id, biomarkers, test_date)
 
     clean_input = {
         "patient_context": {
@@ -640,7 +623,7 @@ async def analyze_with_ai(
         "report_id": report_id,
         "provider": settings.ai_provider,
         "report_type": str(raw.get("report_type") or "Laboratory Diagnostic Panel"),
-        "lab_origin": lab_origin or {},
+        "test_date": test_date,
         "biomarkers": [b.model_dump() for b in biomarkers],
         "analysis": {
             "summary": str(analysis_block.get("summary") or ""),

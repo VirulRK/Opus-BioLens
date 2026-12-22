@@ -72,7 +72,12 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (pickerCtx) => Container(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          20,
+          24,
+          MediaQuery.viewPaddingOf(pickerCtx).bottom + 24,
+        ),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -248,7 +253,12 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: BioLensShapes.subtleGreenHalo,
       ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        MediaQuery.viewPaddingOf(context).bottom + 24,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -405,24 +415,27 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
             color: BioLensColors.mint,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.person_outline_rounded,
-                size: 16,
-                color: BioLensColors.forest,
-              ),
-              SizedBox(width: 6),
-              Text(
-                "Primary Health Profile",
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+          child: const FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.person_outline_rounded,
+                  size: 16,
                   color: BioLensColors.forest,
                 ),
-              ),
-            ],
+                SizedBox(width: 6),
+                Text(
+                  "Primary Health Profile",
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: BioLensColors.forest,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -464,16 +477,23 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
               child: ElevatedButton.icon(
                 onPressed: () => setState(() => _isEditing = true),
                 icon: const Icon(Icons.edit_note_rounded, size: 18),
-                label: const Text(
-                  "Edit Profile",
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                label: const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    "Edit Profile",
+                    maxLines: 1,
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: BioLensColors.forest,
                   foregroundColor: Colors.white,
                   shape:
                       BioLensShapes.superellipse(radius: 18) as OutlinedBorder,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 12,
+                  ),
                   elevation: 0,
                 ),
               ),
@@ -483,9 +503,13 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
               child: OutlinedButton.icon(
                 onPressed: _openAvatarPicker,
                 icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: const Text(
-                  "Avatar",
-                  style: TextStyle(fontWeight: FontWeight.w800),
+                label: const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    "Avatar",
+                    maxLines: 1,
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: BioLensColors.forest,
@@ -496,7 +520,10 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 12,
+                  ),
                 ),
               ),
             ),
@@ -844,22 +871,29 @@ class _ProfileDetailModalSheetState extends State<ProfileDetailModalSheet> {
         children: [
           Icon(icon, size: 22, color: BioLensColors.forest),
           const SizedBox(height: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: BioLensColors.textSecondary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 13,
+                color: BioLensColors.textSecondary,
+              ),
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: BioLensColors.textPrimary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: BioLensColors.textPrimary,
+              ),
             ),
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:biolens/core/navigation/app_router.dart';
 import 'package:biolens/core/state/app_state.dart';
+import 'package:biolens/core/theme/biolens_responsive.dart';
 import 'package:biolens/core/theme/biolens_theme.dart';
 import 'package:biolens/features/auth/screens/login_screen.dart';
 import 'package:biolens/features/auth/screens/onboarding_screen.dart';
@@ -27,6 +28,15 @@ class _BioLensAppState extends State<BioLensApp> {
       title: 'BioLens',
       debugShowCheckedModeBanner: false,
       theme: BioLensTheme.lightTheme,
+      builder: (context, child) {
+        final mediaQuery = MediaQuery.of(context);
+        return MediaQuery(
+          data: mediaQuery.copyWith(
+            textScaler: BioLensResponsive.clampedTextScaler(context),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       onGenerateRoute: (settings) =>
           AppRouter.onGenerateRoute(settings, _appState),
       home: _hasCompletedOnboarding

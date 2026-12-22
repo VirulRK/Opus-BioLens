@@ -362,7 +362,10 @@ class FamilyTab extends StatelessWidget {
                 20,
                 16,
                 20,
-                mediaQuery.viewInsets.bottom + 20,
+                (mediaQuery.viewInsets.bottom > 0
+                        ? mediaQuery.viewInsets.bottom
+                        : mediaQuery.viewPadding.bottom) +
+                    20,
               ),
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -881,25 +884,28 @@ class FamilyTab extends StatelessWidget {
                 backgroundColor: BioLensColors.forest,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 12,
                   vertical: 10,
                 ),
                 shape: BioLensShapes.superellipse(radius: 16) as OutlinedBorder,
                 elevation: 0,
               ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Switch",
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
+              child: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Switch",
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_rounded, size: 15),
-                ],
+                    SizedBox(width: 4),
+                    Icon(Icons.arrow_forward_rounded, size: 15),
+                  ],
+                ),
               ),
             ),
         ],
@@ -1465,7 +1471,10 @@ class FamilyTab extends StatelessWidget {
                 24,
                 18,
                 24,
-                mediaQuery.viewInsets.bottom + 24,
+                (mediaQuery.viewInsets.bottom > 0
+                        ? mediaQuery.viewInsets.bottom
+                        : mediaQuery.viewPadding.bottom) +
+                    24,
               ),
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -2244,9 +2253,9 @@ class FamilyTab extends StatelessWidget {
                               physics: const BouncingScrollPhysics(),
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               itemCount: searchResults.length,
-                              separatorBuilder: (ctx, index) => Divider(
+                              separatorBuilder: (ctx, index) => const Divider(
                                 height: 1,
-                                color: Colors.grey.withValues(alpha: 0.15),
+                                color: BioLensColors.border,
                               ),
                               itemBuilder: (ctx, index) {
                                 final user = searchResults[index];
@@ -2589,7 +2598,9 @@ class FamilyTab extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Row(
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
                         children: [
                           ChoiceChip(
                             avatar: Icon(
@@ -2608,7 +2619,6 @@ class FamilyTab extends StatelessWidget {
                               radius: 12,
                             ) as OutlinedBorder,
                           ),
-                          const SizedBox(width: 10),
                           ChoiceChip(
                             avatar: Icon(
                               Icons.visibility_outlined,

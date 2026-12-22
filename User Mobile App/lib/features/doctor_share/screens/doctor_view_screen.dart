@@ -429,26 +429,13 @@ class DoctorViewScreen extends StatelessWidget {
           const SizedBox(height: 18),
 
           // Verified Biomarkers Subheading
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "Extracted Biomarkers (${report.biomarkers.length})",
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: BioLensColors.forest,
-                ),
-              ),
-              const Text(
-                "Verified Value / Reference Range",
-                style: TextStyle(
-                  fontSize: 12,
-                  color: BioLensColors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          Text(
+            "Extracted Biomarkers (${report.biomarkers.length})",
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: BioLensColors.forest,
+            ),
           ),
           const SizedBox(height: 10),
 
@@ -487,6 +474,7 @@ class DoctorViewScreen extends StatelessWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Text(
@@ -498,27 +486,31 @@ class DoctorViewScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              RichText(
-                text: TextSpan(
-                  style: const TextStyle(fontSize: 14),
-                  children: [
-                    TextSpan(
-                      text: "${biomarker.value} ${biomarker.unit} ",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        color: biomarker.isHigh
-                            ? BioLensColors.danger
-                            : BioLensColors.forest,
+              const SizedBox(width: 8),
+              Flexible(
+                child: RichText(
+                  textAlign: TextAlign.end,
+                  text: TextSpan(
+                    style: const TextStyle(fontSize: 14),
+                    children: [
+                      TextSpan(
+                        text: "${biomarker.value} ${biomarker.unit} ",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          color: biomarker.isHigh
+                              ? BioLensColors.danger
+                              : BioLensColors.forest,
+                        ),
                       ),
-                    ),
-                    TextSpan(
-                      text: "(Ref: ${biomarker.refIntervalText})",
-                      style: const TextStyle(
-                        color: BioLensColors.textMuted,
-                        fontSize: 12.5,
+                      TextSpan(
+                        text: "(Ref: ${biomarker.refIntervalText})",
+                        style: const TextStyle(
+                          color: BioLensColors.textMuted,
+                          fontSize: 12.5,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

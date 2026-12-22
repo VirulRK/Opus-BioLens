@@ -201,7 +201,6 @@
     background: transparent; border: none; padding: 6px 12px;
     border-radius: 7px; color: var(--muted); font-size: 12.5px; font-weight: 500;
   }
-  .method-btn { font-weight: 700 !important; }
   .tab.active, .seg-btn.active {
     background: var(--panel-2); color: var(--text);
     box-shadow: 0 1px 6px rgba(0,0,0,0.4);
@@ -258,33 +257,6 @@
   tbody tr.clickable:hover { background: rgba(99,102,241,0.11); }
   .not-lab-cell { color: #fca5a5; font-size: 12px; font-weight: 600; }
 
-  /* Spacious Ownership & Lab Details layout */
-  .detail-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    max-width: 680px;
-  }
-  .detail-hero {
-    background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(18,23,37,0.95));
-    border: 1px solid rgba(99,102,241,0.28);
-    border-radius: 13px;
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .detail-hero .info-val {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.35;
-  }
-  .detail-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
   .info-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -294,7 +266,6 @@
     flex-direction: column;
     gap: 7px;
   }
-  .info-card.span-2 { grid-column: 1 / -1; }
   .info-label {
     font-size: 11px;
     text-transform: uppercase;
@@ -394,7 +365,6 @@
     padding: 6px 2px; user-select: none;
   }
   details.ai-raw pre { margin-top: 8px; max-height: 360px; }
-
   .spacer { flex: 1; }
   .bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
 
@@ -430,7 +400,6 @@
     header { padding: 10px 12px; gap: 8px; }
     .toolbar { padding: 9px 12px; }
     .file-name { max-width: 140px; }
-    .detail-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -469,7 +438,6 @@
       <div class="tabs">
         <button class="tab active" data-tab="payload">AI Payload</button>
         <button class="tab" data-tab="analysis">AI Analysis</button>
-        <button class="tab" data-tab="lab">Lab Details</button>
         <button class="tab" data-tab="saved">Saved</button>
       </div>
     </div>
@@ -492,8 +460,6 @@
               <button class="seg-btn active" id="viewAnonBtn">Anonymized</button>
               <button class="seg-btn" id="viewOrigBtn">Original</button>
             </div>
-            <span class="spacer"></span>
-            <div id="piiBadges" style="display:flex;gap:6px;flex-wrap:wrap"></div>
           </div>
         </div>
         <div class="tab-scroll">
@@ -517,13 +483,6 @@
           <div id="analysisBody"></div>
         </div>
       </div>
-
-      <div id="tab-lab" class="tab-pane" style="display:none">
-        <div class="tab-scroll">
-          <div id="labCards"></div>
-        </div>
-      </div>
-
       <div id="tab-saved" class="tab-pane" style="display:none">
         <div class="tab-scroll">
           <div class="bar">
@@ -533,7 +492,7 @@
             <button id="deleteAllBtn" class="danger" disabled>Delete All</button>
           </div>
           <table>
-            <thead><tr><th>Document</th><th>Report Date</th><th>Lab</th><th></th></tr></thead>
+            <thead><tr><th>Document</th><th>Report Date</th><th></th></tr></thead>
             <tbody id="savedBody"></tbody>
           </table>
         </div>
@@ -591,6 +550,10 @@ function getCleanPayload(data) {
   const copy = { ...data.ai_payload };
   delete copy.retake_reason;
   delete copy.warnings;
+  delete copy.redaction_counts;
+  delete copy.is_medical_report;
+  delete copy.has_unreadable_regions;
+  delete copy.unreadable_region_count;
   return copy;
 }
 
@@ -610,9 +573,7 @@ function clearRightPane() {
   $("payloadPre").textContent = "{}";
   $("emptySearch").style.display = "none";
   $("origView").innerHTML = "";
-  $("piiBadges").innerHTML = "";
   $("searchCount").style.display = "none";
-  $("labCards").innerHTML = "";
   $("copyBtn").disabled = true;
   $("dlBtn").disabled = true;
   $("analyzeBtn").disabled = true;
@@ -632,11 +593,9 @@ function clearResults() {
   $("pageCountLabel").textContent = "0 Pages";
 }
 
-
-
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  ["payload","analysis","lab","saved"].forEach(t => $("tab-" + t).style.display = t === name ? "flex" : "none");
+  ["payload","analysis","saved"].forEach(t => $("tab-" + t).style.display = t === name ? "flex" : "none");
   if (name === "saved") loadSaved();
   if (name === "analysis") renderAnalysisPanel();
 }
@@ -795,7 +754,8 @@ async function uploadSingleFile(file, signal) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const fd = new FormData();
     fd.append("file", file);
-    fd.append("include_previews", "true");
+    fd.append("include_previews", (previewPages && previewPages.length) ? "false" : "true");
+    fd.append("include_dev_details", "true");
     fd.append("auto_save", "true");
     if (password) fd.append("pdf_password", password);
 
@@ -876,21 +836,17 @@ async function loadSaved() {
   $("savedStatus").innerHTML = `<span class="pill accent">${list.length} Saved</span>`;
   $("deleteAllBtn").disabled = list.length === 0;
   if (!list.length) {
-    $("savedBody").innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:24px">-</td></tr>`;
+    $("savedBody").innerHTML = `<tr><td colspan="3" style="color:var(--muted);text-align:center;padding:24px">-</td></tr>`;
     return;
   }
   $("savedBody").innerHTML = list.map(r => {
     const isMed = r.is_medical_report !== false;
     const dateCell = isMed
-      ? escapeHtml(r.lab_origin?.report_date || r.test_date || "-")
-      : `<span class="not-lab-cell">Not a lab report</span>`;
-    const labCell = isMed
-      ? escapeHtml(r.lab_origin?.lab_name || "-")
+      ? escapeHtml(r.test_date || "-")
       : `<span class="not-lab-cell">Not a lab report</span>`;
     return `<tr class="clickable" onclick="openSaved('${r.id}')">` +
       `<td>${escapeHtml(r.filename || r.id.slice(0,8))}</td>` +
       `<td>${dateCell}</td>` +
-      `<td>${labCell}</td>` +
       `<td><button class="danger" onclick="event.stopPropagation();deleteSaved('${r.id}')">Delete</button></td></tr>`;
   }).join("");
 }
@@ -950,6 +906,15 @@ function renderPayload() {
     $("emptySearch").style.display = "none";
     $("payloadPre").textContent = "{}";
     $("origView").innerHTML = "";
+    $("searchCount").style.display = "none";
+    return;
+  }
+
+  if (lastData.is_medical_report === false) {
+    $("payloadPre").style.display = "none";
+    $("origView").style.display = "none";
+    $("emptySearch").style.display = "block";
+    $("emptySearch").innerHTML = `Not a medical report — JSON payload was not generated.`;
     $("searchCount").style.display = "none";
     return;
   }
@@ -1075,7 +1040,14 @@ function renderPagesVertically() {
       const showG = $("chkGreen").checked, showY = $("chkYellow").checked;
       const showPink = $("chkPink").checked;
 
+      const lowConfKeys = new Set(
+        (p.problem_regions || [])
+          .filter(r => r.reason === "low_confidence_region")
+          .map(r => r.bbox.join(","))
+      );
+
       for (const t of p.tokens) {
+        if (lowConfKeys.has(t.bbox.join(","))) continue;
         const isHigh = t.level === "high";
         if (isHigh && !showG) continue;
         if (!isHigh && !showY) continue;
@@ -1109,7 +1081,8 @@ function renderPagesVertically() {
 
     pageDrawers.push(draw);
     img.onload = () => requestAnimationFrame(draw);
-    img.src = p.preview_data_url || "";
+    const fallbackPreview = (previewPages && previewPages.find(pp => pp.page === p.page)?.preview_data_url) || "";
+    img.src = p.preview_data_url || fallbackPreview;
     const ro = new ResizeObserver(draw);
     ro.observe(img);
     pageObservers.push(ro);
@@ -1122,7 +1095,7 @@ function renderPagesVertically() {
       for (const r of p.problem_regions) {
         const [x0, y0, x1, y1] = r.bbox;
         if (ox >= x0 && ox <= x1 && oy >= y0 && oy <= y1) {
-          const prefix = r.reason === "unrecognized_text_region" ? "Skipped Ink" : "Quality Tile";
+          const prefix = r.reason === "low_confidence_region" ? "Low Confidence" : "Quality Tile";
           tip.textContent = `${prefix} · ${r.reason}${r.score !== null ? ` (${r.score})` : ""}`;
           tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px"; tip.style.display = "block";
           return;
@@ -1142,66 +1115,39 @@ function renderPagesVertically() {
   }
 }
 
-function renderCard(label, val, span2 = false) {
-  const empty = !val || val === "-";
-  return `<div class="info-card${span2 ? " span-2" : ""}">` +
-    `<span class="info-label">${escapeHtml(label)}</span>` +
-    `<span class="info-val${empty ? " muted" : ""}">${escapeHtml(empty ? "-" : val)}</span>` +
-    `</div>`;
-}
-
 function renderAll() {
   const d = lastData;
   const serverMs = d.timings_ms?.total_ms || ((d.timings_ms?.local_total_ms || 0) + (d.timings_ms?.ai_extract_ms || 0));
   const totalMs = lastElapsedMs != null ? lastElapsedMs : serverMs;
-  const unreadableCount = d.ai_payload.unreadable_region_count || 0;
   const isMedical = d.is_medical_report !== false;
+  const unreadableCount = (d.pages || []).reduce((acc, p) => acc + (p.problem_regions || []).length, 0);
 
-  const nonMedPill = !isMedical
-    ? `<span class="pill err">Not a medical report</span>`
-    : "";
-  const isRetake = d.quality_decision === "retake_required" || unreadableCount > 0;
-  const retakePill = isRetake
-    ? `<span class="pill warn">${escapeHtml(d.retake_reason || "Retake required")}</span>`
-    : "";
-  const engineLabel = d.ocr_engine || "azure-doc-intel";
+  const pills = [
+    `<span class="pill cyan">${escapeHtml(d.ocr_engine || "azure-doc-intel")}</span>`,
+    `<span class="pill">${fmtDuration(totalMs)}</span>`,
+  ];
 
-  $("statusBar").innerHTML =
-    `<span class="pill cyan">${escapeHtml(engineLabel)}</span>` +
-    `<span class="pill">${fmtDuration(totalMs)}</span>` +
-    (unreadableCount ? `<span class="pill pink">${unreadableCount} unreadable</span>` : `<span class="pill ok">0 unreadable</span>`) +
-    nonMedPill +
-    retakePill;
-
-  const redEntries = Object.entries(d.redaction_counts || {});
-  $("piiBadges").innerHTML = redEntries.length
-    ? redEntries.map(([k,v]) => `<span class="pill ok">${escapeHtml(k)}: ${v}</span>`).join("")
-    : `<span class="pill">0 redacted</span>`;
-  updatePayloadView();
-
-  if (!isMedical) {
-    $("labCards").innerHTML =
-      `<div class="blocked-notice"><h4>Not a Lab Report</h4>` +
-      `<p>Lab details are blocked because the uploaded document was not recognized as a medical report.</p></div>`;
+  if (isMedical) {
+    pills.push(
+      unreadableCount
+        ? `<span class="pill pink">${unreadableCount} unreadable</span>`
+        : `<span class="pill ok">0 unreadable</span>`
+    );
+    if (d.quality_decision === "retake_required" || unreadableCount > 0) {
+      pills.push(`<span class="pill warn">${escapeHtml(d.retake_reason || "Retake required")}</span>`);
+    }
   } else {
-    const lab = d.lab_origin || {};
-    $("labCards").innerHTML =
-      `<div class="detail-wrap">` +
-        `<div class="detail-hero">` +
-          `<span class="info-label">Laboratory / Hospital</span>` +
-          `<span class="info-val${!lab.lab_name ? " muted" : ""}">${escapeHtml(lab.lab_name || "-")}</span>` +
-        `</div>` +
-        `<div class="detail-grid">` +
-          renderCard("Report Date", lab.report_date) +
-          renderCard("Lab Email", lab.email) +
-          renderCard("Lab Address", lab.address, true) +
-          renderCard("Lab Contact", lab.contact, true) +
-        `</div>` +
-      `</div>`;
+    pills.push(`<span class="pill err">Not a medical report</span>`);
   }
 
-  $("copyBtn").disabled = false;
-  $("dlBtn").disabled = false;
+  if (d.duplicate_detected) {
+    pills.push(`<span class="pill warn">Duplicate report · already saved</span>`);
+  }
+
+  $("statusBar").innerHTML = pills.join("");
+  updatePayloadView();
+  $("copyBtn").disabled = !isMedical;
+  $("dlBtn").disabled = !isMedical;
   const canAnalyze = isMedical && d.quality_decision !== "retake_required" && (d.biomarkers || []).length > 0;
   $("analyzeBtn").disabled = !canAnalyze || isAnalyzing;
   $("runAnalysisTabBtn").disabled = !canAnalyze || isAnalyzing;
@@ -1399,7 +1345,7 @@ window.runAiAnalysis = async (forceRefresh = false) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           report_hash: lastData.report_hash,
-          lab_origin: lastData.lab_origin || {},
+          test_date: lastData.test_date || null,
           biomarkers: lastData.biomarkers || [],
           patient_context: {},
         }),
