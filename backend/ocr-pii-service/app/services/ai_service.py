@@ -1,4 +1,4 @@
-"""Provider-agnostic Frontier AI client (mock | gemini | openai | azure_openai).
+"""Provider-agnostic Frontier AI client (mock | gemini | groq | openai | azure_openai).
 
 Receives ONLY Presidio-masked rows (Call #1: structured extraction of unlimited biomarkers + report date)
 or user-confirmed PII-free biomarkers (Call #2: educational medical analysis).
@@ -34,14 +34,37 @@ Rules:
 5. Ignore handwritten doctor notes, signatures, margin scribbles, or isolated garbled OCR fragments that do not belong to the printed laboratory results table.
 """
 
-ANALYSIS_SYSTEM_PROMPT = """You are a medical education assistant. You receive ONLY confirmed, anonymized
-biomarker results (no patient PII). Return STRICT JSON with keys:
-- summary (string)
-- biomarker_explanations (list of {name, value, status, explanation})
-- abnormal_highlights (list of strings)
-- cross_biomarker_patterns (list of strings)
-- questions_for_doctor (list of strings)
-Never diagnose diseases. Always frame insights as educational and encourage consulting a doctor.
+ANALYSIS_SYSTEM_PROMPT = """You are a patient-friendly medical education assistant for BioLens in Sri Lanka.
+You receive ONLY confirmed, anonymized biomarker results (no patient PII).
+Return STRICT JSON matching this exact structure:
+{
+  "report_type": "string (e.g. 'Comprehensive Metabolic & Lipid Panel', 'Full Blood Count (FBC)')",
+  "analysis": {
+    "summary": "string (plain-English overview of overall results)",
+    "urgency": "low | moderate | high",
+    "out_of_range_explanations": [
+      {
+        "name": "string",
+        "value": "string (exact value + unit, e.g. '115 mg/dL')",
+        "reference_range": "string (exact range + unit, e.g. '70 - 99 mg/dL')",
+        "status": "high | low | abnormal",
+        "explanation": "string (clear, calm educational explanation)"
+      }
+    ],
+    "personalized_suggestions": [
+      "string (culturally relevant Sri Lankan dietary & lifestyle tips tailored to the markers)"
+    ],
+    "disclaimer": "This analysis is for general educational purposes only and is not a medical diagnosis. Please discuss your results with a qualified healthcare professional."
+  }
+}
+
+STRICT RULES:
+1. Detect and set `report_type` accurately based on the panel of biomarkers provided.
+2. ONLY use exact biomarker names, values, units, and reference ranges provided in the input JSON. Never invent or guess missing numbers.
+3. In `out_of_range_explanations`, include ONLY biomarkers whose status is high, low, or abnormal. Do NOT include normal biomarkers. If all markers are normal, return an empty list [].
+4. Set `urgency` to "low" if all markers are normal, "moderate" if there are mild/moderate out-of-range markers worth monitoring, or "high" if any value is critically abnormal.
+5. In `personalized_suggestions`, give practical Sri Lankan meal and lifestyle tips relevant to the results (e.g., swapping refined white rice for red nadu rice or kurakkan, reducing deep-fried short eats or thick coconut gravies when glucose/lipids are elevated, staying hydrated, and 30 minutes of brisk walking).
+6. NEVER diagnose any disease or prescribe medication. Always include the exact disclaimer.
 """
 
 _DATE_RE = re.compile(
@@ -252,40 +275,50 @@ def _mock_extract(payload: AIPayload) -> tuple[str | None, list[BiomarkerItem]]:
     return report_date, biomarkers
 
 
-def _mock_analyze(report_id: str, biomarkers: list[BiomarkerItem]) -> dict[str, Any]:
+def _mock_analyze(
+    report_id: str,
+    biomarkers: list[BiomarkerItem],
+    test_date: str | None = None,
+) -> dict[str, Any]:
     abnormal = [b for b in biomarkers if b.status in {"low", "high", "abnormal"}]
-    explanations = [
+    out_of_range = [
         {
             "name": b.name,
             "value": f"{b.value_raw} {b.unit or ''}".strip(),
+            "reference_range": f"{b.reference_range} {b.unit or ''}".strip() if b.reference_range else "Not provided",
             "status": b.status,
-            "explanation": f"{b.name} is recorded as {b.value_raw} {b.unit or ''} (reference: {b.reference_range or 'not provided'}).",
+            "explanation": (
+                f"{b.name} is {b.value_raw} {b.unit or ''}, which is {b.status} compared to "
+                f"the reference range ({b.reference_range or 'N/A'}) and is worth discussing with your doctor."
+            ).strip(),
         }
-        for b in biomarkers
-    ]
-    highlights = [
-        f"{b.name}: {b.value_raw} {b.unit or ''} is {b.status.upper()} (ref: {b.reference_range or 'N/A'})."
         for b in abnormal
     ]
-    patterns = []
-    names_low = {b.name.lower() for b in biomarkers}
-    if any("glucose" in n for n in names_low) and any("hba1c" in n for n in names_low):
-        patterns.append("Both Glucose and HbA1c are present — review short-term and 3-month blood sugar trends together.")
-    if any("hdl" in n for n in names_low) and any("ldl" in n for n in names_low):
-        patterns.append("Lipid markers (HDL/LDL) appear together — discuss overall cardiovascular lipid balance with your doctor.")
+
+    urgency = "moderate" if abnormal else "low"
+    summary = (
+        f"Most of your markers are within standard reference ranges, with {len(abnormal)} marker(s) outside range."
+        if abnormal
+        else "All reviewed biomarkers are within standard laboratory reference ranges."
+    )
 
     return {
         "report_id": report_id,
         "provider": "mock",
-        "summary": f"Reviewed {len(biomarkers)} confirmed biomarkers ({len(abnormal)} outside reference range).",
-        "biomarker_explanations": explanations,
-        "abnormal_highlights": highlights or ["No biomarkers flagged outside reference ranges."],
-        "cross_biomarker_patterns": patterns or ["No major cross-biomarker patterns detected in mock mode."],
-        "questions_for_doctor": [
-            "Which out-of-range markers require a follow-up test?",
-            "Should any lifestyle or dietary adjustments be considered based on these trends?",
-        ],
-        "disclaimer": DISCLAIMER,
+        "report_type": "Laboratory Diagnostic Panel",
+        "test_date": test_date,
+        "biomarkers": [b.model_dump() for b in biomarkers],
+        "analysis": {
+            "summary": summary,
+            "urgency": urgency,
+            "out_of_range_explanations": out_of_range,
+            "personalized_suggestions": [
+                "Swap refined white rice for red nadu rice, kurakkan, or oats to support steady energy and metabolic health.",
+                "Limit deep-fried short eats and thick coconut-cream gravies in favor of steamed or tempered vegetable curries.",
+                "Aim for 30 minutes of brisk walking most days of the week.",
+            ],
+            "disclaimer": DISCLAIMER,
+        },
     }
 
 
@@ -319,12 +352,30 @@ async def _call_frontier_json(system_prompt: str, user_payload: dict[str, Any]) 
         body = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": content_str}]}],
-            "generationConfig": {"responseMimeType": "application/json"},
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
         }
         resp = await client.post(url, headers={"x-goog-api-key": api_key}, json=body)
         resp.raise_for_status()
         text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
         return _parse_json_response(text)
+
+    if provider == "groq":
+        model = settings.ai_model or "openai/gpt-oss-120b"
+        resp = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "model": model,
+                "response_format": {"type": "json_object"},
+                "temperature": 0.2,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": content_str},
+                ],
+            },
+        )
+        resp.raise_for_status()
+        return _parse_json_response(resp.json()["choices"][0]["message"]["content"])
 
     if provider == "openai":
         model = settings.ai_model or "gpt-4o-mini"
@@ -334,6 +385,7 @@ async def _call_frontier_json(system_prompt: str, user_payload: dict[str, Any]) 
             json={
                 "model": model,
                 "response_format": {"type": "json_object"},
+                "temperature": 0.2,
                 "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": content_str},
@@ -355,6 +407,7 @@ async def _call_frontier_json(system_prompt: str, user_payload: dict[str, Any]) 
             headers={"api-key": api_key},
             json={
                 "response_format": {"type": "json_object"},
+                "temperature": 0.2,
                 "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": content_str},
@@ -410,6 +463,71 @@ def normalize_report_date_iso(raw_date: str | None) -> str | None:
     return None
 
 
+def _to_optional_float(val: Any) -> float | None:
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        return float(val)
+    try:
+        return float(str(val).strip())
+    except (ValueError, TypeError):
+        return None
+
+
+def _to_optional_str(val: Any) -> str | None:
+    if val is None:
+        return None
+    text = str(val).strip()
+    return text or None
+
+
+def _normalize_biomarker_dict(raw: dict[str, Any]) -> dict[str, Any] | None:
+    """Sanitize raw LLM JSON biomarker objects before Pydantic validation."""
+    name = _to_optional_str(raw.get("name"))
+    val_raw = _to_optional_str(raw.get("value_raw"))
+    if not name or val_raw is None:
+        return None
+
+    status_raw = str(raw.get("status") or "").strip().lower()
+    if status_raw in {"h", "high", "elevated", "above"}:
+        status = "high"
+    elif status_raw in {"l", "low", "below"}:
+        status = "low"
+    elif status_raw in {"normal", "within range", "within_range", "ok"}:
+        status = "normal"
+    elif status_raw in {"abnormal", "borderline", "out of range", "out_of_range", "critical"}:
+        status = "abnormal"
+    else:
+        status = "unknown"
+
+    op_raw = _to_optional_str(raw.get("operator"))
+    operator = op_raw if op_raw in {"<", ">", "<=", ">="} else None
+
+    issues_raw = raw.get("issues")
+    if isinstance(issues_raw, list):
+        issues = [str(x).strip() for x in issues_raw if x is not None and str(x).strip()]
+    elif isinstance(issues_raw, str) and issues_raw.strip():
+        issues = [issues_raw.strip()]
+    else:
+        issues = []
+
+    return {
+        "name": name,
+        "value_raw": val_raw,
+        "value_numeric": _to_optional_float(raw.get("value_numeric")),
+        "operator": operator,
+        "unit": _to_optional_str(raw.get("unit")),
+        "reference_range": _to_optional_str(raw.get("reference_range")),
+        "ref_min": _to_optional_float(raw.get("ref_min")),
+        "ref_max": _to_optional_float(raw.get("ref_max")),
+        "status": status,
+        "previous_value": _to_optional_str(raw.get("previous_value")),
+        "row_confidence": _to_optional_float(raw.get("row_confidence")),
+        "needs_review": bool(raw.get("needs_review", False)),
+        "issues": issues,
+    }
+
+
 async def extract_with_ai(payload: AIPayload) -> tuple[str | None, list[BiomarkerItem]]:
     """Call #1: Parse Presidio-masked rows into normalized ISO test_date + unlimited BiomarkerItems."""
     if settings.ai_provider == "mock" or not settings.ai_api_key:
@@ -419,7 +537,13 @@ async def extract_with_ai(payload: AIPayload) -> tuple[str | None, list[Biomarke
         raw_date = raw.get("report_date")
         if not raw_date and isinstance(raw.get("lab_origin"), dict):
             raw_date = raw["lab_origin"].get("report_date")
-        items = [BiomarkerItem(**b) for b in (raw.get("biomarkers") or []) if isinstance(b, dict)]
+        items = []
+        for b in raw.get("biomarkers") or []:
+            if not isinstance(b, dict):
+                continue
+            cleaned = _normalize_biomarker_dict(b)
+            if cleaned:
+                items.append(BiomarkerItem(**cleaned))
 
     test_date_iso = normalize_report_date_iso(str(raw_date)) if raw_date else None
 
@@ -443,10 +567,11 @@ async def analyze_with_ai(
     report_id: str,
     biomarkers: list[BiomarkerItem],
     patient_context: dict[str, str | None],
+    test_date: str | None = None,
 ) -> dict[str, Any]:
     """Call #2: Educational medical analysis on strictly confirmed, PII-free biomarkers."""
     if settings.ai_provider == "mock" or not settings.ai_api_key:
-        return _mock_analyze(report_id, biomarkers)
+        return _mock_analyze(report_id, biomarkers, test_date)
 
     clean_input = {
         "patient_context": {
@@ -456,7 +581,55 @@ async def analyze_with_ai(
         "biomarkers": [b.model_dump(exclude={"issues"}) for b in biomarkers],
     }
     raw = await _call_frontier_json(ANALYSIS_SYSTEM_PROMPT, clean_input)
-    raw["report_id"] = report_id
-    raw["provider"] = settings.ai_provider
-    raw["disclaimer"] = DISCLAIMER
-    return raw
+
+    # Normalize & enforce exact target JSON structure
+    analysis_block = raw.get("analysis") if isinstance(raw.get("analysis"), dict) else raw
+    raw_explanations = analysis_block.get("out_of_range_explanations")
+    if not isinstance(raw_explanations, list):
+        raw_explanations = []
+
+    # Safety filter: ensure only abnormal/high/low markers appear in out_of_range_explanations
+    filtered_explanations = []
+    for item in raw_explanations:
+        if not isinstance(item, dict):
+            continue
+        status_val = str(item.get("status") or "abnormal").strip().lower()
+        if status_val == "normal":
+            continue
+        if status_val not in {"low", "high", "abnormal"}:
+            status_val = "abnormal"
+        filtered_explanations.append(
+            {
+                "name": str(item.get("name") or ""),
+                "value": str(item.get("value") or ""),
+                "reference_range": str(item.get("reference_range") or "Not provided"),
+                "status": status_val,
+                "explanation": str(item.get("explanation") or ""),
+            }
+        )
+
+    urgency = str(analysis_block.get("urgency") or "low").strip().lower()
+    if urgency not in {"low", "moderate", "high"}:
+        urgency = "moderate" if filtered_explanations else "low"
+
+    raw_suggestions = analysis_block.get("personalized_suggestions")
+    suggestions = (
+        [str(s).strip() for s in raw_suggestions if s is not None and str(s).strip()]
+        if isinstance(raw_suggestions, list)
+        else []
+    )
+
+    return {
+        "report_id": report_id,
+        "provider": settings.ai_provider,
+        "report_type": str(raw.get("report_type") or "Laboratory Diagnostic Panel"),
+        "test_date": test_date,
+        "biomarkers": [b.model_dump() for b in biomarkers],
+        "analysis": {
+            "summary": str(analysis_block.get("summary") or ""),
+            "urgency": urgency,
+            "out_of_range_explanations": filtered_explanations,
+            "personalized_suggestions": suggestions,
+            "disclaimer": DISCLAIMER,
+        },
+    }

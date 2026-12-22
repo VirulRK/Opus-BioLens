@@ -110,13 +110,27 @@ class SavedReportResponse(BaseModel):
     created_at: str
 
 
+class OutOfRangeExplanation(BaseModel):
+    name: str
+    value: str
+    reference_range: str
+    status: Literal["low", "high", "abnormal"]
+    explanation: str
+
+
+class AnalysisDetails(BaseModel):
+    summary: str
+    urgency: Literal["low", "moderate", "high"]
+    out_of_range_explanations: list[OutOfRangeExplanation] = Field(default_factory=list)
+    personalized_suggestions: list[str] = Field(default_factory=list)
+    disclaimer: str
+
+
 class AnalysisResponse(BaseModel):
     report_id: str
     cached: bool
     provider: str
-    summary: str
-    biomarker_explanations: list[dict[str, Any]]
-    abnormal_highlights: list[str]
-    cross_biomarker_patterns: list[str]
-    questions_for_doctor: list[str]
-    disclaimer: str
+    report_type: str
+    test_date: str | None = None
+    biomarkers: list[BiomarkerItem] = Field(default_factory=list)
+    analysis: AnalysisDetails

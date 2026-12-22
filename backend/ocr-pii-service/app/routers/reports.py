@@ -180,11 +180,22 @@ async def analyze_report(
     if not rec:
         raise ReportError("report_not_found", "Report not found.", 404)
 
-    if rec.get("analysis") and not force_refresh:
-        return AnalysisResponse(cached=True, **rec["analysis"])
-
     biomarkers = [BiomarkerItem(**b) for b in rec.get("biomarkers", [])]
-    analysis = await analyze_with_ai(report_id, biomarkers, rec.get("patient_context", {}))
+    test_date = rec.get("test_date")
+
+    if rec.get("analysis") and not force_refresh and isinstance(rec["analysis"], dict) and "analysis" in rec["analysis"]:
+        cached_data = dict(rec["analysis"])
+        cached_data.pop("lab_origin", None)
+        cached_data.setdefault("test_date", test_date)
+        cached_data.setdefault("biomarkers", [b.model_dump() for b in biomarkers])
+        return AnalysisResponse(cached=True, **cached_data)
+
+    analysis = await analyze_with_ai(
+        report_id,
+        biomarkers,
+        rec.get("patient_context", {}),
+        test_date=test_date,
+    )
     repo.save_analysis(user_id, report_id, analysis)
     return AnalysisResponse(cached=False, **analysis)
 
@@ -223,6 +234,7 @@ async def get_report_snapshot(report_id: str, user_id: str = Depends(get_current
         raise ReportError("snapshot_unavailable", "No saved visual snapshot exists for this record.", 404)
 
     snap = dict(rec["snapshot"])
+    snap.pop("ownership", None)
     snap.pop("lab_origin", None)
     snap.pop("redaction_counts", None)
     snap["saved_id"] = rec["id"]
@@ -237,6 +249,9 @@ async def get_report_snapshot(report_id: str, user_id: str = Depends(get_current
         payload.pop("has_unreadable_regions", None)
         payload.pop("unreadable_region_count", None)
         snap["ai_payload"] = payload
+
+    if isinstance(rec.get("analysis"), dict) and "analysis" in rec["analysis"]:
+        snap["cached_analysis"] = rec["analysis"]
 
     # Lazily render page previews on demand so saved_reports.json stays tiny
     pages = snap.get("pages")
