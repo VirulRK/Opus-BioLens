@@ -2,9 +2,9 @@ name: BioLens Flutter CI
 
 on:
   push:
-    branches: [main, 'feat/**', 'fix/**']
+    branches: [main, staging, development, 'feat/**', 'fix/**']
   pull_request:
-    branches: [main]
+    branches: [main, staging, development]
 
 jobs:
   analyze_and_test:
