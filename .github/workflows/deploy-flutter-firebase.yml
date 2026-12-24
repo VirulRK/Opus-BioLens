@@ -1,0 +1,73 @@
+name: BioLens Flutter Staging → Firebase App Distribution
+
+on:
+  push:
+    branches: [staging]
+    paths:
+      - "User Mobile App/**"
+      - ".github/workflows/deploy-flutter-firebase.yml"
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: "Release notes shown to testers in Firebase"
+        required: false
+        default: "Manual BioLens staging build from GitHub Actions"
+
+jobs:
+  build_and_distribute:
+    name: Build Android APK & Distribute to Firebase (Staging)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 (Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        working-directory: User Mobile App
+        run: flutter pub get
+
+      - name: Run Flutter tests
+        working-directory: User Mobile App
+        run: flutter test
+
+      - name: Build Android release APK
+        working-directory: User Mobile App
+        run: flutter build apk --release
+
+      - name: Stage APK artifact to space-free path
+        run: |
+          mkdir -p dist
+          cp "User Mobile App/build/app/outputs/flutter-apk/app-release.apk" dist/biolens-staging.apk
+          ls -lh dist/biolens-staging.apk
+
+      - name: Prepare release notes
+        id: notes
+        shell: bash
+        run: |
+          if [ -n "${{ github.event.inputs.release_notes }}" ]; then
+            NOTES="${{ github.event.inputs.release_notes }}"
+          else
+            COMMIT_MSG=$(git log -1 --pretty=%s)
+            NOTES="BioLens Staging (${GITHUB_SHA::7}): ${COMMIT_MSG}"
+          fi
+          echo "text=${NOTES}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK to Firebase App Distribution
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          groups: supervisors
+          file: dist/biolens-staging.apk
+          releaseNotes: ${{ steps.notes.outputs.text }}
