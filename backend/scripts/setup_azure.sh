@@ -3,11 +3,11 @@
 # Run inside Azure Portal Cloud Shell (Bash): https://shell.azure.com
 set -euo pipefail
 
-# 1. Configuration (change LOCATION if your Azure for Students policy requires another region,
-#    e.g., eastasia, centralindia, uksouth, westeurope, eastus)
+# 1. Configuration — use japaneast (Tokyo) because Groq/OpenAI/Gemini geo-block
+#    eastasia (Hong Kong) with HTTP 403 Forbidden.
 RG="biolens-rg"
-LOCATION="eastasia"
-ENV_NAME="biolens-env"
+LOCATION="japaneast"
+ENV_NAME="biolens-env-jp"
 STORAGE_NAME="biolensstor$RANDOM"
 PLACEHOLDER_IMAGE="mcr.microsoft.com/azuredocs/containerapps-helloworld:latest"
 
@@ -19,6 +19,7 @@ echo "=== 2. Registering required Azure providers (safe if already registered) =
 az provider register --namespace Microsoft.App --wait
 az provider register --namespace Microsoft.OperationalInsights --wait
 az provider register --namespace Microsoft.Storage --wait
+az provider register --namespace Microsoft.CognitiveServices --wait
 
 echo "=== 3. Creating Resource Group: $RG ($LOCATION) ==="
 az group create --name "$RG" --location "$LOCATION" -o table
