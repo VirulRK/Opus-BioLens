@@ -80,6 +80,24 @@ class TrendLineChartWidget extends StatelessWidget {
           normalized == 'fbs' ||
           normalized == 'fasting blood sugar');
 
+  /// Clinically safe biomarker name matcher preventing distinct assays
+  /// (e.g. Hemoglobin g/dL vs HbA1c %, or Fasting Glucose vs PPBS) from colliding.
+  static bool matchesBiomarker(String a, String b) {
+    final na = _normalizeName(a);
+    final nb = _normalizeName(b);
+    if (na == nb) return true;
+
+    if (_isHbA1c(na) || _isHbA1c(nb)) {
+      return _isHbA1c(na) && _isHbA1c(nb);
+    }
+    if (_isPlainHemoglobin(na) && _isPlainHemoglobin(nb)) return true;
+    if (_isFastingGlucose(na) && _isFastingGlucose(nb)) return true;
+    if (na.contains('ldl') && nb.contains('ldl')) return true;
+    if (na.contains('hdl') && nb.contains('hdl')) return true;
+    if (na.contains('vitamin d') && nb.contains('vitamin d')) return true;
+    return false;
+  }
+
   static bool _matchesBiomarker(
     BiomarkerData bio,
     String targetName,
@@ -92,21 +110,7 @@ class TrendLineChartWidget extends StatelessWidget {
         bio.canonicalKey!.isNotEmpty) {
       return bio.canonicalKey == targetCanonicalKey;
     }
-
-    final na = _normalizeName(bio.name);
-    final nb = _normalizeName(targetName);
-    if (na == nb) return true;
-
-    // Prevent clinically distinct assays from ever colliding (e.g. Hemoglobin g/dL vs HbA1c %)
-    if (_isHbA1c(na) || _isHbA1c(nb)) {
-      return _isHbA1c(na) && _isHbA1c(nb);
-    }
-    if (_isPlainHemoglobin(na) && _isPlainHemoglobin(nb)) return true;
-    if (_isFastingGlucose(na) && _isFastingGlucose(nb)) return true;
-    if (na.contains('ldl') && nb.contains('ldl')) return true;
-    if (na.contains('hdl') && nb.contains('hdl')) return true;
-    if (na.contains('vitamin d') && nb.contains('vitamin d')) return true;
-    return false;
+    return matchesBiomarker(bio.name, targetName);
   }
 
   _ResolvedTrendData? _resolveTrendData() {

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:biolens/core/models/support_model.dart';
+import 'package:biolens/core/repositories/reports_repository_contract.dart';
 import 'package:biolens/core/state/notification_state.dart';
 import 'package:biolens/core/state/reports_store.dart';
 import 'package:biolens/core/state/session_state.dart';
@@ -56,25 +57,52 @@ class BioLensAppState extends ChangeNotifier {
   List<SupportTicketModel> get supportTickets =>
       List.unmodifiable(_supportTickets);
 
-  BioLensAppState() {
-    const authRepo = MockAuthRepository();
+  /// Supports optional repository dependency injection so unit tests and
+  /// production API clients can swap implementations without modifying UI code.
+  BioLensAppState({
+    AuthRepository? authRepository,
+    ReportsRepositoryContract? reportsRepository,
+    HomeRepository? homeRepository,
+    ChatRepository? chatRepository,
+    DoctorShareRepository? doctorShareRepository,
+    FamilyRepository? familyRepository,
+  }) {
+    final authRepo = authRepository ?? const MockAuthRepository();
     session = SessionState(initialAccounts: authRepo.loadSeedAccounts());
-    reportsStore = ReportsStore(const MockReportsRepository());
+    reportsStore = ReportsStore(
+      reportsRepository ?? const MockReportsRepository(),
+    );
     notificationState = NotificationState();
     auth = AuthState(
       repository: authRepo,
       session: session,
       onResetNavigation: () => setTab(0),
     );
-    home = HomeState(const MockHomeRepository());
+    home = HomeState(homeRepository ?? const MockHomeRepository());
     reportsFilter = ReportsFilterState();
-    chat = ChatState(const MockChatRepository());
-    doctorShare = DoctorShareState(const MockDoctorShareRepository());
+    chat = ChatState(chatRepository ?? const MockChatRepository());
+    doctorShare = DoctorShareState(
+      doctorShareRepository ?? const MockDoctorShareRepository(),
+    );
     family = FamilyState(
-      repository: const MockFamilyRepository(),
+      repository: familyRepository ?? const MockFamilyRepository(),
       session: session,
       notifications: notificationState,
     );
+  }
+
+  @override
+  void dispose() {
+    session.dispose();
+    reportsStore.dispose();
+    notificationState.dispose();
+    auth.dispose();
+    home.dispose();
+    reportsFilter.dispose();
+    chat.dispose();
+    doctorShare.dispose();
+    family.dispose();
+    super.dispose();
   }
 
   void setTab(int index, {String? chatContext}) {
