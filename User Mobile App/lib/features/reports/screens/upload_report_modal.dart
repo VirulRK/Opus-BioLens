@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:biolens/core/models/models.dart';
 import 'package:biolens/core/state/reports_store.dart';
 import 'package:biolens/core/theme/biolens_theme.dart';
+import 'package:biolens/core/utils/date_utils.dart';
 
 enum _UploadStep {
   selectSource,
@@ -59,6 +60,7 @@ class _UploadReportModalState extends State<UploadReportModal> {
   int _processingStage = 0; // 1 to 5
 
   // Password prompt state (for encrypted Sri Lankan lab PDFs)
+  final _passwordFormKey = GlobalKey<FormState>();
   final _pdfPasswordController = TextEditingController();
   bool _obscurePassword = true;
   String? _passwordError;
@@ -67,6 +69,7 @@ class _UploadReportModalState extends State<UploadReportModal> {
   String _retakeReason = '';
 
   // Review & confirm extracted draft state
+  final _reviewFormKey = GlobalKey<FormState>();
   LabReportModel? _draftReport;
   final _titleController = TextEditingController();
   final _labController = TextEditingController();
@@ -104,26 +107,7 @@ class _UploadReportModalState extends State<UploadReportModal> {
     _bioValueControllers.clear();
   }
 
-  static String _formatTodayDate() {
-    const months = [
-      '',
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MAY',
-      'JUN',
-      'JUL',
-      'AUG',
-      'SEP',
-      'OCT',
-      'NOV',
-      'DEC',
-    ];
-    final now = DateTime.now();
-    final dd = now.day.toString().padLeft(2, '0');
-    return '$dd ${months[now.month]} ${now.year}';
-  }
+  static String _formatTodayDate() => formatBioLensDisplayDate(DateTime.now());
 
   void _start5StageProcessing({String? pdfPassword}) async {
     final String sourceLabel = _selectedSourceIndex == 0
@@ -217,6 +201,7 @@ class _UploadReportModalState extends State<UploadReportModal> {
   }
 
   void _confirmAndSaveDraft() {
+    if (!(_reviewFormKey.currentState?.validate() ?? false)) return;
     final base = _draftReport;
     if (base == null) return;
 
@@ -263,13 +248,8 @@ class _UploadReportModalState extends State<UploadReportModal> {
   }
 
   void _submitPdfPassword() {
+    if (!(_passwordFormKey.currentState?.validate() ?? false)) return;
     final pwd = _pdfPasswordController.text.trim();
-    if (pwd.isEmpty) {
-      setState(() {
-        _passwordError = 'Please enter the PDF password to unlock this file.';
-      });
-      return;
-    }
     setState(() {
       _passwordError = null;
     });
@@ -476,125 +456,137 @@ class _UploadReportModalState extends State<UploadReportModal> {
 
   // --- 2. Password-Protected PDF Prompt View ---
   Widget _buildPasswordPromptView() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildHeader('Unlock Lab PDF'),
-        const SizedBox(height: 10),
-        const Text(
-          'This PDF is password-protected. Labs often use your NIC, phone number, date of birth, or invoice number.',
-          style: TextStyle(
-            fontSize: 13.5,
-            color: BioLensColors.textSecondary,
-            height: 1.4,
-          ),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _pdfPasswordController,
-          obscureText: _obscurePassword,
-          autofocus: true,
-          onSubmitted: (_) => _submitPdfPassword(),
-          decoration: InputDecoration(
-            labelText: 'PDF Password',
-            hintText: 'Enter document password',
-            errorText: _passwordError,
-            filled: true,
-            fillColor: BioLensColors.scaffoldBackground,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: BioLensColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(
-                color: BioLensColors.forest,
-                width: 1.6,
-              ),
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                _obscurePassword
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                color: BioLensColors.textSecondary,
-              ),
-              onPressed: () {
-                setState(() {
-                  _obscurePassword = !_obscurePassword;
-                });
-              },
+    return Form(
+      key: _passwordFormKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader('Unlock Lab PDF'),
+          const SizedBox(height: 10),
+          const Text(
+            'This PDF is password-protected. Labs often use your NIC, phone number, date of birth, or invoice number.',
+            style: TextStyle(
+              fontSize: 13.5,
+              color: BioLensColors.textSecondary,
+              height: 1.4,
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        const Row(
-          children: [
-            Icon(
-              Icons.lock_outline_rounded,
-              size: 15,
-              color: BioLensColors.forest,
-            ),
-            SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                'Used in memory only to read the report — your password is never stored.',
-                style: TextStyle(fontSize: 12, color: BioLensColors.textMuted),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _pdfPasswordController,
+            obscureText: _obscurePassword,
+            autofocus: true,
+            onFieldSubmitted: (_) => _submitPdfPassword(),
+            validator: (val) {
+              if (val == null || val.trim().isEmpty) {
+                return 'Please enter the PDF password to unlock this file.';
+              }
+              return null;
+            },
+            decoration: InputDecoration(
+              labelText: 'PDF Password',
+              hintText: 'Enter document password',
+              errorText: _passwordError,
+              filled: true,
+              fillColor: BioLensColors.scaffoldBackground,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: BioLensColors.border),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(
+                  color: BioLensColors.forest,
+                  width: 1.6,
+                ),
+              ),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  color: BioLensColors.textSecondary,
+                ),
                 onPressed: () {
                   setState(() {
-                    _step = _UploadStep.selectSource;
-                    _passwordError = null;
+                    _obscurePassword = !_obscurePassword;
                   });
                 },
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  side: const BorderSide(color: BioLensColors.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                ),
-                child: const Text(
-                  'Back',
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Row(
+            children: [
+              Icon(
+                Icons.lock_outline_rounded,
+                size: 15,
+                color: BioLensColors.forest,
+              ),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Used in memory only to read the report — your password is never stored.',
                   style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: BioLensColors.textPrimary,
+                    fontSize: 12,
+                    color: BioLensColors.textMuted,
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: ElevatedButton.icon(
-                onPressed: _submitPdfPassword,
-                icon: const Icon(Icons.lock_open_rounded, size: 18),
-                label: const Text(
-                  'Unlock & Process',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  backgroundColor: BioLensColors.forest,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {
+                    setState(() {
+                      _step = _UploadStep.selectSource;
+                      _passwordError = null;
+                    });
+                  },
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    side: const BorderSide(color: BioLensColors.border),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                  child: const Text(
+                    'Back',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: BioLensColors.textPrimary,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ],
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: ElevatedButton.icon(
+                  onPressed: _submitPdfPassword,
+                  icon: const Icon(Icons.lock_open_rounded, size: 18),
+                  label: const Text(
+                    'Unlock & Process',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    backgroundColor: BioLensColors.forest,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -746,229 +738,252 @@ class _UploadReportModalState extends State<UploadReportModal> {
 
   // --- 5. Review & Confirm Extracted Biomarkers View ---
   Widget _buildReviewConfirmView() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildHeader('Review & Confirm'),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: BioLensColors.mint,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.shield_outlined,
-                    size: 14,
-                    color: BioLensColors.forest,
-                  ),
-                  SizedBox(width: 5),
-                  Text(
-                    'PII Anonymized',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+    return Form(
+      key: _reviewFormKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader('Review & Confirm'),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: BioLensColors.mint,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.shield_outlined,
+                      size: 14,
                       color: BioLensColors.forest,
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      'PII Anonymized',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: BioLensColors.forest,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Verify extracted numbers before saving.',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: BioLensColors.textMuted,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          TextFormField(
+            controller: _titleController,
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? 'Report title is required'
+                : null,
+            decoration: InputDecoration(
+              labelText: 'Report Title',
+              isDense: true,
+              filled: true,
+              fillColor: BioLensColors.scaffoldBackground,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: BioLensColors.border),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextFormField(
+            controller: _labController,
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? 'Laboratory name is required'
+                : null,
+            decoration: InputDecoration(
+              labelText: 'Laboratory / Hospital',
+              isDense: true,
+              filled: true,
+              fillColor: BioLensColors.scaffoldBackground,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: BioLensColors.border),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          const Text(
+            'Extracted Biomarkers',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: BioLensColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          ...List.generate(_draftBiomarkers.length, (i) {
+            final bio = _draftBiomarkers[i];
+            final currentVal =
+                double.tryParse(_bioValueControllers[i].text.trim()) ??
+                bio.value;
+            final isOut =
+                (bio.refMax > 0 && currentVal > bio.refMax) ||
+                (bio.refMin > 0 && currentVal < bio.refMin);
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isOut
+                      ? BioLensColors.danger.withValues(alpha: 0.4)
+                      : BioLensColors.border,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          bio.name,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: BioLensColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'Ref: ${bio.refIntervalText} ${bio.unit}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: BioLensColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 86,
+                    child: TextFormField(
+                      controller: _bioValueControllers[i],
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textAlign: TextAlign.right,
+                      onChanged: (_) => setState(() {}),
+                      validator: (v) {
+                        final parsed = double.tryParse((v ?? '').trim());
+                        if (parsed == null || parsed <= 0) {
+                          return '> 0';
+                        }
+                        return null;
+                      },
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: isOut
+                            ? BioLensColors.danger
+                            : BioLensColors.forest,
+                      ),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        filled: true,
+                        fillColor: BioLensColors.scaffoldBackground,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: BioLensColors.border,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    bio.unit,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: BioLensColors.textSecondary,
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            const Expanded(
-              child: Text(
-                'Verify extracted numbers before saving.',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: BioLensColors.textMuted,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
+            );
+          }),
+          const SizedBox(height: 16),
 
-        TextField(
-          controller: _titleController,
-          decoration: InputDecoration(
-            labelText: 'Report Title',
-            isDense: true,
-            filled: true,
-            fillColor: BioLensColors.scaffoldBackground,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: BioLensColors.border),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _labController,
-          decoration: InputDecoration(
-            labelText: 'Laboratory / Hospital',
-            isDense: true,
-            filled: true,
-            fillColor: BioLensColors.scaffoldBackground,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: BioLensColors.border),
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-
-        const Text(
-          'Extracted Biomarkers',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            color: BioLensColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        ...List.generate(_draftBiomarkers.length, (i) {
-          final bio = _draftBiomarkers[i];
-          final currentVal =
-              double.tryParse(_bioValueControllers[i].text.trim()) ?? bio.value;
-          final isOut =
-              (bio.refMax > 0 && currentVal > bio.refMax) ||
-              (bio.refMin > 0 && currentVal < bio.refMin);
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isOut
-                    ? BioLensColors.danger.withValues(alpha: 0.4)
-                    : BioLensColors.border,
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        bio.name,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: BioLensColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        'Ref: ${bio.refIntervalText} ${bio.unit}',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: BioLensColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 82,
-                  child: TextField(
-                    controller: _bioValueControllers[i],
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    side: const BorderSide(color: BioLensColors.border),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
                     ),
-                    textAlign: TextAlign.right,
-                    onChanged: (_) => setState(() {}),
+                  ),
+                  child: const Text(
+                    'Discard',
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: isOut
-                          ? BioLensColors.danger
-                          : BioLensColors.forest,
-                    ),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 8,
-                      ),
-                      filled: true,
-                      fillColor: BioLensColors.scaffoldBackground,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: BioLensColors.border,
-                        ),
-                      ),
+                      fontWeight: FontWeight.w700,
+                      color: BioLensColors.textSecondary,
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  bio.unit,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: BioLensColors.textSecondary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: ElevatedButton.icon(
+                  onPressed: _confirmAndSaveDraft,
+                  icon: const Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 18,
                   ),
-                ),
-              ],
-            ),
-          );
-        }),
-        const SizedBox(height: 16),
-
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => Navigator.pop(context),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  side: const BorderSide(color: BioLensColors.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                  label: const Text(
+                    'Confirm & Save',
+                    style: TextStyle(fontWeight: FontWeight.w800),
                   ),
-                ),
-                child: const Text(
-                  'Discard',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: BioLensColors.textSecondary,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    backgroundColor: BioLensColors.forest,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: ElevatedButton.icon(
-                onPressed: _confirmAndSaveDraft,
-                icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
-                label: const Text(
-                  'Confirm & Save',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  backgroundColor: BioLensColors.forest,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 

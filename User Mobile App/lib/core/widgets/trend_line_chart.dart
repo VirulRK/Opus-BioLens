@@ -1,69 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:biolens/core/models/biomarker_model.dart';
 import 'package:biolens/core/models/lab_report_model.dart';
 import 'package:biolens/core/theme/biolens_theme.dart';
-
-/// Parses both display dates ('26 OCT 2026') and ISO dates ('2026-10-26').
-DateTime? parseBioLensDate(String raw) {
-  final trimmed = raw.trim();
-  if (trimmed.isEmpty) return null;
-
-  // ISO format: YYYY-MM-DD (or full ISO timestamp)
-  final isoMatch = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(trimmed);
-  if (isoMatch != null) {
-    final y = int.tryParse(isoMatch.group(1)!);
-    final m = int.tryParse(isoMatch.group(2)!);
-    final d = int.tryParse(isoMatch.group(3)!);
-    if (y != null && m != null && d != null) {
-      return DateTime(y, m, d);
-    }
-  }
-
-  // Display format: DD MMM YYYY (e.g. '26 OCT 2026')
-  final parts = trimmed.split(RegExp(r'\s+'));
-  if (parts.length == 3) {
-    final day = int.tryParse(parts[0]);
-    const months = {
-      'JAN': 1,
-      'FEB': 2,
-      'MAR': 3,
-      'APR': 4,
-      'MAY': 5,
-      'JUN': 6,
-      'JUL': 7,
-      'AUG': 8,
-      'SEP': 9,
-      'OCT': 10,
-      'NOV': 11,
-      'DEC': 12,
-    };
-    final month = months[parts[1].toUpperCase()];
-    final year = int.tryParse(parts[2]);
-    if (day != null && month != null && year != null) {
-      return DateTime(year, month, day);
-    }
-  }
-
-  return DateTime.tryParse(trimmed);
-}
-
-String formatShortChartDate(DateTime dt) {
-  const shortMonths = [
-    '',
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${dt.day} ${shortMonths[dt.month]}';
-}
+import 'package:biolens/core/utils/date_utils.dart';
 
 class _ResolvedTrendData {
   final String title;
@@ -91,6 +30,7 @@ class _ResolvedTrendData {
 
 class TrendLineChartWidget extends StatelessWidget {
   final String? biomarkerName;
+  final String? canonicalKey;
   final String? title;
   final String? refIntervalText;
   final List<double>? values;
@@ -106,6 +46,7 @@ class TrendLineChartWidget extends StatelessWidget {
   const TrendLineChartWidget({
     super.key,
     this.biomarkerName,
+    this.canonicalKey,
     this.title,
     this.refIntervalText,
     this.values,
@@ -120,15 +61,50 @@ class TrendLineChartWidget extends StatelessWidget {
   static String _normalizeName(String name) =>
       name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
 
-  static bool _matchesBiomarker(String a, String b) {
-    final na = _normalizeName(a);
-    final nb = _normalizeName(b);
+  static bool _isHbA1c(String normalized) =>
+      normalized.contains('hba1c') ||
+      normalized.contains('glycated') ||
+      RegExp(r'\ba1c\b').hasMatch(normalized);
+
+  static bool _isPlainHemoglobin(String normalized) =>
+      !_isHbA1c(normalized) &&
+      (normalized.contains('hemoglobin') ||
+          normalized.contains('haemoglobin') ||
+          RegExp(r'\bhb\b').hasMatch(normalized));
+
+  static bool _isFastingGlucose(String normalized) =>
+      !normalized.contains('post') &&
+      !normalized.contains('ppbs') &&
+      !normalized.contains('random') &&
+      (normalized.contains('fasting') && normalized.contains('glucose') ||
+          normalized == 'fbs' ||
+          normalized == 'fasting blood sugar');
+
+  static bool _matchesBiomarker(
+    BiomarkerData bio,
+    String targetName,
+    String? targetCanonicalKey,
+  ) {
+    // 1. Prefer exact canonicalKey match when available
+    if (targetCanonicalKey != null &&
+        targetCanonicalKey.isNotEmpty &&
+        bio.canonicalKey != null &&
+        bio.canonicalKey!.isNotEmpty) {
+      return bio.canonicalKey == targetCanonicalKey;
+    }
+
+    final na = _normalizeName(bio.name);
+    final nb = _normalizeName(targetName);
     if (na == nb) return true;
-    // Handle minor display variations like 'Fasting Glucose' vs 'Fasting Blood Glucose'
-    if (na.contains('glucose') && nb.contains('glucose')) return true;
+
+    // Prevent clinically distinct assays from ever colliding (e.g. Hemoglobin g/dL vs HbA1c %)
+    if (_isHbA1c(na) || _isHbA1c(nb)) {
+      return _isHbA1c(na) && _isHbA1c(nb);
+    }
+    if (_isPlainHemoglobin(na) && _isPlainHemoglobin(nb)) return true;
+    if (_isFastingGlucose(na) && _isFastingGlucose(nb)) return true;
     if (na.contains('ldl') && nb.contains('ldl')) return true;
     if (na.contains('hdl') && nb.contains('hdl')) return true;
-    if (na.contains('hemoglobin') && nb.contains('hemoglobin')) return true;
     if (na.contains('vitamin d') && nb.contains('vitamin d')) return true;
     return false;
   }
@@ -170,7 +146,7 @@ class TrendLineChartWidget extends StatelessWidget {
       for (final report in reports!) {
         if (report.isProcessing || report.hasAiAnalysisFailed) continue;
         for (final bio in report.biomarkers) {
-          if (_matchesBiomarker(bio.name, activeBiomarker)) {
+          if (_matchesBiomarker(bio, activeBiomarker, canonicalKey)) {
             final dt = parseBioLensDate(report.date) ?? DateTime(1970);
             matched.add((
               date: dt,
@@ -217,8 +193,8 @@ class TrendLineChartWidget extends StatelessWidget {
 
     // 3. Legacy mock fallback ONLY for the 4 known HomeTab demo biomarkers;
     //    never silently show fake Fasting Glucose data for unrelated biomarkers!
-    final lower = activeBiomarker.toLowerCase();
-    if (lower.contains('glucose')) {
+    final lower = _normalizeName(activeBiomarker);
+    if (_isFastingGlucose(lower)) {
       return _ResolvedTrendData(
         title: title ?? 'Fasting Blood Glucose Trajectory',
         refText: refIntervalText ?? 'Ref: 70–99 mg/dL',
@@ -244,7 +220,7 @@ class TrendLineChartWidget extends StatelessWidget {
         unit: 'mg/dL',
       );
     }
-    if (lower.contains('hemoglobin') || lower == 'hb') {
+    if (_isPlainHemoglobin(lower)) {
       return _ResolvedTrendData(
         title: title ?? 'Hemoglobin (Hb) Trajectory',
         refText: refIntervalText ?? 'Ref: 13.5–17.5 g/dL',

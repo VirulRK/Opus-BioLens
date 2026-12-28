@@ -1,15 +1,21 @@
 """Automated verification suite for BioLens OCR + PII Service (Azure Document Intelligence + PyMuPDF)."""
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import cv2
 import httpx
+import jwt
 import numpy as np
 import pymupdf
+import pytest
 from fastapi.testclient import TestClient
 
-from app.config import Settings
+from app.auth import get_current_user_id
+from app.config import INSECURE_DEFAULT_JWT_SECRET, Settings
+from app.db import ReportRepository, get_repo
+from app.errors import ReportError
 from app.main import app
 from app.pipeline import azure_doc_intel as az_mod
 from app.pipeline import ingest as ingest_mod
@@ -18,14 +24,29 @@ from app.pipeline.masker import collect_document_pii_and_context, mask_line
 from app.pipeline.ocr import OCRToken, deduplicate_overlapping_tokens
 from app.pipeline.orchestrator import _evaluate_retake_guard
 from app.pipeline.preprocess import _to_ink_gray, assess_quality, suppress_colored_watermarks
-from app.schemas import PageDiagnostic, ProblemRegion, TokenBox
+from app.schemas import BiomarkerItem, PageDiagnostic, ProblemRegion, TokenBox
 from app.services.ai_service import (
     _normalize_biomarker_dict,
     normalize_report_date_iso,
     parse_reference_bounds,
 )
+from app.services.blob_storage import BlobStorageService, get_blob_storage
+from app.services.catalog import normalize_biomarkers
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_dependencies(tmp_path):
+    """Isolate every test from live MongoDB Atlas and disk uploads via FastAPI DI overrides."""
+    test_repo = ReportRepository(force_local=True, persist_local=False)
+    test_storage = BlobStorageService(force_local=True, local_dir=tmp_path / "uploads")
+    app.dependency_overrides[get_repo] = lambda: test_repo
+    app.dependency_overrides[get_blob_storage] = lambda: test_storage
+    try:
+        yield test_repo, test_storage
+    finally:
+        app.dependency_overrides.clear()
 
 
 def _make_dummy_pdf(
@@ -751,12 +772,7 @@ def test_small_print_doctor_footer_and_cross_page_doctor_masking():
 
 
 def test_duplicate_report_detected_and_not_saved_twice():
-    from app.db import ReportRepository
-
-    r = ReportRepository.__new__(ReportRepository)
-    r._mem = {}
-    r._col = None
-    r._flush_local = lambda: None
+    r = ReportRepository(force_local=True, persist_local=False)
 
     uid = "test-dup-user"
     h = "abc123hash"
@@ -769,3 +785,166 @@ def test_duplicate_report_detected_and_not_saved_twice():
     assert found["id"] == saved["id"]
     assert r.has_hash(uid, h) is True
     assert r.has_hash("other-user", h) is False
+
+
+def test_auth_jwt_validation_exp_required_and_prod_security():
+    prod_settings = Settings(dev_mode=False, jwt_secret="super-strong-prod-secret-key-2026")
+    insecure_prod = Settings(dev_mode=False, jwt_secret=INSECURE_DEFAULT_JWT_SECRET)
+    dev_settings = Settings(dev_mode=True, jwt_secret="")
+
+    # DEV_MODE fallback allows omitted Authorization header
+    with patch("app.auth.settings", dev_settings):
+        assert get_current_user_id(None) == "dev-local-user"
+
+    # Production mode blocks missing or malformed header
+    with patch("app.auth.settings", prod_settings):
+        with pytest.raises(ReportError) as exc_missing:
+            get_current_user_id(None)
+        assert exc_missing.value.status_code == 401
+        assert exc_missing.value.code == "unauthorized"
+
+        with pytest.raises(ReportError) as exc_bad_fmt:
+            get_current_user_id("Basic abc123")
+        assert exc_bad_fmt.value.status_code == 401
+
+        # Token without exp claim must be rejected
+        no_exp_token = jwt.encode({"sub": "user-123"}, prod_settings.jwt_secret, algorithm="HS256")
+        with pytest.raises(ReportError) as exc_no_exp:
+            get_current_user_id(f"Bearer {no_exp_token}")
+        assert exc_no_exp.value.status_code == 401
+        assert exc_no_exp.value.code == "invalid_token"
+
+        # Expired token must be rejected
+        expired_token = jwt.encode(
+            {"sub": "user-123", "exp": datetime.now(timezone.utc) - timedelta(minutes=5)},
+            prod_settings.jwt_secret,
+            algorithm="HS256",
+        )
+        with pytest.raises(ReportError) as exc_expired:
+            get_current_user_id(f"Bearer {expired_token}")
+        assert exc_expired.value.status_code == 401
+
+        # Valid token with exp claim succeeds
+        valid_token = jwt.encode(
+            {"sub": "user-42", "exp": datetime.now(timezone.utc) + timedelta(minutes=30)},
+            prod_settings.jwt_secret,
+            algorithm="HS256",
+        )
+        assert get_current_user_id(f"Bearer {valid_token}") == "user-42"
+
+    # Insecure default secret in prod must raise 503 auth_misconfigured
+    with patch("app.auth.settings", insecure_prod):
+        tok = jwt.encode(
+            {"sub": "user-42", "exp": datetime.now(timezone.utc) + timedelta(minutes=30)},
+            INSECURE_DEFAULT_JWT_SECRET,
+            algorithm="HS256",
+        )
+        with pytest.raises(ReportError) as exc_misconf:
+            get_current_user_id(f"Bearer {tok}")
+        assert exc_misconf.value.status_code == 503
+        assert exc_misconf.value.code == "auth_misconfigured"
+
+
+def test_oversized_upload_rejected_with_413():
+    tiny_settings = Settings(dev_mode=True, max_file_mb=1)
+    oversized = b"%PDF-1.4\n" + (b"0" * (1024 * 1024 + 512))
+    with patch("app.routers.reports.settings", tiny_settings), patch("app.auth.settings", tiny_settings):
+        r = client.post("/reports/preview", files={"file": ("huge.pdf", oversized, "application/pdf")})
+    assert r.status_code == 413
+    assert r.json()["error"] == "file_too_large"
+
+
+def test_catalog_normalization_unit_conversion_trends_and_soft_delete():
+    # Verify unit conversion mmol/L -> mg/dL via catalog
+    normalized = normalize_biomarkers(
+        [BiomarkerItem(name="FBS", value_raw="6.0", value_numeric=6.0, unit="mmol/L")]
+    )
+    assert normalized[0].canonical_key == "fasting_glucose"
+    assert normalized[0].loinc_code == "1558-6"
+    assert normalized[0].canonical_unit == "mg/dL"
+    assert normalized[0].canonical_value == pytest.approx(108.109, rel=1e-3)
+    assert normalized[0].status == "high"
+    assert normalized[0].is_high is True
+
+    # Confirm 2 dated reports via REST API and verify trends + search + edit + soft-delete cascade
+    dev_settings = Settings(dev_mode=True)
+    with patch("app.auth.settings", dev_settings), patch("app.routers.reports.settings", dev_settings):
+        r1 = client.post(
+            "/reports/confirm",
+            json={
+                "report_hash": "hash-oct",
+                "profile_id": "prof-01",
+                "title": "October Metabolic Panel",
+                "source": "Lab Delivered",
+                "test_date": "2026-10-14",
+                "biomarkers": [
+                    {"name": "FBS", "value_raw": "115", "value_numeric": 115.0, "unit": "mg/dL"},
+                ],
+            },
+        )
+        assert r1.status_code == 200
+        id1 = r1.json()["id"]
+
+        r2 = client.post(
+            "/reports/confirm",
+            json={
+                "report_hash": "hash-nov",
+                "profile_id": "prof-01",
+                "title": "November Follow-Up",
+                "source": "Manual Upload",
+                "test_date": "2026-11-20",
+                "biomarkers": [
+                    {"name": "Fasting Blood Sugar", "value_raw": "102", "value_numeric": 102.0, "unit": "mg/dL"},
+                ],
+            },
+        )
+        assert r2.status_code == 200
+        id2 = r2.json()["id"]
+
+        # Filter & search
+        r_lab = client.get("/reports", params={"profile_id": "prof-01", "filter_by": "lab_delivered"})
+        assert r_lab.status_code == 200
+        assert [row["id"] for row in r_lab.json()] == [id1]
+
+        r_search = client.get("/reports", params={"profile_id": "prof-01", "search": "Follow-Up"})
+        assert [row["id"] for row in r_search.json()] == [id2]
+
+        # Trend endpoint
+        r_trend = client.get("/reports/trends/fasting_glucose", params={"profile_id": "prof-01"})
+        assert r_trend.status_code == 200
+        trend = r_trend.json()
+        assert trend["has_minimum_data_points"] is True
+        assert trend["direction"] == "decreasing"
+        assert [p["value"] for p in trend["points"]] == [115.0, 102.0]
+
+        # PATCH edits biomarkers and re-syncs observations
+        r_patch = client.patch(
+            f"/reports/{id2}",
+            json={
+                "title": "November Updated",
+                "biomarkers": [
+                    {"name": "Fasting Glucose", "value_raw": "95", "value_numeric": 95.0, "unit": "mg/dL"},
+                ],
+            },
+        )
+        assert r_patch.status_code == 200
+        assert r_patch.json()["title"] == "November Updated"
+
+        r_trend_after = client.get("/reports/trends/fasting_glucose", params={"profile_id": "prof-01"})
+        assert [p["value"] for p in r_trend_after.json()["points"]] == [115.0, 95.0]
+
+        # Soft delete cascades to observations
+        r_del = client.delete(f"/reports/{id2}")
+        assert r_del.status_code == 200
+        r_trend_del = client.get("/reports/trends/fasting_glucose", params={"profile_id": "prof-01"})
+        assert r_trend_del.json()["has_minimum_data_points"] is False
+        assert len(r_trend_del.json()["points"]) == 1
+
+
+def test_blob_storage_local_fallback_roundtrip(tmp_path):
+    storage = BlobStorageService(force_local=True, local_dir=tmp_path / "blobs")
+    meta = storage.upload_file("user-1", "rep-99", "asiri_report.pdf", "pdf", b"%PDF-1.4 sample")
+    assert meta["storage_backend"] == "local_cache"
+    assert storage.download_file("rep-99", meta["blob_name"]) == b"%PDF-1.4 sample"
+    storage.delete_file("rep-99", meta["blob_name"])
+    assert storage.download_file("rep-99", meta["blob_name"]) is None
