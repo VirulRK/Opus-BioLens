@@ -72,8 +72,14 @@ class BiomarkerRangeBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final double width = constraints.maxWidth;
-        final double dotPositionX = (currentFraction * (width - dotDiameter))
-            .clamp(0.0, width - dotDiameter);
+        final double usableWidth = (width - dotDiameter).clamp(
+          0.0,
+          double.infinity,
+        );
+        final double dotPositionX = (currentFraction * usableWidth).clamp(
+          0.0,
+          usableWidth,
+        );
 
         return SizedBox(
           width: width,

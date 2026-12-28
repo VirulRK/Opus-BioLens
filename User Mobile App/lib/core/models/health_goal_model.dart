@@ -15,10 +15,13 @@ class HealthGoalModel {
     required this.unit,
   });
 
+  /// Signed directional progress from [startValue] toward [targetValue].
+  /// Moving away from the target clamps safely to `0.0` rather than reporting
+  /// false positive progress.
   double get progressFraction {
-    final totalDelta = (startValue - targetValue).abs();
+    final totalDelta = targetValue - startValue;
     if (totalDelta == 0) return 1.0;
-    final achievedDelta = (startValue - currentValue).abs();
+    final achievedDelta = currentValue - startValue;
     return (achievedDelta / totalDelta).clamp(0.0, 1.0);
   }
 

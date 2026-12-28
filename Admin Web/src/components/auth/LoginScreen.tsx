@@ -4,8 +4,8 @@ import { useAdmin } from '../../context/AdminContext';
 
 export function LoginScreen() {
   const { signIn } = useAdmin();
-  const [email, setEmail] = useState('admin@biolens.lk');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -111,13 +111,12 @@ export function LoginScreen() {
           <div className="mt-6 p-4 rounded-2xl bg-[#E8F5E9]/70 border border-[#A7F3D0]">
             <div className="flex items-center gap-2 text-xs font-extrabold text-[#1B5E20]">
               <Sparkles className="w-4 h-4" />
-              Ready-to-Use Demo Credentials
+              Environment-Aware Authentication
             </div>
             <p className="text-xs text-[#374151] mt-1.5 leading-relaxed">
-              Pre-filled with <span className="font-mono font-bold">admin@biolens.lk</span> /{' '}
-              <span className="font-mono font-bold">admin123</span>. Automatically connects to your FastAPI
-              backend when <span className="font-mono">VITE_API_BASE_URL</span> is running, or seamlessly runs in
-              interactive Local Demo Mode with persistent storage.
+              Connects to your FastAPI backend when <span className="font-mono">VITE_API_BASE_URL</span> is
+              configured, or falls back to Local Demo Mode using active <span className="font-mono">system_admin</span>{' '}
+              accounts from your local development seed.
             </p>
           </div>
         </div>

@@ -1,69 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:biolens/core/models/lab_report_model.dart';
 import 'package:biolens/core/theme/biolens_theme.dart';
+import 'package:biolens/core/utils/date_utils.dart';
 
-/// Parses both display dates ('26 OCT 2026') and ISO dates ('2026-10-26').
-DateTime? parseBioLensDate(String raw) {
-  final trimmed = raw.trim();
-  if (trimmed.isEmpty) return null;
-
-  // ISO format: YYYY-MM-DD (or full ISO timestamp)
-  final isoMatch = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(trimmed);
-  if (isoMatch != null) {
-    final y = int.tryParse(isoMatch.group(1)!);
-    final m = int.tryParse(isoMatch.group(2)!);
-    final d = int.tryParse(isoMatch.group(3)!);
-    if (y != null && m != null && d != null) {
-      return DateTime(y, m, d);
-    }
-  }
-
-  // Display format: DD MMM YYYY (e.g. '26 OCT 2026')
-  final parts = trimmed.split(RegExp(r'\s+'));
-  if (parts.length == 3) {
-    final day = int.tryParse(parts[0]);
-    const months = {
-      'JAN': 1,
-      'FEB': 2,
-      'MAR': 3,
-      'APR': 4,
-      'MAY': 5,
-      'JUN': 6,
-      'JUL': 7,
-      'AUG': 8,
-      'SEP': 9,
-      'OCT': 10,
-      'NOV': 11,
-      'DEC': 12,
-    };
-    final month = months[parts[1].toUpperCase()];
-    final year = int.tryParse(parts[2]);
-    if (day != null && month != null && year != null) {
-      return DateTime(year, month, day);
-    }
-  }
-
-  return DateTime.tryParse(trimmed);
-}
-
-String formatShortChartDate(DateTime dt) {
-  const shortMonths = [
-    '',
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${dt.day} ${shortMonths[dt.month]}';
-}
+// Re-export date utilities so existing feature screens stay backwards-compatible.
+export 'package:biolens/core/utils/date_utils.dart';
 
 class _ResolvedTrendData {
   final String title;
@@ -120,18 +61,36 @@ class TrendLineChartWidget extends StatelessWidget {
   static String _normalizeName(String name) =>
       name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
 
-  static bool _matchesBiomarker(String a, String b) {
+  /// Clinically safe biomarker name matcher used when canonical keys are absent.
+  /// Prevents conflating distinct analytes (e.g. Hemoglobin g/dL vs HbA1c %,
+  /// or Fasting Glucose vs Post-Prandial / Random Glucose).
+  static bool matchesBiomarker(String a, String b) {
     final na = _normalizeName(a);
     final nb = _normalizeName(b);
     if (na == nb) return true;
-    // Handle minor display variations like 'Fasting Glucose' vs 'Fasting Blood Glucose'
-    if (na.contains('glucose') && nb.contains('glucose')) return true;
+
+    final aIsHba1c =
+        na.contains('hba1c') || na.contains('glycated') || na.contains('a1c');
+    final bIsHba1c =
+        nb.contains('hba1c') || nb.contains('glycated') || nb.contains('a1c');
+    if (aIsHba1c || bIsHba1c) return aIsHba1c && bIsHba1c;
+
+    final aIsFastingGlucose =
+        na.contains('fasting') && na.contains('glucose') || na == 'fbs';
+    final bIsFastingGlucose =
+        nb.contains('fasting') && nb.contains('glucose') || nb == 'fbs';
+    if (aIsFastingGlucose || bIsFastingGlucose) {
+      return aIsFastingGlucose && bIsFastingGlucose;
+    }
+
     if (na.contains('ldl') && nb.contains('ldl')) return true;
     if (na.contains('hdl') && nb.contains('hdl')) return true;
     if (na.contains('hemoglobin') && nb.contains('hemoglobin')) return true;
     if (na.contains('vitamin d') && nb.contains('vitamin d')) return true;
     return false;
   }
+
+  static bool _matchesBiomarker(String a, String b) => matchesBiomarker(a, b);
 
   _ResolvedTrendData? _resolveTrendData() {
     final String activeBiomarker = biomarkerName ?? 'Fasting Blood Glucose';
