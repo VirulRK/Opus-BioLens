@@ -836,6 +836,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
               padding: const EdgeInsets.all(16),
               child: TrendLineChartWidget(
                 biomarkerName: bio.name,
+                canonicalKey: bio.canonicalKey,
                 title: "${bio.name} History",
                 refIntervalText: "Ref: ${bio.refIntervalText} ${bio.unit}",
                 refMin: bio.refMin,

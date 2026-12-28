@@ -5,8 +5,8 @@ import 'package:biolens/core/state/reports_store.dart';
 import '../state/reports_filter_state.dart';
 
 import 'package:biolens/core/theme/biolens_theme.dart';
+import 'package:biolens/core/utils/date_utils.dart';
 import 'package:biolens/core/widgets/swipe_reveal_remove.dart';
-import 'package:biolens/core/widgets/trend_line_chart.dart';
 
 import 'upload_report_modal.dart';
 import 'report_detail_screen.dart';
@@ -127,22 +127,7 @@ class _ReportsTabState extends State<ReportsTab> {
     } else if (diff > 7 && diff <= 30) {
       return "Last 30 days";
     } else {
-      const monthNames = [
-        "",
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-      ];
-      return "${monthNames[d.month]} ${d.year}";
+      return formatMonthYearHeading(d);
     }
   }
 
