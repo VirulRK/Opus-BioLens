@@ -1,0 +1,164 @@
+:root {
+  /* Primary Brand Greens */
+  --bl-forest: #1B5E20;
+  --bl-primary: #1B5E20;
+  --bl-primary-dark: #144517;
+  --bl-emerald: #2E7D32;
+  --bl-emerald-deep: #0E7A50;
+  --bl-emerald-accent: #10B981;
+  --bl-emerald-vibrant: #00A854;
+  --bl-leaf: #388E3C;
+  --bl-mint: #E8F5E9;
+  --bl-mint-soft: #D1FAE5;
+  --bl-mint-border: #A7F3D0;
+  --bl-mint-glow: #6EE7B7;
+  --bl-mint-bright: #34D399;
+  --bl-mint-highlight: #4ADE80;
+  --bl-mint-success: #00D26A;
+  --bl-mint-tint: #C7EDE0;
+
+  /* Surfaces & Backgrounds */
+  --bl-bg: #F9FAFB;
+  --bl-surface: #FFFFFF;
+  --bl-surface-subtle: #F4F6F4;
+  --bl-surface-soft: #F9FAF8;
+  --bl-surface-tinted: #F3FAF5;
+  --bl-surface-selected: #F0FDF4;
+  --bl-hero-green: #1E3A1E;
+
+  /* Status & Severity */
+  --bl-warning: #D97706;
+  --bl-warning-light: #FEF3C7;
+  --bl-attention: #B45309;
+  --bl-attention-light: #FFFBEB;
+  --bl-success: #16A34A;
+  --bl-success-light: #DCFCE7;
+  --bl-danger: #DC2626;
+  --bl-danger-light: #FEE2E2;
+  --bl-danger-surface: #FEF7F6;
+  --bl-info: #0284C7;
+  --bl-info-dark: #0369A1;
+  --bl-info-light: #E0F2FE;
+  --bl-info-surface: #F0F9FF;
+
+  /* Category Accents */
+  --bl-teal: #0D9488;
+  --bl-purple: #7C3AED;
+  --bl-orange: #EA580C;
+  --bl-indigo-dark: #1E3A8A;
+  --bl-caregiver-banner: #EA8C00;
+
+  /* Text */
+  --bl-text: #111827;
+  --bl-text-secondary: #4B5563;
+  --bl-text-muted: #6B7280;
+
+  /* Borders & Shadows */
+  --bl-border: #E5E7EB;
+  --bl-border-light: #F3F4F6;
+  --bl-halo: 0 3px 16px rgba(16, 185, 129, 0.08),
+    2px -2px 28px rgba(52, 211, 153, 0.04),
+    0 2px 6px rgba(0, 0, 0, 0.02);
+  --bl-halo-hover: 0 10px 28px rgba(27, 94, 32, 0.12),
+    0 4px 12px rgba(16, 185, 129, 0.08);
+  --bl-forest-shadow: 0 8px 24px rgba(27, 94, 32, 0.28);
+
+  /* Radii */
+  --bl-r-xs: 8px;
+  --bl-r-sm: 12px;
+  --bl-r-md: 16px;
+  --bl-r-lg: 20px;
+  --bl-r-xl: 24px;
+  --bl-r-sheet: 28px;
+  --bl-r-pill: 999px;
+
+  /* Fonts */
+  --bl-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --bl-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Layout */
+  --bl-sidebar-w: 268px;
+  --bl-header-h: 76px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--bl-font);
+  background-color: var(--bl-bg);
+  color: var(--bl-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Ambient Glow Canvas */
+.ambient-canvas {
+  position: relative;
+  min-height: 100vh;
+  background-color: var(--bl-bg);
+  overflow-x: hidden;
+}
+
+.ambient-canvas::before,
+.ambient-canvas::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(72px);
+}
+
+.ambient-canvas::before {
+  width: 520px;
+  height: 520px;
+  top: -160px;
+  right: -120px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(209, 250, 229, 0.05) 60%, transparent 100%);
+}
+
+.ambient-canvas::after {
+  width: 460px;
+  height: 460px;
+  bottom: -140px;
+  left: -100px;
+  background: radial-gradient(circle, rgba(27, 94, 32, 0.09) 0%, rgba(52, 211, 153, 0.04) 60%, transparent 100%);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(27, 94, 32, 0.4);
+}
