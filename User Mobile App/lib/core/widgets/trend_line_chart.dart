@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:biolens/core/models/biomarker_model.dart';
 import 'package:biolens/core/models/lab_report_model.dart';
 import 'package:biolens/core/theme/biolens_theme.dart';
 import 'package:biolens/core/utils/date_utils.dart';
-
-// Re-export date utilities so existing feature screens stay backwards-compatible.
-export 'package:biolens/core/utils/date_utils.dart';
 
 class _ResolvedTrendData {
   final String title;
@@ -32,6 +30,7 @@ class _ResolvedTrendData {
 
 class TrendLineChartWidget extends StatelessWidget {
   final String? biomarkerName;
+  final String? canonicalKey;
   final String? title;
   final String? refIntervalText;
   final List<double>? values;
@@ -47,6 +46,7 @@ class TrendLineChartWidget extends StatelessWidget {
   const TrendLineChartWidget({
     super.key,
     this.biomarkerName,
+    this.canonicalKey,
     this.title,
     this.refIntervalText,
     this.values,
@@ -61,36 +61,57 @@ class TrendLineChartWidget extends StatelessWidget {
   static String _normalizeName(String name) =>
       name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
 
-  /// Clinically safe biomarker name matcher used when canonical keys are absent.
-  /// Prevents conflating distinct analytes (e.g. Hemoglobin g/dL vs HbA1c %,
-  /// or Fasting Glucose vs Post-Prandial / Random Glucose).
+  static bool _isHbA1c(String normalized) =>
+      normalized.contains('hba1c') ||
+      normalized.contains('glycated') ||
+      RegExp(r'\ba1c\b').hasMatch(normalized);
+
+  static bool _isPlainHemoglobin(String normalized) =>
+      !_isHbA1c(normalized) &&
+      (normalized.contains('hemoglobin') ||
+          normalized.contains('haemoglobin') ||
+          RegExp(r'\bhb\b').hasMatch(normalized));
+
+  static bool _isFastingGlucose(String normalized) =>
+      !normalized.contains('post') &&
+      !normalized.contains('ppbs') &&
+      !normalized.contains('random') &&
+      (normalized.contains('fasting') && normalized.contains('glucose') ||
+          normalized == 'fbs' ||
+          normalized == 'fasting blood sugar');
+
+  /// Clinically safe biomarker name matcher preventing distinct assays
+  /// (e.g. Hemoglobin g/dL vs HbA1c %, or Fasting Glucose vs PPBS) from colliding.
   static bool matchesBiomarker(String a, String b) {
     final na = _normalizeName(a);
     final nb = _normalizeName(b);
     if (na == nb) return true;
 
-    final aIsHba1c =
-        na.contains('hba1c') || na.contains('glycated') || na.contains('a1c');
-    final bIsHba1c =
-        nb.contains('hba1c') || nb.contains('glycated') || nb.contains('a1c');
-    if (aIsHba1c || bIsHba1c) return aIsHba1c && bIsHba1c;
-
-    final aIsFastingGlucose =
-        na.contains('fasting') && na.contains('glucose') || na == 'fbs';
-    final bIsFastingGlucose =
-        nb.contains('fasting') && nb.contains('glucose') || nb == 'fbs';
-    if (aIsFastingGlucose || bIsFastingGlucose) {
-      return aIsFastingGlucose && bIsFastingGlucose;
+    if (_isHbA1c(na) || _isHbA1c(nb)) {
+      return _isHbA1c(na) && _isHbA1c(nb);
     }
-
+    if (_isPlainHemoglobin(na) && _isPlainHemoglobin(nb)) return true;
+    if (_isFastingGlucose(na) && _isFastingGlucose(nb)) return true;
     if (na.contains('ldl') && nb.contains('ldl')) return true;
     if (na.contains('hdl') && nb.contains('hdl')) return true;
-    if (na.contains('hemoglobin') && nb.contains('hemoglobin')) return true;
     if (na.contains('vitamin d') && nb.contains('vitamin d')) return true;
     return false;
   }
 
-  static bool _matchesBiomarker(String a, String b) => matchesBiomarker(a, b);
+  static bool _matchesBiomarker(
+    BiomarkerData bio,
+    String targetName,
+    String? targetCanonicalKey,
+  ) {
+    // 1. Prefer exact canonicalKey match when available
+    if (targetCanonicalKey != null &&
+        targetCanonicalKey.isNotEmpty &&
+        bio.canonicalKey != null &&
+        bio.canonicalKey!.isNotEmpty) {
+      return bio.canonicalKey == targetCanonicalKey;
+    }
+    return matchesBiomarker(bio.name, targetName);
+  }
 
   _ResolvedTrendData? _resolveTrendData() {
     final String activeBiomarker = biomarkerName ?? 'Fasting Blood Glucose';
@@ -129,7 +150,7 @@ class TrendLineChartWidget extends StatelessWidget {
       for (final report in reports!) {
         if (report.isProcessing || report.hasAiAnalysisFailed) continue;
         for (final bio in report.biomarkers) {
-          if (_matchesBiomarker(bio.name, activeBiomarker)) {
+          if (_matchesBiomarker(bio, activeBiomarker, canonicalKey)) {
             final dt = parseBioLensDate(report.date) ?? DateTime(1970);
             matched.add((
               date: dt,
@@ -176,8 +197,8 @@ class TrendLineChartWidget extends StatelessWidget {
 
     // 3. Legacy mock fallback ONLY for the 4 known HomeTab demo biomarkers;
     //    never silently show fake Fasting Glucose data for unrelated biomarkers!
-    final lower = activeBiomarker.toLowerCase();
-    if (lower.contains('glucose')) {
+    final lower = _normalizeName(activeBiomarker);
+    if (_isFastingGlucose(lower)) {
       return _ResolvedTrendData(
         title: title ?? 'Fasting Blood Glucose Trajectory',
         refText: refIntervalText ?? 'Ref: 70–99 mg/dL',
@@ -203,7 +224,7 @@ class TrendLineChartWidget extends StatelessWidget {
         unit: 'mg/dL',
       );
     }
-    if (lower.contains('hemoglobin') || lower == 'hb') {
+    if (_isPlainHemoglobin(lower)) {
       return _ResolvedTrendData(
         title: title ?? 'Hemoglobin (Hb) Trajectory',
         refText: refIntervalText ?? 'Ref: 13.5–17.5 g/dL',

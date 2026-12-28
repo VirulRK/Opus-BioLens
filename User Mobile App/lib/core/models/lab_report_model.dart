@@ -2,6 +2,7 @@ import 'biomarker_model.dart';
 
 class LabReportModel {
   final String id;
+  final String? profileId;
   final String title;
   final String labName;
   final String date;
@@ -16,6 +17,7 @@ class LabReportModel {
 
   const LabReportModel({
     required this.id,
+    this.profileId,
     required this.title,
     required this.labName,
     required this.date,
@@ -33,6 +35,7 @@ class LabReportModel {
 
   LabReportModel copyWith({
     String? id,
+    String? profileId,
     String? title,
     String? labName,
     String? date,
@@ -47,6 +50,7 @@ class LabReportModel {
   }) {
     return LabReportModel(
       id: id ?? this.id,
+      profileId: profileId ?? this.profileId,
       title: title ?? this.title,
       labName: labName ?? this.labName,
       date: date ?? this.date,
@@ -61,29 +65,70 @@ class LabReportModel {
     );
   }
 
+  /// Parses both Flutter camelCase JSON and FastAPI/MongoDB snake_case JSON.
   factory LabReportModel.fromJson(Map<String, dynamic> json) {
+    final biomarkersList = (json['biomarkers'] as List<dynamic>? ?? const [])
+        .map((e) => BiomarkerData.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    final labOrigin = json['lab_origin'] as Map<String, dynamic>?;
+    final analysis = json['analysis'] as Map<String, dynamic>?;
+    final nestedAnalysis = analysis?['analysis'] as Map<String, dynamic>?;
+
+    final rawBullets =
+        (json['aiSummaryBullets'] as List<dynamic>?) ??
+        (analysis?['summary_bullets'] as List<dynamic>?) ??
+        (nestedAnalysis?['personalized_suggestions'] as List<dynamic>?) ??
+        const [];
+    final bullets = rawBullets.map((e) => e.toString()).toList();
+    if (bullets.isEmpty && nestedAnalysis?['summary'] is String) {
+      bullets.add(nestedAnalysis!['summary'] as String);
+    }
+
+    final resolvedAbnormal =
+        (json['abnormalCount'] as int?) ??
+        (json['abnormal_count'] as int?) ??
+        biomarkersList.where((b) => b.isHigh || b.isLow).length;
+
     return LabReportModel(
-      id: json['id'] as String? ?? '',
-      title: json['title'] as String? ?? '',
-      labName: json['labName'] as String? ?? '',
-      date: json['date'] as String? ?? '',
+      id: (json['id'] as String?) ?? (json['_id']?.toString()) ?? '',
+      profileId:
+          (json['profileId'] as String?) ?? (json['profile_id'] as String?),
+      title:
+          (json['title'] as String?) ??
+          (json['report_type'] as String?) ??
+          'Laboratory Report',
+      labName:
+          (json['labName'] as String?) ??
+          (labOrigin?['lab_name'] as String?) ??
+          'Laboratory',
+      date: (json['date'] as String?) ?? (json['test_date'] as String?) ?? '',
       source: json['source'] as String? ?? 'Manual Upload',
-      abnormalCount: json['abnormalCount'] as int? ?? 0,
-      totalBiomarkers: json['totalBiomarkers'] as int? ?? 0,
-      biomarkers: (json['biomarkers'] as List<dynamic>? ?? const [])
-          .map((e) => BiomarkerData.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      aiSummaryBullets: (json['aiSummaryBullets'] as List<dynamic>? ?? const [])
-          .map((e) => e.toString())
-          .toList(),
-      isProcessing: json['isProcessing'] as bool? ?? false,
-      isAiAnalyzed: json['isAiAnalyzed'] as bool? ?? true,
-      hasAiAnalysisFailed: json['hasAiAnalysisFailed'] as bool? ?? false,
+      abnormalCount: resolvedAbnormal,
+      totalBiomarkers:
+          (json['totalBiomarkers'] as int?) ??
+          (json['total_biomarkers'] as int?) ??
+          biomarkersList.length,
+      biomarkers: biomarkersList,
+      aiSummaryBullets: bullets,
+      isProcessing:
+          (json['isProcessing'] as bool?) ??
+          (json['is_processing'] as bool?) ??
+          false,
+      isAiAnalyzed:
+          (json['isAiAnalyzed'] as bool?) ??
+          (json['is_ai_analyzed'] as bool?) ??
+          (analysis != null),
+      hasAiAnalysisFailed:
+          (json['hasAiAnalysisFailed'] as bool?) ??
+          (json['has_ai_analysis_failed'] as bool?) ??
+          false,
     );
   }
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    if (profileId != null) 'profile_id': profileId,
     'title': title,
     'labName': labName,
     'date': date,
