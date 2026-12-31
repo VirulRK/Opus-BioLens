@@ -738,3 +738,81 @@ def test_doctor_remove_sync_and_revoked_errors(env):
         and n["is_highlighted"] is False
         for n in notifs
     )
+
+
+def test_atlas_report_shape_and_legacy_redaction_counts_excluded(env, tmp_path: Path):
+    client, test_db, _, now = env
+    atlas_rep_id = "rep_atlas_01"
+    test_db.col(COL_REPORTS).insert_one(
+        {
+            "_id": atlas_rep_id,
+            "profile_id": PROFILE_ID,
+            "report_type": "HbA1c Panel",
+            "lab_origin": {"lab_name": "Lanka Hospitals"},
+            "original_file": {
+                "filename": "hba1c_atlas.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 15,
+                "blob_path": f"{PROFILE_ID}/{atlas_rep_id}.pdf",
+            },
+            "test_date": "2026-03-22",
+            "source": "lab_direct",
+            "abnormal_count": 0,
+            "created_at": format_utc(now),
+            "deleted_at": None,
+            "biomarkers": [],
+            "redaction_counts": {"PERSON": 3},
+            "analysis": {"summary": "HIDDEN"},
+            "snapshot": {"raw": "HIDDEN"},
+        }
+    )
+    (tmp_path / "uploads" / PROFILE_ID / f"{atlas_rep_id}.pdf").write_bytes(b"%PDF-1.4 ATLAS!")
+
+    reports = client.get(f"/doctor-share/reports?profile_id={PROFILE_ID}", headers=_make_user_token(OWNER_ID)).json()[
+        "reports"
+    ]
+    atlas_summary = next(r for r in reports if r["id"] == atlas_rep_id)
+    assert atlas_summary["laboratory_name"] == "Lanka Hospitals"
+    assert atlas_summary["original_file_name"] == "hba1c_atlas.pdf"
+    assert atlas_summary["has_original_file"] is True
+
+    created = _create_pass(client, report_ids=[atlas_rep_id], session_name="Atlas Shape Test").json()
+    access = client.post("/portal/access", json={"token": created["token"]})
+    assert access.status_code == 200
+    assert "redaction_counts" not in access.text
+    assert "HIDDEN" not in access.text
+    rep_bundle = access.json()["bundle"]["reports"][0]
+    assert rep_bundle["laboratory_name"] == "Lanka Hospitals"
+    assert rep_bundle["original_file"]["file_name"] == "hba1c_atlas.pdf"
+    assert rep_bundle["original_file"]["content_type"] == "application/pdf"
+
+    file_res = client.get(
+        f"/portal/sessions/{created['grant']['id']}/reports/{atlas_rep_id}/file?disposition=inline",
+        headers={"Authorization": f"Bearer {access.json()['device_session_token']}"},
+    )
+    assert file_res.status_code == 200
+    assert file_res.headers["content-type"] == "application/pdf"
+    assert "hba1c_atlas.pdf" in file_res.headers["content-disposition"]
+
+
+def test_ensure_indexes_resilient_to_operation_failure():
+    from pymongo.errors import OperationFailure
+
+    class _ConflictingCollection:
+        name = "temporary_access_grants"
+
+        def index_information(self):
+            return {}
+
+        def create_index(self, keys, **kwargs):
+            raise OperationFailure("Index already exists with different options", code=85)
+
+    test_db = DatabaseManager(mongo_uri="", db_name="biolens_test_idx")
+    # Should log a warning and return cleanly without raising.
+    test_db._ensure_index_safe(_ConflictingCollection(), [("access_token_hash", 1)], unique=True, name="idx_grants_token_hash")
+
+    # Pre-existing reversed/non-unique Atlas index should also be skipped without error.
+    col = test_db.col(COL_GRANTS)
+    col.indexes[IDX_GRANTS_TOKEN_HASH] = {"keys": [("access_token_hash", 1)], "unique": False}
+    test_db.ensure_indexes()
+    assert col.indexes[IDX_GRANTS_TOKEN_HASH]["unique"] is False

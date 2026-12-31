@@ -48,14 +48,14 @@ IDX_GRANTS_TOKEN_HASH = "idx_grants_token_hash"
 IDX_GRANTS_PROFILE_ACTIVE = "idx_grants_profile_active"
 IDX_AUDIT_PROFILE_TIME = "idx_audit_profile_time"
 IDX_AUDIT_GRANT = "idx_audit_grant"
-IDX_NOTIFICATIONS_RECIPIENT_READ = "idx_notifications_recipient_read"
+IDX_NOTIFICATIONS_USER_READ = "idx_notifications_user_read"
 
 # Event & notification identifiers
 EVENT_CATEGORY_DOCTOR_ACCESS = "DOCTOR_ACCESS"
 NOTIFICATION_TYPE_DOCTOR_QR = "doctorQr"
 
-# Projections (Rule 3: never expose AI analysis or raw OCR snapshot to doctors)
-REPORT_PORTAL_PROJECTION: dict[str, int] = {"analysis": 0, "snapshot": 0}
+# Projections (Rule 3: never expose AI analysis, raw OCR snapshot, or legacy redaction counts)
+REPORT_PORTAL_PROJECTION: dict[str, int] = {"analysis": 0, "snapshot": 0, "redaction_counts": 0}
 USER_NAME_ONLY_PROJECTION: dict[str, int] = {"full_name": 1}
 
 # Defaults

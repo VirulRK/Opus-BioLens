@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import copy
+import logging
 from datetime import datetime, timezone
 from typing import Any
 
 from pymongo import ASCENDING, DESCENDING, MongoClient
-from pymongo.errors import DuplicateKeyError
+from pymongo.errors import DuplicateKeyError, OperationFailure
 
 from app.config import settings
 from app.constants import (
@@ -20,9 +21,11 @@ from app.constants import (
     IDX_AUDIT_PROFILE_TIME,
     IDX_GRANTS_PROFILE_ACTIVE,
     IDX_GRANTS_TOKEN_HASH,
-    IDX_NOTIFICATIONS_RECIPIENT_READ,
+    IDX_NOTIFICATIONS_USER_READ,
     DbBackend,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def utc_now() -> datetime:
@@ -301,23 +304,74 @@ class DatabaseManager:
             self._memory_collections[name] = InMemoryCollection(name)
         return self._memory_collections[name]
 
+    @staticmethod
+    def _ensure_index_safe(collection: Any, keys: list[tuple[str, Any]], **kwargs: Any) -> None:
+        """Create an index without crashing or dropping conflicting pre-existing Atlas indexes."""
+        name = kwargs.get("name")
+        try:
+            existing = collection.index_information() if hasattr(collection, "index_information") else {}
+        except Exception as exc:
+            logger.warning("Could not inspect existing indexes on %s: %s", getattr(collection, "name", "?"), exc)
+            existing = {}
+
+        if name and name in existing:
+            meta = existing[name]
+            existing_keys = list(meta.get("key", meta.get("keys", [])))
+            want_unique = bool(kwargs.get("unique", False))
+            has_unique = bool(meta.get("unique", False))
+            if existing_keys != list(keys) or has_unique != want_unique:
+                logger.warning(
+                    "Index %s already exists with keys=%s unique=%s (desired keys=%s unique=%s); skipping.",
+                    name,
+                    existing_keys,
+                    has_unique,
+                    list(keys),
+                    want_unique,
+                )
+            return
+
+        try:
+            collection.create_index(keys, **kwargs)
+        except OperationFailure as exc:
+            logger.warning(
+                "Skipping index %s on %s due to OperationFailure: %s",
+                name or keys,
+                getattr(collection, "name", "?"),
+                exc,
+            )
+
     def ensure_indexes(self) -> None:
         """Idempotently create required indexes. Strictly NO TTL index on temporary_access_grants."""
         grants = self.col(COL_GRANTS)
-        grants.create_index([("access_token_hash", ASCENDING)], unique=True, name=IDX_GRANTS_TOKEN_HASH)
-        grants.create_index(
+        self._ensure_index_safe(
+            grants,
+            [("access_token_hash", ASCENDING)],
+            unique=True,
+            name=IDX_GRANTS_TOKEN_HASH,
+        )
+        self._ensure_index_safe(
+            grants,
             [("profile_id", ASCENDING), ("is_revoked", ASCENDING), ("expires_at", ASCENDING)],
             name=IDX_GRANTS_PROFILE_ACTIVE,
         )
 
         audits = self.col(COL_AUDIT_LOGS)
-        audits.create_index([("profile_id", ASCENDING), ("timestamp", DESCENDING)], name=IDX_AUDIT_PROFILE_TIME)
-        audits.create_index([("grant_id", ASCENDING), ("timestamp", DESCENDING)], name=IDX_AUDIT_GRANT)
+        self._ensure_index_safe(
+            audits,
+            [("profile_id", ASCENDING), ("timestamp", DESCENDING)],
+            name=IDX_AUDIT_PROFILE_TIME,
+        )
+        self._ensure_index_safe(
+            audits,
+            [("grant_id", ASCENDING), ("timestamp", DESCENDING)],
+            name=IDX_AUDIT_GRANT,
+        )
 
         notifications = self.col(COL_NOTIFICATIONS)
-        notifications.create_index(
-            [("recipient_user_id", ASCENDING), ("is_read", ASCENDING), ("created_at", DESCENDING)],
-            name=IDX_NOTIFICATIONS_RECIPIENT_READ,
+        self._ensure_index_safe(
+            notifications,
+            [("user_id", ASCENDING), ("is_read", ASCENDING), ("created_at", DESCENDING)],
+            name=IDX_NOTIFICATIONS_USER_READ,
         )
 
     def seed_dev_data(self) -> None:
