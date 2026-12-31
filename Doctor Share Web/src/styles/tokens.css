@@ -1,0 +1,113 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: biolens (brand-locked) · mode: light · v2.0.0 */
+/* critique: BioLens clinical read-only portal; zero filler copy, zero AI/charts, strict tabular numerals and WCAG AA contrast. */
+/* waive 48-brand: BioLens brand hex palette locked by specification in light mode only. */
+
+:root {
+  /* Surfaces & Canvas (Light Mode ONLY) */
+  --bl-canvas: #f6f8f7;
+  --bl-surface: #ffffff;
+  --bl-surface-subtle: #f2f5f3;
+
+  /* BioLens Brand Palette */
+  --bl-primary: #166534;
+  --bl-primary-hover: #14532d;
+  --bl-emerald-clinical: #15803d;
+  --bl-mint-soft: #ecf5ef;
+  --bl-sage-wash: #e2f1e7;
+  --bl-botanical-border: #c5dec9;
+  --bl-on-primary: #ffffff;
+
+  /* Text Hierarchy */
+  --bl-text-primary: #111827;
+  --bl-text-secondary: #4b5563;
+  --bl-text-muted: #596370;
+
+  /* Borders */
+  --bl-border-hairline: #e5e7eb;
+  --bl-border-control: #8a94a6;
+
+  /* Clinical Status ONLY */
+  --bl-success-fg: #166534;
+  --bl-success-bg: #ecfdf5;
+  --bl-success-border: #c5dec9;
+
+  --bl-warning-fg: #92400e;
+  --bl-warning-bg: #fffbeb;
+  --bl-warning-border: #f59e0b;
+
+  --bl-danger-fg: #b91c1c;
+  --bl-danger-hover: #991b1b;
+  --bl-danger-bg: #fef2f2;
+  --bl-danger-border: #fecaca;
+
+  /* Track & Neutral Range Elements */
+  --bl-range-track: #e5e7eb;
+  --bl-range-normal: #15803d;
+  --bl-range-normal-tint: #dcf0e3;
+  --bl-range-alert: #b91c1c;
+  --bl-overlay: rgba(17, 24, 39, 0.48);
+
+  /* Elevation (no green glow shadows) */
+  --bl-shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --bl-shadow-modal: 0 12px 32px rgba(17, 24, 39, 0.14);
+
+  /* Typography */
+  --bl-font-heading: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+  --bl-font-body: 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+
+  /* Weights (strictly 400-700, zero 800/900) */
+  --bl-weight-regular: 400;
+  --bl-weight-medium: 500;
+  --bl-weight-semibold: 600;
+  --bl-weight-bold: 700;
+
+  /* Type Scale */
+  --bl-text-xs: 0.75rem;
+  --bl-text-sm: 0.875rem;
+  --bl-text-base: 1rem;
+  --bl-text-lg: 1.125rem;
+  --bl-text-xl: 1.25rem;
+  --bl-text-2xl: 1.5rem;
+
+  /* Apple Optical Letter-Spacing */
+  --bl-tracking-heading: -0.022em;
+  --bl-tracking-title: -0.015em;
+  --bl-tracking-body: 0em;
+  --bl-tracking-code: 0.08em;
+
+  /* Strict 8px Spacing Rhythm */
+  --bl-space-1: 4px;
+  --bl-space-2: 8px;
+  --bl-space-3: 12px;
+  --bl-space-4: 16px;
+  --bl-space-5: 20px;
+  --bl-space-6: 24px;
+  --bl-space-8: 32px;
+  --bl-space-10: 40px;
+
+  /* Radii */
+  --bl-radius-card: 16px;
+  --bl-radius-control: 12px;
+  --bl-radius-pill: 9999px;
+  --bl-radius-bar: 9999px;
+  --bl-radius-inner: 10px;
+
+  /* Layout */
+  --bl-container-max: 1040px;
+  --bl-sidebar-width: 280px;
+  --bl-topbar-height: 64px;
+  --bl-tap-min: 44px;
+
+  /* Z-index layers */
+  --bl-z-base: 1;
+  --bl-z-sticky: 200;
+  --bl-z-modal: 400;
+  --bl-z-toast: 500;
+
+  /* Motion */
+  --bl-dur-micro: 120ms;
+  --bl-dur-short: 200ms;
+  --bl-ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
