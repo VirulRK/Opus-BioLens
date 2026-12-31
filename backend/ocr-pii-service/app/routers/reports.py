@@ -236,7 +236,6 @@ async def get_report_snapshot(report_id: str, user_id: str = Depends(get_current
     snap = dict(rec["snapshot"])
     snap.pop("ownership", None)
     snap.pop("lab_origin", None)
-    snap.pop("redaction_counts", None)
     snap["saved_id"] = rec["id"]
     is_med = _resolve_is_medical(rec, snap)
     snap["is_medical_report"] = is_med
@@ -244,7 +243,6 @@ async def get_report_snapshot(report_id: str, user_id: str = Depends(get_current
         payload = dict(snap["ai_payload"])
         payload.pop("retake_reason", None)
         payload.pop("warnings", None)
-        payload.pop("redaction_counts", None)
         payload.pop("is_medical_report", None)
         payload.pop("has_unreadable_regions", None)
         payload.pop("unreadable_region_count", None)

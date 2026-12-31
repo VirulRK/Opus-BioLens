@@ -1,0 +1,49 @@
+# Azure Container Apps deployment spec for BioLens Doctor Share Service
+properties:
+  configuration:
+    ingress:
+      external: true
+      targetPort: 8001
+      transport: auto
+  template:
+    containers:
+      - name: doctor-share-service
+        image: <YOUR_ACR>.azurecr.io/doctor-share-service:latest
+        resources:
+          cpu: 0.5
+          memory: 1.0Gi
+        env:
+          - name: DEV_MODE
+            value: "false"
+          - name: MONGO_URI
+            secretRef: mongo-uri
+          - name: MONGO_DB_NAME
+            value: "biolens"
+          - name: JWT_SECRET
+            secretRef: jwt-secret
+          - name: PORTAL_SESSION_SECRET
+            secretRef: portal-session-secret
+          - name: AZURE_STORAGE_CONNECTION_STRING
+            secretRef: azure-storage-connection-string
+          - name: AZURE_BLOB_CONTAINER
+            value: "original-reports"
+          - name: PORTAL_BASE_URL
+            value: "https://<YOUR_DOCTOR_PORTAL_HOST>"
+          - name: ALLOWED_ORIGINS
+            value: "https://<YOUR_DOCTOR_PORTAL_HOST>"
+        probes:
+          - type: Liveness
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          - type: Readiness
+            httpGet:
+              path: /ready
+              port: 8001
+            initialDelaySeconds: 10
+            periodSeconds: 10
+    scale:
+      minReplicas: 0
+      maxReplicas: 3

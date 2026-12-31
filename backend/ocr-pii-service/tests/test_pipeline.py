@@ -103,8 +103,6 @@ def test_medical_digital_pdf_zero_pii_colored_text_and_always_passes_quality():
     assert "199813204567" not in payload_text
     assert "Hemoglobin" in payload_text and "13.5" in payload_text
     assert "Fasting Glucose" in payload_text and "185" in payload_text
-    assert "redaction_counts" not in body
-    assert "redaction_counts" not in body["ai_payload"]
     assert "is_medical_report" not in body["ai_payload"]
     assert "has_unreadable_regions" not in body["ai_payload"]
     assert "unreadable_region_count" not in body["ai_payload"]
