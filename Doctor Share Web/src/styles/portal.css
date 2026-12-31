@@ -593,7 +593,7 @@ button:disabled {
 .field-input:focus-visible,
 .field-textarea:focus-visible {
   outline: 2px solid var(--bl-primary);
-  outline-offset: -1px;
+  outline-offset: 2px;
 }
 
 .field-input.is-error {

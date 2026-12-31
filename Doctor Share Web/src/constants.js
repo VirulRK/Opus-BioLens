@@ -188,6 +188,9 @@ export const UI_TEXT = {
   NOT_AVAILABLE: '—',
   SOURCE_UPLOAD: 'Upload',
   SOURCE_LAB: 'Lab',
+  LAB_LABEL: 'Lab',
+  DATE_LABEL: 'Date',
+  SOURCE_LABEL: 'Source',
 };
 
 export const EXTENSION_STATUS_LABELS = {

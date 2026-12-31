@@ -160,6 +160,24 @@ export function App() {
     setViewerDoc(null);
   }, []);
 
+  const openExtendModal = useCallback(() => {
+    setIsExtendModalOpen(true);
+  }, []);
+
+  const closeExtendModal = useCallback(() => {
+    setIsExtendModalOpen(false);
+  }, []);
+
+  const openAddModal = useCallback(() => {
+    setAddErrorState(null);
+    setIsAddModalOpen(true);
+  }, []);
+
+  const closeAddModal = useCallback(() => {
+    setIsAddModalOpen(false);
+    setAddErrorState(null);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (viewerUrlRef.current) {
@@ -758,10 +776,7 @@ export function App() {
                 setSelectedGrantId(grantId);
                 setActiveTab(TABS.SESSIONS);
               }}
-              onOpenAddModal={() => {
-                setAddErrorState(null);
-                setIsAddModalOpen(true);
-              }}
+              onOpenAddModal={openAddModal}
             />
 
             <div className="portal-content">
@@ -796,7 +811,7 @@ export function App() {
                   busyFileKey={busyFileKey}
                   isRemoving={isRemoving}
                   onUnlock={handleUnlockSession}
-                  onOpenExtendModal={() => setIsExtendModalOpen(true)}
+                  onOpenExtendModal={openExtendModal}
                   onRemoveSession={handleRemoveSession}
                   onFileAction={handleFileAction}
                 />
@@ -807,10 +822,7 @@ export function App() {
                   <button
                     type="button"
                     className="btn btn-primary"
-                    onClick={() => {
-                      setAddErrorState(null);
-                      setIsAddModalOpen(true);
-                    }}
+                    onClick={openAddModal}
                   >
                     <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" />
                     <span>{UI_TEXT.ADD_SESSION}</span>
@@ -839,7 +851,7 @@ export function App() {
         isOpen={isExtendModalOpen}
         patientName={selectedBundle?.patient?.full_name}
         isSubmitting={isExtending}
-        onClose={() => setIsExtendModalOpen(false)}
+        onClose={closeExtendModal}
         onSubmit={handleExtendSubmit}
       />
 
@@ -847,10 +859,7 @@ export function App() {
         isOpen={isAddModalOpen}
         isSubmitting={isAddingSession}
         errorState={addErrorState}
-        onClose={() => {
-          setIsAddModalOpen(false);
-          setAddErrorState(null);
-        }}
+        onClose={closeAddModal}
         onSubmit={handleAddSessionSubmit}
       />
     </div>

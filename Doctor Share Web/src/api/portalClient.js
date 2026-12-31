@@ -19,19 +19,30 @@ async function parseErrorResponse(response) {
     payload = null;
   }
 
-  const errorObj = payload?.error || payload?.detail || payload || {};
+  const errorField = payload?.error;
+  const errorObj =
+    errorField && typeof errorField === 'object'
+      ? errorField
+      : payload?.detail && typeof payload.detail === 'object'
+      ? payload.detail
+      : {};
+
   const code =
-    typeof errorObj.code === 'string'
+    typeof errorField === 'string' && errorField.trim()
+      ? errorField.trim()
+      : typeof errorObj.code === 'string'
       ? errorObj.code
       : typeof payload?.code === 'string'
       ? payload.code
       : ERROR_CODES.NETWORK_ERROR;
+
   const message =
     typeof errorObj.message === 'string'
       ? errorObj.message
       : typeof payload?.message === 'string'
       ? payload.message
       : response.statusText || 'Request failed';
+
   const details =
     errorObj.details && typeof errorObj.details === 'object'
       ? errorObj.details

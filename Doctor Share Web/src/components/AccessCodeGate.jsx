@@ -45,7 +45,7 @@ export function AccessCodeGate({
         <div className={`gate-icon ${isInline ? 'gate-icon-warning' : ''}`} aria-hidden="true">
           {isInline ? <Lock size={20} strokeWidth={1.75} /> : <KeyRound size={20} strokeWidth={1.75} />}
         </div>
-        <h2>{headingText}</h2>
+        {isInline ? <h2>{headingText}</h2> : <h1>{headingText}</h1>}
       </div>
 
       {(sessionName || patientName) && (

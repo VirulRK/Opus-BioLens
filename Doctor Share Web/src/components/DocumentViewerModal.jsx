@@ -21,20 +21,36 @@ export function DocumentViewerModal({ documentState, onClose, onDownload }) {
   const [zoom, setZoom] = useState(LIMITS.DEFAULT_IMAGE_ZOOM);
   const panelRef = useRef(null);
   const closeBtnRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  const isOpen = Boolean(documentState);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     setZoom(LIMITS.DEFAULT_IMAGE_ZOOM);
   }, [documentState?.objectUrl]);
 
   useEffect(() => {
-    if (!documentState) return undefined;
+    if (!isOpen) return undefined;
     const previousFocus = document.activeElement;
     closeBtnRef.current?.focus();
+
+    return () => {
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus();
+      }
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key === 'Tab') {
@@ -53,13 +69,8 @@ export function DocumentViewerModal({ documentState, onClose, onDownload }) {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      if (previousFocus instanceof HTMLElement) {
-        previousFocus.focus();
-      }
-    };
-  }, [documentState, onClose]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   if (!documentState) return null;
 

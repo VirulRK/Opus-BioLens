@@ -28,8 +28,13 @@ export function AddSessionModal({
   const panelRef = useRef(null);
   const linkInputRef = useRef(null);
   const codeInputRef = useRef(null);
+  const onCloseRef = useRef(onClose);
   const linkId = useId();
   const codeId = useId();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -38,10 +43,20 @@ export function AddSessionModal({
     const previousFocus = document.activeElement;
     linkInputRef.current?.focus();
 
+    return () => {
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus();
+      }
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key === 'Tab') {
@@ -60,13 +75,8 @@ export function AddSessionModal({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      if (previousFocus instanceof HTMLElement) {
-        previousFocus.focus();
-      }
-    };
-  }, [isOpen, onClose]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   useEffect(() => {
     if (errorState?.requireCode) {

@@ -52,7 +52,13 @@ function getExtensionPillClass(status) {
 function getSourceLabel(source) {
   const normalized = String(source || '').trim().toLowerCase();
   if (normalized === 'upload' || normalized === 'patient_upload') return UI_TEXT.SOURCE_UPLOAD;
-  if (normalized === 'lab' || normalized === 'lab_verified') return UI_TEXT.SOURCE_LAB;
+  if (
+    normalized === 'lab' ||
+    normalized === 'lab_verified' ||
+    normalized === 'lab_direct'
+  ) {
+    return UI_TEXT.SOURCE_LAB;
+  }
   return source || UI_TEXT.NOT_AVAILABLE;
 }
 
@@ -363,19 +369,19 @@ export function SessionBundleView({
                   <dl className="report-meta-row">
                     {report.laboratory_name && (
                       <div className="meta-item">
-                        <dt className="meta-label">Lab</dt>
+                        <dt className="meta-label">{UI_TEXT.LAB_LABEL}</dt>
                         <dd className="meta-value">{report.laboratory_name}</dd>
                       </div>
                     )}
                     {report.test_date && (
                       <div className="meta-item">
-                        <dt className="meta-label">Date</dt>
+                        <dt className="meta-label">{UI_TEXT.DATE_LABEL}</dt>
                         <dd className="meta-value tabular">{formatDate(report.test_date)}</dd>
                       </div>
                     )}
                     {report.source && (
                       <div className="meta-item">
-                        <dt className="meta-label">Source</dt>
+                        <dt className="meta-label">{UI_TEXT.SOURCE_LABEL}</dt>
                         <dd className="meta-value">{getSourceLabel(report.source)}</dd>
                       </div>
                     )}
