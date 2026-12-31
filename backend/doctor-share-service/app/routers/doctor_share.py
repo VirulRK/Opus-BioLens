@@ -115,7 +115,7 @@ def create_share_pass(
         "report_titles": [resolve_report_title(doc) for doc in report_docs],
         "duration_config": body.duration_config.model_dump(mode="json"),
         "access_token_hash": token_hash,
-        "access_code_hash": access_code_hash,
+        "otp_hash": access_code_hash,
         "created_at": now_iso,
         "updated_at": now_iso,
         "expires_at": format_utc(expires_at),

@@ -318,15 +318,16 @@ def test_create_pass_hashes_only_and_validates_inputs(env):
 
     assert re.fullmatch(r"[A-Z0-9]{4}-[A-Z0-9]{4}", raw_code)
     assert all(ch in ACCESS_CODE_CHARSET for ch in raw_code.replace("-", ""))
-    assert data["share_url"] == f"http://portal.test/s/{raw_token}"
-    assert data["short_url"] == f"http://portal.test/d/{raw_token}"
+    assert data["share_url"] == f"http://portal.test/dr/{raw_token}"
+    assert data["short_url"] == f"http://portal.test/dr/{raw_token}"
     assert data["grant"]["status"] == "active"
 
     stored = test_db.col(COL_GRANTS).find_one({"_id": grant_id})
     expected_token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
     expected_code_hash = hashlib.sha256(raw_code.replace("-", "").encode()).hexdigest()
     assert stored["access_token_hash"] == expected_token_hash
-    assert stored["access_code_hash"] == expected_code_hash
+    assert stored["otp_hash"] == expected_code_hash
+    assert "access_code_hash" not in stored
     assert raw_token not in str(stored)
     assert raw_code not in str(stored)
     assert len(stored["access_token_hash"]) == 64
@@ -446,6 +447,8 @@ def test_grace_window_two_devices_then_otp_and_rate_limit(env):
     )
     assert limited.status_code == 429
     assert limited.json()["error"] == "rate_limited"
+    rate_audit = test_db.col(COL_AUDIT_LOGS).find_one({"grant_id": grant_id, "action_type": "PORTAL_RATE_LIMITED"})
+    assert rate_audit is not None
 
     # Different IP with valid code (normalized without hyphen/lowercase) succeeds.
     ok = client.post(
@@ -486,13 +489,36 @@ def test_auto_lock_sync_unlock_and_file_streaming(env):
     assert dl_res.status_code == 200
     assert dl_res.headers["content-disposition"].startswith("attachment;")
 
-    # Non-shared report returns 404.
+    # Cross-grant report ID returns 403 forbidden.
     assert (
         client.get(
             f"/portal/sessions/{grant_id}/reports/{REPORT_2}/file",
             headers={"Authorization": f"Bearer {session_token}"},
         ).status_code
-        == 404
+        == 403
+    )
+
+    # Forged portal JWT returns 401; valid token for another grant returns 403.
+    forged_jwt = jwt.encode(
+        {"grant_id": grant_id, "profile_id": PROFILE_ID, "scope": "doctor_portal", "unlocked_at": format_utc(now)},
+        "wrong-secret-key-at-least-32-bytes-long",
+        algorithm="HS256",
+    )
+    assert (
+        client.get(
+            f"/portal/sessions/{grant_id}/reports/{REPORT_1}/file",
+            headers={"Authorization": f"Bearer {forged_jwt}"},
+        ).status_code
+        == 401
+    )
+    other_pass = _create_pass(client, report_ids=[REPORT_2], session_name="Other Visit").json()
+    other_session = client.post("/portal/access", json={"token": other_pass["token"]}).json()["device_session_token"]
+    assert (
+        client.get(
+            f"/portal/sessions/{grant_id}/reports/{REPORT_1}/file",
+            headers={"Authorization": f"Bearer {other_session}"},
+        ).status_code
+        == 403
     )
 
     # Report older than 90 days returns 410 original_file_archived.
@@ -669,7 +695,7 @@ def test_doctor_remove_sync_and_revoked_errors(env):
     assert passes[0]["status"] == "removed_by_doctor"
     assert passes[0]["revoked_by"] == "doctor"
 
-    # Re-access and file stream return 410 grant_revoked with reason=removed_by_doctor.
+    # Re-access and file stream return 410 grant_revoked with reason=removed_by_doctor and no-store header.
     reaccess = client.post("/portal/access", json={"token": token})
     assert reaccess.status_code == 410
     assert reaccess.json()["error"] == "grant_revoked"
@@ -681,6 +707,7 @@ def test_doctor_remove_sync_and_revoked_errors(env):
     )
     assert file_after.status_code == 410
     assert file_after.json()["error"] == "grant_revoked"
+    assert file_after.headers["cache-control"] == "no-store, max-age=0"
 
     ext_after = client.post(
         f"/portal/sessions/{grant_id}/request-extension",
@@ -689,3 +716,25 @@ def test_doctor_remove_sync_and_revoked_errors(env):
     )
     assert ext_after.status_code == 410
     assert ext_after.json()["error"] == "grant_revoked"
+
+    # Patient-revoked pass cannot be overwritten to revoked_by="doctor".
+    p2 = _create_pass(client, report_ids=[REPORT_1], session_name="Patient Revoked").json()
+    p2_id = p2["grant"]["id"]
+    p2_session = client.post("/portal/access", json={"token": p2["token"]}).json()["device_session_token"]
+    client.post(f"/doctor-share/passes/{p2_id}/revoke", headers=_make_user_token(OWNER_ID))
+    overwrite_attempt = client.post(
+        f"/portal/sessions/{p2_id}/remove",
+        headers={"Authorization": f"Bearer {p2_session}"},
+    )
+    assert overwrite_attempt.status_code == 410
+    assert overwrite_attempt.json()["error"] == "grant_revoked"
+    assert overwrite_attempt.json()["details"]["reason"] == "revoked_by_patient"
+
+    # Doctor removal emits a non-highlighted pass_removed_by_doctor notification.
+    notifs = client.get("/doctor-share/notifications", headers=_make_user_token(OWNER_ID)).json()["notifications"]
+    assert any(
+        n["grant_id"] == grant_id
+        and n["action_type"] == "pass_removed_by_doctor"
+        and n["is_highlighted"] is False
+        for n in notifs
+    )

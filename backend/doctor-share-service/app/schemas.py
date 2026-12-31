@@ -1,15 +1,11 @@
 """Strict Pydantic v2 request and response schemas for Doctor Share API."""
 from __future__ import annotations
 
-from typing import Any
-
 from pydantic import BaseModel, Field, field_validator
 
 from app.constants import (
     EXTENSION_NOTE_MAX_LENGTH,
     HOURS_PER_UNIT,
-    MAX_DURATION_HOURS,
-    MIN_DURATION_HOURS,
     SESSION_NAME_MAX_LENGTH,
     DurationMode,
     DurationUnit,
@@ -26,19 +22,8 @@ class DurationConfig(BaseModel):
     value: int = Field(ge=1)
     unit: DurationUnit
 
-    @field_validator("value")
-    @classmethod
-    def validate_bounds(cls, v: int, info: Any) -> int:
-        # Full range check happens once unit is known (see model_validator below).
-        return v
-
     def total_hours(self) -> int:
         return self.value * HOURS_PER_UNIT[self.unit.value]
-
-    def validate_duration_window(self) -> None:
-        hours = self.total_hours()
-        if hours < MIN_DURATION_HOURS or hours > MAX_DURATION_HOURS:
-            raise ValueError(f"Duration must be between {MIN_DURATION_HOURS} hour and {MAX_DURATION_HOURS} hours (30 days).")
 
 
 class ExtensionRequestOut(BaseModel):

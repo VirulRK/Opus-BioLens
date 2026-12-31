@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.constants import ErrorCode
+from app.constants import CACHE_CONTROL_NO_STORE, ErrorCode
 
 
 class ServiceError(Exception):
@@ -36,6 +36,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=exc.status_code,
             content={"error": exc.code, "message": exc.message, "details": exc.details},
+            headers={"Cache-Control": CACHE_CONTROL_NO_STORE},
         )
 
     @app.exception_handler(RequestValidationError)

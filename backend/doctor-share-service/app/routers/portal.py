@@ -82,6 +82,23 @@ def _raise_if_revoked_or_expired(grant: dict, now) -> None:
         )
 
 
+def _check_rate_limit_or_raise(grant: dict, *, rate_key: str, request: Request, now) -> str:
+    ip_address, _ = extract_client_meta(request)
+    try:
+        rate_limiter.check_allowed(rate_key, ip_address, now=now)
+    except ServiceError:
+        write_audit_log(
+            db,
+            action=AuditAction.PORTAL_RATE_LIMITED,
+            profile_id=str(grant["profile_id"]),
+            grant_id=str(grant["_id"]),
+            actor_role=ActorRole.DOCTOR,
+            request=request,
+        )
+        raise
+    return ip_address
+
+
 def _verify_access_code_or_raise(
     grant: dict,
     *,
@@ -90,25 +107,12 @@ def _verify_access_code_or_raise(
     request: Request,
     now,
 ) -> None:
-    ip_address, _ = extract_client_meta(request)
     grant_id = str(grant["_id"])
     profile_id = str(grant["profile_id"])
-
-    try:
-        rate_limiter.check_allowed(rate_key, ip_address, now=now)
-    except ServiceError:
-        write_audit_log(
-            db,
-            action=AuditAction.PORTAL_RATE_LIMITED,
-            profile_id=profile_id,
-            grant_id=grant_id,
-            actor_role=ActorRole.DOCTOR,
-            request=request,
-        )
-        raise
+    ip_address = _check_rate_limit_or_raise(grant, rate_key=rate_key, request=request, now=now)
 
     normalized = normalize_access_code(raw_code)
-    if not normalized or not verify_secret(normalized, str(grant["access_code_hash"])):
+    if not normalized or not verify_secret(normalized, str(grant["otp_hash"])):
         remaining = rate_limiter.record_failure(rate_key, ip_address, now=now)
         write_audit_log(
             db,
@@ -145,8 +149,7 @@ def access_portal_pass(body: PortalAccessRequest, request: Request) -> dict:
     within_grace = is_within_grace_window(grant["created_at"], now=now)
 
     if not within_grace:
-        ip_address, _ = extract_client_meta(request)
-        rate_limiter.check_allowed(grant_id, ip_address, now=now)
+        _check_rate_limit_or_raise(grant, rate_key=grant_id, request=request, now=now)
         if not body.access_code or not body.access_code.strip():
             patient = resolve_patient_summary(db, profile_id, now=now)
             write_audit_log(
@@ -291,7 +294,7 @@ def stream_report_file(
         )
 
     if report_id not in grant.get("shared_report_ids", []):
-        raise ServiceError(ErrorCode.REPORT_NOT_FOUND, "Report is not part of this share pass.", 404)
+        raise ServiceError(ErrorCode.FORBIDDEN, "Report is not part of this share pass.", 403)
 
     profile_id = str(grant["profile_id"])
     report = db.col(COL_REPORTS).find_one(
@@ -405,6 +408,19 @@ def remove_portal_session(
     require_portal_session(grant_id, authorization)
     grant = get_grant_or_404(db, grant_id)
 
+    if grant.get("is_revoked"):
+        reason = (
+            "removed_by_doctor"
+            if grant.get("revoked_by") == RevokedBy.DOCTOR.value
+            else "revoked_by_patient"
+        )
+        raise ServiceError(
+            ErrorCode.GRANT_REVOKED,
+            "This share pass is no longer active.",
+            410,
+            details={"reason": reason},
+        )
+
     now = utc_now()
     now_iso = format_utc(now)
     db.col(COL_GRANTS).update_one(
@@ -421,6 +437,20 @@ def remove_portal_session(
     clear_grant_notification_highlights(db, grant_id)
 
     profile_id = str(grant["profile_id"])
+    session_label = grant.get("session_name") or "Doctor Share Pass"
+    for recipient_id in resolve_notification_recipients(db, profile_id, grant):
+        create_doctor_qr_notification(
+            db,
+            recipient_user_id=recipient_id,
+            profile_id=profile_id,
+            grant_id=grant_id,
+            action_type=NotificationActionType.PASS_REMOVED_BY_DOCTOR,
+            title=f"Pass ended by doctor: {session_label}",
+            message="The doctor ended and removed this share pass from their portal.",
+            is_highlighted=False,
+            requires_action=False,
+        )
+
     write_audit_log(
         db,
         action=AuditAction.SESSION_REMOVED_BY_DOCTOR,
