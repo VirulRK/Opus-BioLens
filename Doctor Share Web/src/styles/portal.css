@@ -144,7 +144,7 @@ button:disabled {
   width: 36px;
   height: 36px;
   border-radius: var(--bl-radius-control);
-  background-color: var(--bl-primary);
+  background: var(--bl-highlight-gradient);
   color: var(--bl-on-primary);
   display: inline-flex;
   align-items: center;
@@ -333,14 +333,20 @@ button:disabled {
 }
 
 .btn-primary {
-  background-color: var(--bl-primary);
+  background: var(--bl-highlight-gradient);
   color: var(--bl-on-primary);
-  border-color: var(--bl-primary);
+  border-color: transparent;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--bl-primary-hover);
-  border-color: var(--bl-primary-hover);
+  background: var(--bl-highlight-gradient-hover);
+  border-color: transparent;
+}
+
+.btn-primary:disabled {
+  background: var(--bl-secondary-container);
+  color: var(--bl-on-surface-variant);
+  border-color: var(--bl-outline-variant);
 }
 
 .btn-secondary {

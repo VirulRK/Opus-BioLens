@@ -6,7 +6,6 @@ import {
   Loader2,
   Printer,
   RefreshCw,
-  ShieldCheck,
 } from 'lucide-react';
 import {
   accessPortal,
@@ -19,6 +18,7 @@ import {
 } from './api/portalClient.js';
 import { AccessCodeGate } from './components/AccessCodeGate.jsx';
 import { AddSessionModal } from './components/AddSessionModal.jsx';
+import { BioLensLogo } from './components/BioLensLogo.jsx';
 import { BundleSidebar } from './components/BundleSidebar.jsx';
 import { DocumentViewerModal } from './components/DocumentViewerModal.jsx';
 import { ExtendTimeModal } from './components/ExtendTimeModal.jsx';
@@ -641,7 +641,7 @@ export function App() {
         <div className="topbar-inner">
           <div className="brand-group">
             <span className="brand-mark" aria-hidden="true">
-              <ShieldCheck size={20} strokeWidth={1.75} />
+              <BioLensLogo />
             </span>
             <span className="brand-title">{UI_TEXT.APP_NAME}</span>
             <span className="pill pill-brand">{UI_TEXT.READ_ONLY}</span>

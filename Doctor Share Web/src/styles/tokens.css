@@ -29,6 +29,12 @@
     #0b6644 50%,
     #0f766e 100%
   );
+  --bl-highlight-gradient-hover: linear-gradient(
+    135deg,
+    #00351d 0%,
+    #095237 50%,
+    #0d625c 100%
+  );
 
   /* Hero Gradient Foreground Tokens */
   --bl-hero-pill-bg: rgba(255, 255, 255, 0.16);
