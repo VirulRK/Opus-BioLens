@@ -256,9 +256,7 @@ export function SessionBundleView({
                 disabled={isRemoving}
               >
                 <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  {isRevoked ? UI_TEXT.MOVE_TO_DELETED : UI_TEXT.REMOVE_SESSION}
-                </span>
+                <span>{UI_TEXT.REMOVE_SESSION}</span>
               </button>
             )}
           </div>

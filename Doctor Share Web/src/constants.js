@@ -1,5 +1,12 @@
+function resolveDefaultApiBaseUrl() {
+  if (typeof window !== 'undefined' && window.location.hostname === '127.0.0.1') {
+    return 'http://127.0.0.1:8001';
+  }
+  return 'http://localhost:8001';
+}
+
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8001'
+  import.meta.env.VITE_API_BASE_URL || resolveDefaultApiBaseUrl()
 ).replace(/\/+$/, '');
 
 export const ROUTES = {
@@ -92,11 +99,6 @@ export const FILE_DISPOSITION = {
   ATTACHMENT: 'attachment',
 };
 
-export const TABS = {
-  SESSIONS: 'sessions',
-  DELETED: 'deleted',
-};
-
 export const UI_TEXT = {
   APP_NAME: 'BioLens',
   PORTAL_LABEL: 'Doctor Portal',
@@ -105,16 +107,12 @@ export const UI_TEXT = {
   VERIFYING_LINK: 'Opening shared bundle',
   NO_SESSIONS_TITLE: 'No active sessions',
   ADD_SESSION: 'Add Session',
-  DELETED_TAB: 'Deleted',
   SESSIONS_TAB: 'Patients',
-  CLEAR_DELETED: 'Clear',
-  CONFIRM_CLEAR: 'Confirm Clear',
   CANCEL: 'Cancel',
   PRINT: 'Print',
   REQUEST_MORE_TIME: 'Request More Time',
   REMOVE_SESSION: 'Remove Session',
   CONFIRM_REMOVE: 'Confirm Remove',
-  MOVE_TO_DELETED: 'Move to Deleted',
   ABNORMAL_ONLY: 'Abnormal Only',
   PATIENT_LABEL: 'Patient',
   GENDER_LABEL: 'Gender',
@@ -167,11 +165,10 @@ export const UI_TEXT = {
   VIEWER_ZOOM_OUT: 'Zoom out',
   VIEWER_ZOOM_RESET: 'Reset zoom',
   CLOSE: 'Close',
-  DELETED_EMPTY: 'No deleted sessions',
-  REMOVED_ON_LABEL: 'Removed',
   EXPIRED_BADGE: 'Expired',
   LOCKED_BADGE: 'Locked',
   REVOKED_BADGE: 'Revoked',
+  REMOVED_ON_LABEL: 'Removed',
   NO_REPORTS: 'No reports in bundle',
   ABNORMAL_COUNT: (count) => `${count} abnormal`,
   REPORTS_COUNT: (count) => `${count} ${count === 1 ? 'report' : 'reports'}`,
@@ -181,7 +178,7 @@ export const UI_TEXT = {
   FILE_ARCHIVED_ERROR: 'Original file archived after 90 days',
   EXTENSION_SENT: 'Extension request sent',
   EXTENSION_ERROR: 'Unable to send request',
-  SESSION_REMOVED: 'Session moved to Deleted',
+  SESSION_REMOVED: 'Session removed',
   SESSION_UNLOCKED: 'Session unlocked for 10 min',
   SESSION_ADDED: 'Patient session added',
   REMOVE_ERROR: 'Unable to remove session',

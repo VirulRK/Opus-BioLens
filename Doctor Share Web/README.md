@@ -28,7 +28,6 @@ npm run preview
 
 - `localStorage` key `biolens_dr_sessions_v1` stores only:
   - Active sessions: `{ grantId, deviceSessionToken, savedAt }`
-  - Deleted metadata: `{ grantId, sessionName, patientName, removedAt, reportsCount }`
 - Zero medical data, access codes, or PDFs are cached in browser storage.
 - Secret URL tokens are stripped immediately via `history.replaceState` after access succeeds.
 - In-browser document previews revoke `URL.createObjectURL` immediately when closed.

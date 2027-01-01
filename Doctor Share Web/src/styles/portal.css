@@ -121,8 +121,7 @@ button:disabled {
   }
 
   .pill,
-  .filter-chip,
-  .tab-pill {
+  .filter-chip {
     corner-shape: squircle;
   }
 }
@@ -321,7 +320,6 @@ button:disabled {
 
 .btn:active:not(:disabled),
 .filter-chip:active:not(:disabled),
-.tab-pill:active:not(:disabled),
 .preset-btn:active:not(:disabled) {
   transform: translateY(1px);
 }
@@ -432,40 +430,23 @@ button:disabled {
   padding: var(--bl-space-4);
 }
 
-.sidebar-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--bl-space-2);
-}
-
-.tab-pill {
-  display: inline-flex;
+.sidebar-header {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--bl-space-2);
-  min-height: var(--bl-tap-min);
-  padding: 0 var(--bl-space-3);
-  border-radius: var(--bl-radius-pill);
-  border: 1px solid var(--bl-border-hairline);
-  background-color: var(--bl-canvas);
-  color: var(--bl-text-secondary);
-  font-size: var(--bl-text-sm);
-  font-weight: var(--bl-weight-medium);
-  white-space: nowrap;
-  transition: background-color var(--bl-dur-micro) var(--bl-ease-out),
-    border-color var(--bl-dur-micro) var(--bl-ease-out),
-    color var(--bl-dur-micro) var(--bl-ease-out);
 }
 
-.tab-pill:hover {
-  background-color: var(--bl-surface-subtle);
+.sidebar-title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--bl-space-2);
   color: var(--bl-text-primary);
+  min-width: 0;
 }
 
-.tab-pill[aria-selected='true'] {
-  background-color: var(--bl-mint-soft);
-  color: var(--bl-primary);
-  border-color: var(--bl-botanical-border);
+.sidebar-title {
+  font-size: var(--bl-text-base);
   font-weight: var(--bl-weight-semibold);
 }
 
@@ -1165,58 +1146,6 @@ button:disabled {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* Deleted Sessions View */
-.deleted-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bl-space-3);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.empty-well {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--bl-space-4);
-  text-align: center;
-  padding: var(--bl-space-10) var(--bl-space-4);
-}
-
-.deleted-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-4);
-  flex-wrap: wrap;
-  padding: var(--bl-space-4) 0;
-  border-bottom: 1px solid var(--bl-border-hairline);
-}
-
-.deleted-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.deleted-info {
-  display: flex;
-  align-items: center;
-  gap: var(--bl-space-3);
-  min-width: 0;
-}
-
-.deleted-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--bl-space-4);
-  flex-wrap: wrap;
-  font-size: var(--bl-text-xs);
-  color: var(--bl-text-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 /* Modals */

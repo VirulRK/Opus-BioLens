@@ -20,7 +20,6 @@ import {
 import { AccessCodeGate } from './components/AccessCodeGate.jsx';
 import { AddSessionModal } from './components/AddSessionModal.jsx';
 import { BundleSidebar } from './components/BundleSidebar.jsx';
-import { DeletedSessionsView } from './components/DeletedSessionsView.jsx';
 import { DocumentViewerModal } from './components/DocumentViewerModal.jsx';
 import { ExtendTimeModal } from './components/ExtendTimeModal.jsx';
 import { SessionBundleView } from './components/SessionBundleView.jsx';
@@ -32,13 +31,10 @@ import {
   ROUTES,
   SESSION_STATUS,
   STORAGE_KEY,
-  TABS,
   UI_TEXT,
 } from './constants.js';
 import {
-  clearDeletedSessions,
   getStorageSnapshot,
-  moveSessionToDeleted,
   removeActiveSession,
   upsertActiveSession,
 } from './storage/deviceSessions.js';
@@ -108,10 +104,8 @@ export function App() {
   );
 
   const [sessions, setSessions] = useState(() => getStorageSnapshot().active);
-  const [deletedItems, setDeletedItems] = useState(() => getStorageSnapshot().deleted);
   const [bundles, setBundles] = useState([]);
   const [selectedGrantId, setSelectedGrantId] = useState(null);
-  const [activeTab, setActiveTab] = useState(TABS.SESSIONS);
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
@@ -222,7 +216,6 @@ export function App() {
 
       const refreshedStore = getStorageSnapshot();
       setSessions(refreshedStore.active);
-      setDeletedItems(refreshedStore.deleted);
       setBundles(nextBundles);
       setSelectedGrantId((prev) => {
         if (prev && validGrantIds.has(prev)) return prev;
@@ -257,13 +250,11 @@ export function App() {
           deviceSessionToken: result.device_session_token,
         });
         setSessions(nextStore.active);
-        setDeletedItems(nextStore.deleted);
         setBundles((prev) => {
           const rest = prev.filter((item) => item.grant_id !== result.bundle.grant_id);
           return [result.bundle, ...rest];
         });
         setSelectedGrantId(result.bundle.grant_id);
-        setActiveTab(TABS.SESSIONS);
         setRouteToken(null);
         setGateState(null);
         redirectToCleanPortal();
@@ -306,7 +297,6 @@ export function App() {
       if (event.key !== STORAGE_KEY) return;
       const snapshot = getStorageSnapshot();
       setSessions(snapshot.active);
-      setDeletedItems(snapshot.deleted);
       if (!routeToken) {
         runSync(snapshot.active);
       }
@@ -385,13 +375,11 @@ export function App() {
         deviceSessionToken: result.device_session_token,
       });
       setSessions(nextStore.active);
-      setDeletedItems(nextStore.deleted);
       setBundles((prev) => {
         const rest = prev.filter((item) => item.grant_id !== result.bundle.grant_id);
         return [result.bundle, ...rest];
       });
       setSelectedGrantId(result.bundle.grant_id);
-      setActiveTab(TABS.SESSIONS);
       setRouteToken(null);
       setGateState(null);
       redirectToCleanPortal();
@@ -576,24 +564,15 @@ export function App() {
 
     setIsRemoving(true);
     try {
-      let removedAt = bundle.revoked_at || new Date().toISOString();
       if (!alreadyRevoked && deviceSessionToken) {
-        const result = await apiRemoveSession({
+        await apiRemoveSession({
           grantId: bundle.grant_id,
           deviceSessionToken,
         });
-        removedAt = result?.revoked_at || removedAt;
       }
 
-      const nextStore = moveSessionToDeleted({
-        grantId: bundle.grant_id,
-        sessionName: bundle.session_name || '',
-        patientName: bundle.patient?.full_name || '',
-        removedAt,
-        reportsCount: bundle.reports_count ?? bundle.reports?.length ?? 0,
-      });
+      const nextStore = removeActiveSession(bundle.grant_id);
       setSessions(nextStore.active);
-      setDeletedItems(nextStore.deleted);
       setBundles((prev) => {
         const next = prev.filter((item) => item.grant_id !== bundle.grant_id);
         setSelectedGrantId(next[0]?.grant_id || null);
@@ -603,15 +582,8 @@ export function App() {
     } catch (error) {
       // If server reports grant is already revoked/removed (410), clean up locally.
       if (error instanceof PortalApiError && error.status === 410) {
-        const nextStore = moveSessionToDeleted({
-          grantId: bundle.grant_id,
-          sessionName: bundle.session_name || '',
-          patientName: bundle.patient?.full_name || '',
-          removedAt: bundle.revoked_at || new Date().toISOString(),
-          reportsCount: bundle.reports_count ?? bundle.reports?.length ?? 0,
-        });
+        const nextStore = removeActiveSession(bundle.grant_id);
         setSessions(nextStore.active);
-        setDeletedItems(nextStore.deleted);
         setBundles((prev) => {
           const next = prev.filter((item) => item.grant_id !== bundle.grant_id);
           setSelectedGrantId(next[0]?.grant_id || null);
@@ -637,13 +609,11 @@ export function App() {
         deviceSessionToken: result.device_session_token,
       });
       setSessions(nextStore.active);
-      setDeletedItems(nextStore.deleted);
       setBundles((prev) => {
         const rest = prev.filter((item) => item.grant_id !== result.bundle.grant_id);
         return [result.bundle, ...rest];
       });
       setSelectedGrantId(result.bundle.grant_id);
-      setActiveTab(TABS.SESSIONS);
       setIsAddModalOpen(false);
       setAddErrorState(null);
       showToast(UI_TEXT.SESSION_ADDED, 'success');
@@ -655,14 +625,8 @@ export function App() {
     }
   };
 
-  const handleClearDeleted = () => {
-    const nextStore = clearDeletedSessions();
-    setDeletedItems(nextStore.deleted);
-  };
-
   const showTopCountdown =
     !routeToken &&
-    activeTab === TABS.SESSIONS &&
     selectedBundle &&
     (selectedBundle.status === SESSION_STATUS.ACTIVE ||
       selectedBundle.status === SESSION_STATUS.LOCKED_OTP_REQUIRED) &&
@@ -699,7 +663,6 @@ export function App() {
               </span>
             )}
             {selectedBundle?.status === SESSION_STATUS.ACTIVE &&
-              activeTab === TABS.SESSIONS &&
               !routeToken && (
                 <button
                   type="button"
@@ -763,47 +726,49 @@ export function App() {
               </div>
             </div>
           </section>
+        ) : isSyncing && bundles.length === 0 ? (
+          <section className="card state-card" aria-live="polite">
+            <Loader2 size={28} strokeWidth={1.75} className="spinner" aria-hidden="true" />
+            <h1>{UI_TEXT.LOADING}</h1>
+          </section>
+        ) : syncError && bundles.length === 0 ? (
+          <section className="card state-card" role="alert">
+            <AlertCircle size={28} strokeWidth={1.75} color="var(--bl-danger-fg)" aria-hidden="true" />
+            <h1>{syncError}</h1>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => runSync(getStorageSnapshot().active)}
+            >
+              <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>{UI_TEXT.RETRY}</span>
+            </button>
+          </section>
+        ) : bundles.length === 0 ? (
+          <section className="card state-card">
+            <FolderPlus size={32} strokeWidth={1.5} color="var(--bl-primary)" aria-hidden="true" />
+            <h1>{UI_TEXT.NO_SESSIONS_TITLE}</h1>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={openAddModal}
+            >
+              <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>{UI_TEXT.ADD_SESSION}</span>
+            </button>
+          </section>
         ) : (
           <div className="portal-layout">
             <BundleSidebar
               bundles={bundles}
-              deletedCount={deletedItems.length}
-              activeTab={activeTab}
               selectedGrantId={selectedGrantId}
               nowMs={nowMs}
-              onSelectTab={setActiveTab}
-              onSelectGrant={(grantId) => {
-                setSelectedGrantId(grantId);
-                setActiveTab(TABS.SESSIONS);
-              }}
+              onSelectGrant={setSelectedGrantId}
               onOpenAddModal={openAddModal}
             />
 
             <div className="portal-content">
-              {activeTab === TABS.DELETED ? (
-                <DeletedSessionsView
-                  items={deletedItems}
-                  onClear={handleClearDeleted}
-                />
-              ) : isSyncing && bundles.length === 0 ? (
-                <section className="card state-card" aria-live="polite">
-                  <Loader2 size={28} strokeWidth={1.75} className="spinner" aria-hidden="true" />
-                  <h1>{UI_TEXT.LOADING}</h1>
-                </section>
-              ) : syncError && bundles.length === 0 ? (
-                <section className="card state-card" role="alert">
-                  <AlertCircle size={28} strokeWidth={1.75} color="var(--bl-danger-fg)" aria-hidden="true" />
-                  <h1>{syncError}</h1>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => runSync(getStorageSnapshot().active)}
-                  >
-                    <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{UI_TEXT.RETRY}</span>
-                  </button>
-                </section>
-              ) : selectedBundle ? (
+              {selectedBundle && (
                 <SessionBundleView
                   bundle={selectedBundle}
                   nowMs={nowMs}
@@ -815,19 +780,6 @@ export function App() {
                   onRemoveSession={handleRemoveSession}
                   onFileAction={handleFileAction}
                 />
-              ) : (
-                <section className="card state-card">
-                  <FolderPlus size={32} strokeWidth={1.5} color="var(--bl-primary)" aria-hidden="true" />
-                  <h1>{UI_TEXT.NO_SESSIONS_TITLE}</h1>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={openAddModal}
-                  >
-                    <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <span>{UI_TEXT.ADD_SESSION}</span>
-                  </button>
-                </section>
               )}
             </div>
           </div>
