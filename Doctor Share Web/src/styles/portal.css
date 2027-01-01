@@ -1243,7 +1243,7 @@ button:disabled {
   }
 }
 
-/* Clinical Sage Active-Zone Pill Range Bar with White Vertical Marker */
+/* Clinical Sage 3-Zone Active-Only Pill Range Bar with White Vertical Marker */
 .range-bar {
   position: relative;
   height: 20px;
@@ -1253,27 +1253,28 @@ button:disabled {
 }
 
 .range-bar-track {
-  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
   width: 100%;
   height: 8px;
   border-radius: var(--bl-radius-pill);
+  overflow: hidden;
+  background-color: var(--bl-surface);
+}
+
+.range-bar-zone {
+  flex-basis: 0;
+  min-width: 0;
   background-color: var(--bl-secondary-container);
-  overflow: visible;
+  transition: background-color var(--bl-dur-range) var(--bl-ease-range);
 }
 
-.range-bar-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: var(--bl-radius-pill);
-  transition: transform var(--bl-dur-range) var(--bl-ease-range);
-}
-
-.range-bar-fill.is-normal {
+.range-bar-zone.is-normal {
   background-color: var(--bl-success);
 }
 
-.range-bar-fill.is-alert {
+.range-bar-zone.is-alert {
   background-color: var(--bl-error);
 }
 
