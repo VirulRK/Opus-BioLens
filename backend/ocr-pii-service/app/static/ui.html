@@ -550,7 +550,6 @@ function getCleanPayload(data) {
   const copy = { ...data.ai_payload };
   delete copy.retake_reason;
   delete copy.warnings;
-  delete copy.redaction_counts;
   delete copy.is_medical_report;
   delete copy.has_unreadable_regions;
   delete copy.unreadable_region_count;

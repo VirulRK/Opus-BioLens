@@ -457,7 +457,6 @@ async def get_report_snapshot(
     snap = dict(rec["snapshot"])
     snap.pop("ownership", None)
     snap.pop("lab_origin", None)
-    snap.pop("redaction_counts", None)
     snap["saved_id"] = rec["id"]
     is_med = _resolve_is_medical(rec, snap)
     snap["is_medical_report"] = is_med
@@ -466,7 +465,6 @@ async def get_report_snapshot(
         for extra_key in (
             "retake_reason",
             "warnings",
-            "redaction_counts",
             "is_medical_report",
             "has_unreadable_regions",
             "unreadable_region_count",
