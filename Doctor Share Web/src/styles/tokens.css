@@ -1,0 +1,122 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: biolens-clinical-sage · mode: light · v2.0.0 */
+/* critique: BioLens Clinical Sage light-only doctor pass portal; single Figtree family, zero amber/glow, zero filler copy, zero AI/charts. */
+/* waive 48-brand: BioLens Clinical Sage hex tokens locked by official brand specification in light mode only. */
+
+:root {
+  /* BioLens Clinical Sage Core Surfaces */
+  --bl-bg: #f5f7f6;
+  --bl-on-bg: #111e18;
+  --bl-surface: #ffffff;
+  --bl-on-surface: #111e18;
+  --bl-on-surface-variant: #404942;
+  --bl-surface-tint: #eaf3ee;
+  --bl-outline-variant: #c8d1cc;
+
+  /* Brand & Accent */
+  --bl-primary: #004526;
+  --bl-primary-hover: #00351d;
+  --bl-on-primary: #ffffff;
+  --bl-secondary-container: #e6efea;
+  --bl-on-secondary-container: #111e18;
+
+  /* Signature Clinical Gradient */
+  --bl-highlight-start: #004526;
+  --bl-highlight-mid: #0b6644;
+  --bl-highlight-end: #0f766e;
+  --bl-highlight-gradient: linear-gradient(
+    135deg,
+    #004526 0%,
+    #0b6644 50%,
+    #0f766e 100%
+  );
+  --bl-highlight-gradient-hover: linear-gradient(
+    135deg,
+    #00351d 0%,
+    #095237 50%,
+    #0d625c 100%
+  );
+
+  /* Hero Gradient Foreground Tokens */
+  --bl-hero-pill-border: rgba(255, 255, 255, 0.28);
+  --bl-hero-btn-bg: rgba(255, 255, 255, 0.12);
+  --bl-hero-btn-bg-hover: rgba(255, 255, 255, 0.2);
+  --bl-hero-text-muted: rgba(255, 255, 255, 0.84);
+  --bl-collapsed-surface: linear-gradient(135deg, #ffffff 0%, #f5f9f6 100%);
+
+  /* Semantic Status (STRICTLY NO amber/warning/yellow) */
+  --bl-success: #065f46;
+  --bl-on-success: #ffffff;
+  --bl-success-container: #ecfdf3;
+  --bl-on-success-container: #065f46;
+
+  --bl-error: #991b1b;
+  --bl-error-hover: #7f1d1d;
+  --bl-on-error: #ffffff;
+  --bl-error-container: #fef2f2;
+  --bl-on-error-container: #991b1b;
+
+  /* Overlays & Neutral Elevation (zero green glow shadows) */
+  --bl-overlay: rgba(17, 30, 24, 0.48);
+  --bl-shadow-card: 0 1px 3px rgba(17, 30, 24, 0.06);
+  --bl-shadow-modal: 0 12px 32px rgba(17, 30, 24, 0.16);
+  --bl-marker-ring: 0 0 0 1.5px rgba(17, 30, 24, 0.55);
+
+  /* Single Font Family — Figtree ONLY (400, 600, 700) */
+  --bl-font: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bl-weight-regular: 400;
+  --bl-weight-semibold: 600;
+  --bl-weight-bold: 700;
+
+  /* Clinical Sage Type Scale */
+  --bl-text-display: 2rem;
+  --bl-text-metric: 1.75rem;
+  --bl-text-headline: 1.5rem;
+  --bl-text-title: 1.0625rem;
+  --bl-text-body: 0.9375rem;
+  --bl-text-label-md: 0.875rem;
+  --bl-text-label-sm: 0.75rem;
+
+  /* Optical Letter-Spacing */
+  --bl-tracking-display: -0.8px;
+  --bl-tracking-headline: -0.4px;
+  --bl-tracking-metric: -0.5px;
+  --bl-tracking-title: -0.15px;
+  --bl-tracking-label-sm: 0.2px;
+  --bl-tracking-code: 0.08em;
+
+  /* Spacing Rhythm (4px/8px grid) */
+  --bl-space-1: 4px;
+  --bl-space-2: 8px;
+  --bl-space-3: 12px;
+  --bl-space-4: 16px;
+  --bl-space-5: 20px;
+  --bl-space-6: 24px;
+  --bl-space-8: 32px;
+  --bl-space-10: 40px;
+
+  /* Strict 3 Corner Radii */
+  --bl-radius-control: 12px;
+  --bl-radius-card: 20px;
+  --bl-radius-pill: 9999px;
+
+  /* Layout */
+  --bl-container-max: 960px;
+  --bl-topbar-height: 68px;
+  --bl-tap-min: 44px;
+
+  /* Z-index layers */
+  --bl-z-base: 1;
+  --bl-z-sticky: 200;
+  --bl-z-modal: 400;
+  --bl-z-toast: 500;
+
+  /* Clinical Sage Motion Tokens */
+  --bl-dur-state: 120ms;
+  --bl-ease-state: ease-out;
+  --bl-dur-modal-in: 280ms;
+  --bl-ease-modal-in: cubic-bezier(0.2, 0, 0, 1);
+  --bl-dur-modal-out: 180ms;
+  --bl-ease-modal-out: cubic-bezier(0.3, 0, 1, 1);
+  --bl-dur-range: 350ms;
+  --bl-ease-range: cubic-bezier(0.22, 1, 0.36, 1);
+}
