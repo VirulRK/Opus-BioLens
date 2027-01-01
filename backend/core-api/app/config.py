@@ -55,10 +55,16 @@ class Settings:
         default_factory=lambda: [
             origin.strip()
             for origin in os.getenv(
-                "ALLOWED_ORIGINS", "http://localhost:5174,http://localhost:3000"
+                "ALLOWED_ORIGINS",
+                "http://localhost:5174,http://localhost:5175,http://localhost:3000",
             ).split(",")
             if origin.strip()
         ]
+    )
+    ocr_pii_service_url: str = field(
+        default_factory=lambda: os.getenv("OCR_PII_SERVICE_URL", "http://127.0.0.1:8000")
+        .strip()
+        .rstrip("/")
     )
 
     def resolved_jwt_secret(self) -> str:
