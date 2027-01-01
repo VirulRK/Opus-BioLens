@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
-  ChevronDown,
-  Clock,
   FolderPlus,
   Loader2,
-  Lock,
   Plus,
   RefreshCw,
-  ShieldOff,
 } from 'lucide-react';
 import {
   accessPortal,
@@ -24,7 +20,7 @@ import { AddSessionModal } from './components/AddSessionModal.jsx';
 import { BioLensLogo } from './components/BioLensLogo.jsx';
 import { DocumentViewerModal } from './components/DocumentViewerModal.jsx';
 import { ExtendTimeModal } from './components/ExtendTimeModal.jsx';
-import { SessionBundleView } from './components/SessionBundleView.jsx';
+import { SessionAccordionItem } from './components/SessionAccordionItem.jsx';
 import { Toast } from './components/Toast.jsx';
 import {
   ERROR_CODES,
@@ -32,7 +28,6 @@ import {
   LIMITS,
   ROUTES,
   SESSION_STATUS,
-  STATUS_LABELS,
   STORAGE_KEY,
   UI_TEXT,
 } from './constants.js';
@@ -43,10 +38,6 @@ import {
 } from './storage/deviceSessions.js';
 import {
   extractTokenFromPathname,
-  formatCountdown,
-  formatDateTime,
-  getPatientInitials,
-  isExpiringSoon,
   isTimestampPassed,
 } from './utils/formatters.js';
 
@@ -808,99 +799,25 @@ export function App() {
               const isMulti = bundles.length > 1;
               const isExpanded = !isMulti || expandedGrantId === bundle.grant_id;
 
-              if (isExpanded) {
-                return (
-                  <SessionBundleView
-                    key={bundle.grant_id}
-                    bundle={bundle}
-                    nowMs={nowMs}
-                    unlockState={unlockStates[bundle.grant_id]}
-                    busyFileKey={busyFileKey}
-                    isDownloadingAll={isDownloadingAll}
-                    isRemoving={isRemoving}
-                    onUnlock={handleUnlockSession}
-                    onOpenExtendModal={openExtendModal}
-                    onRemoveSession={handleRemoveSession}
-                    onFileAction={handleFileAction}
-                    onDownloadAll={handleDownloadAll}
-                    onCollapse={isMulti ? collapseSession : undefined}
-                  />
-                );
-              }
-
-              const patient = bundle.patient || {};
-              const patientTitle =
-                patient.full_name || bundle.session_name || UI_TEXT.PATIENT_LABEL;
-              const isActive = bundle.status === SESSION_STATUS.ACTIVE;
-              const isLocked = bundle.status === SESSION_STATUS.LOCKED_OTP_REQUIRED;
-              const isExpired = bundle.status === SESSION_STATUS.EXPIRED;
-              const expiringSoon = isActive && isExpiringSoon(bundle.expires_at, nowMs);
-              const facts = [
-                patient.gender,
-                patient.age_bracket,
-                patient.blood_type,
-                patient.weight,
-              ].filter(Boolean);
-
-              const badgeClass = isLocked
-                ? 'pill pill-brand'
-                : isExpired
-                ? 'pill pill-muted'
-                : 'pill pill-danger';
-              const BadgeIcon = isLocked ? Lock : isExpired ? Clock : ShieldOff;
-
               return (
-                <button
+                <SessionAccordionItem
                   key={bundle.grant_id}
-                  type="button"
-                  className="card collapsed-session-card"
-                  aria-expanded="false"
-                  onClick={() => setExpandedGrantId(bundle.grant_id)}
-                >
-                  <div className="collapsed-session-left">
-                    <span className="collapsed-avatar" aria-hidden="true">
-                      {getPatientInitials(patientTitle)}
-                    </span>
-                    <div className="collapsed-session-main">
-                      <span className="collapsed-session-name">{patientTitle}</span>
-                      {isActive ? (
-                        facts.length > 0 && (
-                          <ul className="collapsed-patient-line">
-                            {facts.map((fact, idx) => (
-                              <li key={`${fact}-${idx}`} className="tabular">
-                                {fact}
-                              </li>
-                            ))}
-                          </ul>
-                        )
-                      ) : (
-                        <div>
-                          <span className={badgeClass}>
-                            <BadgeIcon size={12} strokeWidth={2} aria-hidden="true" />
-                            <span>{STATUS_LABELS[bundle.status] || bundle.status}</span>
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="collapsed-session-right">
-                    {isActive && bundle.expires_at && (
-                      <span
-                        className={`collapsed-session-expires tabular ${
-                          expiringSoon ? 'is-expiring' : ''
-                        }`}
-                      >
-                        {expiringSoon
-                          ? formatCountdown(bundle.expires_at, nowMs)
-                          : formatDateTime(bundle.expires_at)}
-                      </span>
-                    )}
-                    <span className="collapsed-chevron-badge" aria-hidden="true">
-                      <ChevronDown size={20} strokeWidth={2} />
-                    </span>
-                  </div>
-                </button>
+                  bundle={bundle}
+                  isExpanded={isExpanded}
+                  canCollapse={isMulti}
+                  nowMs={nowMs}
+                  unlockState={unlockStates[bundle.grant_id]}
+                  busyFileKey={busyFileKey}
+                  isDownloadingAll={isDownloadingAll}
+                  isRemoving={isRemoving}
+                  onExpand={setExpandedGrantId}
+                  onCollapse={collapseSession}
+                  onUnlock={handleUnlockSession}
+                  onOpenExtendModal={openExtendModal}
+                  onRemoveSession={handleRemoveSession}
+                  onFileAction={handleFileAction}
+                  onDownloadAll={handleDownloadAll}
+                />
               );
             })}
           </div>

@@ -194,11 +194,63 @@ button:disabled {
   gap: var(--bl-space-4);
 }
 
-/* Multi-Session Collapsed Summary Card */
+/* Multi-Session Collapsed Summary Card & Subtle Open/Close Motion */
+@keyframes bl-session-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bl-session-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.992);
+  }
+}
+
+@keyframes bl-chevron-unfold {
+  from {
+    transform: rotate(180deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
 .session-stack {
   display: flex;
   flex-direction: column;
   gap: var(--bl-space-4);
+}
+
+.session-motion-wrap {
+  min-width: 0;
+}
+
+.session-motion-wrap.is-entering {
+  animation: bl-session-enter var(--bl-dur-modal-in) var(--bl-ease-modal-in) both;
+}
+
+.session-motion-wrap.is-exiting {
+  animation: bl-session-exit var(--bl-dur-modal-out) var(--bl-ease-modal-out) both;
+  pointer-events: none;
+}
+
+.session-card-enter {
+  animation: bl-session-enter var(--bl-dur-modal-in) var(--bl-ease-modal-in) both;
+}
+
+.session-card-enter .chevron-icon {
+  animation: bl-chevron-unfold var(--bl-dur-modal-out) var(--bl-ease-modal-out) both;
 }
 
 .collapsed-session-card {
@@ -443,8 +495,16 @@ button:disabled {
     transform var(--bl-dur-state) var(--bl-ease-state);
 }
 
+.hero-collapse-btn svg {
+  transition: transform var(--bl-dur-modal-in) var(--bl-ease-modal-in);
+}
+
 .hero-collapse-btn:hover {
   background-color: var(--bl-hero-btn-bg-hover);
+}
+
+.hero-collapse-btn:hover svg {
+  transform: translateY(-1px);
 }
 
 .hero-collapse-btn:active {
