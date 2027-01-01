@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ChevronDown,
+  Clock,
   FolderPlus,
   Loader2,
+  Lock,
   Plus,
   RefreshCw,
+  ShieldOff,
 } from 'lucide-react';
 import {
   accessPortal,
@@ -28,6 +32,7 @@ import {
   LIMITS,
   ROUTES,
   SESSION_STATUS,
+  STATUS_LABELS,
   STORAGE_KEY,
   UI_TEXT,
 } from './constants.js';
@@ -38,6 +43,9 @@ import {
 } from './storage/deviceSessions.js';
 import {
   extractTokenFromPathname,
+  formatCountdown,
+  formatDateTime,
+  isExpiringSoon,
   isTimestampPassed,
 } from './utils/formatters.js';
 
@@ -101,7 +109,7 @@ export function App() {
 
   const [sessions, setSessions] = useState(() => getStorageSnapshot().active);
   const [bundles, setBundles] = useState([]);
-  const [selectedGrantId, setSelectedGrantId] = useState(null);
+  const [expandedGrantId, setExpandedGrantId] = useState(null);
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
@@ -112,7 +120,7 @@ export function App() {
   const [isDownloadingAll, setIsDownloadingAll] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [isExtending, setIsExtending] = useState(false);
-  const [isExtendModalOpen, setIsExtendModalOpen] = useState(false);
+  const [extendGrantId, setExtendGrantId] = useState(null);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isAddingSession, setIsAddingSession] = useState(false);
@@ -123,6 +131,7 @@ export function App() {
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const syncedBoundariesRef = useRef(new Set());
+  const collapseAfterSyncRef = useRef(false);
 
   const showToast = useCallback((message, variant = 'info') => {
     setToast({ message, variant });
@@ -151,12 +160,16 @@ export function App() {
     setViewerDoc(null);
   }, []);
 
-  const openExtendModal = useCallback(() => {
-    setIsExtendModalOpen(true);
+  const openExtendModal = useCallback((grantId) => {
+    setExtendGrantId(grantId);
   }, []);
 
   const closeExtendModal = useCallback(() => {
-    setIsExtendModalOpen(false);
+    setExtendGrantId(null);
+  }, []);
+
+  const collapseSession = useCallback(() => {
+    setExpandedGrantId(null);
   }, []);
 
   const openAddModal = useCallback(() => {
@@ -190,7 +203,7 @@ export function App() {
   const runSync = useCallback(async (sessionList, signal) => {
     if (!sessionList || sessionList.length === 0) {
       setBundles([]);
-      setSelectedGrantId(null);
+      setExpandedGrantId(null);
       setSyncError('');
       setIsSyncing(false);
       return;
@@ -214,9 +227,13 @@ export function App() {
       const refreshedStore = getStorageSnapshot();
       setSessions(refreshedStore.active);
       setBundles(nextBundles);
-      setSelectedGrantId((prev) => {
+      const shouldCollapse = collapseAfterSyncRef.current;
+      collapseAfterSyncRef.current = false;
+      setExpandedGrantId((prev) => {
+        if (nextBundles.length === 1) return nextBundles[0].grant_id;
+        if (shouldCollapse) return null;
         if (prev && validGrantIds.has(prev)) return prev;
-        return nextBundles[0]?.grant_id || null;
+        return null;
       });
     } catch (error) {
       if (error?.name === 'AbortError') return;
@@ -247,11 +264,14 @@ export function App() {
           deviceSessionToken: result.device_session_token,
         });
         setSessions(nextStore.active);
-        setBundles((prev) => {
-          const rest = prev.filter((item) => item.grant_id !== result.bundle.grant_id);
-          return [result.bundle, ...rest];
-        });
-        setSelectedGrantId(result.bundle.grant_id);
+        collapseAfterSyncRef.current = nextStore.active.length > 1;
+        setExpandedGrantId(
+          nextStore.active.length === 1 ? result.bundle.grant_id : null
+        );
+        setBundles((prev) => [
+          result.bundle,
+          ...prev.filter((item) => item.grant_id !== result.bundle.grant_id),
+        ]);
         setRouteToken(null);
         setGateState(null);
         redirectToCleanPortal();
@@ -372,11 +392,14 @@ export function App() {
         deviceSessionToken: result.device_session_token,
       });
       setSessions(nextStore.active);
-      setBundles((prev) => {
-        const rest = prev.filter((item) => item.grant_id !== result.bundle.grant_id);
-        return [result.bundle, ...rest];
-      });
-      setSelectedGrantId(result.bundle.grant_id);
+      collapseAfterSyncRef.current = nextStore.active.length > 1;
+      setExpandedGrantId(
+        nextStore.active.length === 1 ? result.bundle.grant_id : null
+      );
+      setBundles((prev) => [
+        result.bundle,
+        ...prev.filter((item) => item.grant_id !== result.bundle.grant_id),
+      ]);
       setRouteToken(null);
       setGateState(null);
       redirectToCleanPortal();
@@ -574,20 +597,20 @@ export function App() {
     [sessionTokenMap, showToast, runSync, sessions]
   );
 
-  const selectedBundle = useMemo(
-    () => bundles.find((bundle) => bundle.grant_id === selectedGrantId) || null,
-    [bundles, selectedGrantId]
+  const extendBundle = useMemo(
+    () => bundles.find((bundle) => bundle.grant_id === extendGrantId) || null,
+    [bundles, extendGrantId]
   );
 
   const handleExtendSubmit = async ({ durationValue, durationUnit, note }) => {
-    if (!selectedBundle) return;
-    const deviceSessionToken = sessionTokenMap.get(selectedBundle.grant_id);
+    if (!extendBundle) return;
+    const deviceSessionToken = sessionTokenMap.get(extendBundle.grant_id);
     if (!deviceSessionToken) return;
 
     setIsExtending(true);
     try {
       const result = await requestExtension({
-        grantId: selectedBundle.grant_id,
+        grantId: extendBundle.grant_id,
         deviceSessionToken,
         durationValue,
         durationUnit,
@@ -595,12 +618,12 @@ export function App() {
       });
       setBundles((prev) =>
         prev.map((bundle) =>
-          bundle.grant_id === selectedBundle.grant_id
+          bundle.grant_id === extendBundle.grant_id
             ? { ...bundle, extension_request: result.extension_request }
             : bundle
         )
       );
-      setIsExtendModalOpen(false);
+      setExtendGrantId(null);
       showToast(UI_TEXT.EXTENSION_SENT, 'success');
     } catch (error) {
       if (error instanceof PortalApiError && error.status === 410) {
@@ -628,23 +651,19 @@ export function App() {
       }
 
       const nextStore = removeActiveSession(bundle.grant_id);
+      const nextBundles = bundles.filter((item) => item.grant_id !== bundle.grant_id);
       setSessions(nextStore.active);
-      setBundles((prev) => {
-        const next = prev.filter((item) => item.grant_id !== bundle.grant_id);
-        setSelectedGrantId(next[0]?.grant_id || null);
-        return next;
-      });
+      setBundles(nextBundles);
+      setExpandedGrantId(nextBundles.length === 1 ? nextBundles[0].grant_id : null);
       showToast(UI_TEXT.SESSION_REMOVED, 'success');
     } catch (error) {
       // If server reports grant is already revoked/removed (410), clean up locally.
       if (error instanceof PortalApiError && error.status === 410) {
         const nextStore = removeActiveSession(bundle.grant_id);
+        const nextBundles = bundles.filter((item) => item.grant_id !== bundle.grant_id);
         setSessions(nextStore.active);
-        setBundles((prev) => {
-          const next = prev.filter((item) => item.grant_id !== bundle.grant_id);
-          setSelectedGrantId(next[0]?.grant_id || null);
-          return next;
-        });
+        setBundles(nextBundles);
+        setExpandedGrantId(nextBundles.length === 1 ? nextBundles[0].grant_id : null);
         showToast(UI_TEXT.SESSION_REMOVED, 'success');
       } else {
         showToast(UI_TEXT.REMOVE_ERROR, 'error');
@@ -664,12 +683,13 @@ export function App() {
         grantId: result.bundle.grant_id,
         deviceSessionToken: result.device_session_token,
       });
+      const nextBundles = [
+        result.bundle,
+        ...bundles.filter((item) => item.grant_id !== result.bundle.grant_id),
+      ];
       setSessions(nextStore.active);
-      setBundles((prev) => {
-        const rest = prev.filter((item) => item.grant_id !== result.bundle.grant_id);
-        return [result.bundle, ...rest];
-      });
-      setSelectedGrantId(result.bundle.grant_id);
+      setBundles(nextBundles);
+      setExpandedGrantId(nextBundles.length === 1 ? result.bundle.grant_id : null);
       setIsAddModalOpen(false);
       setAddErrorState(null);
       showToast(UI_TEXT.SESSION_ADDED, 'success');
@@ -782,43 +802,99 @@ export function App() {
             <h1>{UI_TEXT.NO_SESSIONS_TITLE}</h1>
           </section>
         ) : (
-          <div className="portal-content">
-            {bundles.length > 1 && (
-              <nav className="patient-switcher" aria-label="Shared sessions">
-                {bundles.map((bundle) => {
-                  const isSelected = bundle.grant_id === selectedGrantId;
-                  return (
-                    <button
-                      key={bundle.grant_id}
-                      type="button"
-                      className="switcher-pill"
-                      aria-current={isSelected ? 'true' : undefined}
-                      onClick={() => setSelectedGrantId(bundle.grant_id)}
-                    >
-                      {bundle.patient?.full_name ||
-                        bundle.session_name ||
-                        UI_TEXT.PATIENT_LABEL}
-                    </button>
-                  );
-                })}
-              </nav>
-            )}
+          <div className="session-stack">
+            {bundles.map((bundle) => {
+              const isMulti = bundles.length > 1;
+              const isExpanded = !isMulti || expandedGrantId === bundle.grant_id;
 
-            {selectedBundle && (
-              <SessionBundleView
-                bundle={selectedBundle}
-                nowMs={nowMs}
-                unlockState={unlockStates[selectedBundle.grant_id]}
-                busyFileKey={busyFileKey}
-                isDownloadingAll={isDownloadingAll}
-                isRemoving={isRemoving}
-                onUnlock={handleUnlockSession}
-                onOpenExtendModal={openExtendModal}
-                onRemoveSession={handleRemoveSession}
-                onFileAction={handleFileAction}
-                onDownloadAll={handleDownloadAll}
-              />
-            )}
+              if (isExpanded) {
+                return (
+                  <SessionBundleView
+                    key={bundle.grant_id}
+                    bundle={bundle}
+                    nowMs={nowMs}
+                    unlockState={unlockStates[bundle.grant_id]}
+                    busyFileKey={busyFileKey}
+                    isDownloadingAll={isDownloadingAll}
+                    isRemoving={isRemoving}
+                    onUnlock={handleUnlockSession}
+                    onOpenExtendModal={openExtendModal}
+                    onRemoveSession={handleRemoveSession}
+                    onFileAction={handleFileAction}
+                    onDownloadAll={handleDownloadAll}
+                    onCollapse={isMulti ? collapseSession : undefined}
+                  />
+                );
+              }
+
+              const patient = bundle.patient || {};
+              const patientTitle =
+                patient.full_name || bundle.session_name || UI_TEXT.PATIENT_LABEL;
+              const isActive = bundle.status === SESSION_STATUS.ACTIVE;
+              const isLocked = bundle.status === SESSION_STATUS.LOCKED_OTP_REQUIRED;
+              const isExpired = bundle.status === SESSION_STATUS.EXPIRED;
+              const expiringSoon = isActive && isExpiringSoon(bundle.expires_at, nowMs);
+              const facts = [
+                patient.gender,
+                patient.age_bracket,
+                patient.blood_type,
+                patient.weight,
+              ].filter(Boolean);
+
+              const badgeClass = isLocked
+                ? 'pill pill-brand'
+                : isExpired
+                ? 'pill pill-muted'
+                : 'pill pill-danger';
+              const BadgeIcon = isLocked ? Lock : isExpired ? Clock : ShieldOff;
+
+              return (
+                <button
+                  key={bundle.grant_id}
+                  type="button"
+                  className="card collapsed-session-card"
+                  aria-expanded="false"
+                  onClick={() => setExpandedGrantId(bundle.grant_id)}
+                >
+                  <div className="collapsed-session-main">
+                    <span className="collapsed-session-name">{patientTitle}</span>
+                    {isActive ? (
+                      facts.length > 0 && (
+                        <ul className="collapsed-patient-line">
+                          {facts.map((fact, idx) => (
+                            <li key={`${fact}-${idx}`} className="tabular">
+                              {fact}
+                            </li>
+                          ))}
+                        </ul>
+                      )
+                    ) : (
+                      <div>
+                        <span className={badgeClass}>
+                          <BadgeIcon size={12} strokeWidth={2} aria-hidden="true" />
+                          <span>{STATUS_LABELS[bundle.status] || bundle.status}</span>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="collapsed-session-right">
+                    {isActive && bundle.expires_at && (
+                      <span
+                        className={`collapsed-session-expires tabular ${
+                          expiringSoon ? 'is-expiring' : ''
+                        }`}
+                      >
+                        {expiringSoon
+                          ? formatCountdown(bundle.expires_at, nowMs)
+                          : formatDateTime(bundle.expires_at)}
+                      </span>
+                    )}
+                    <ChevronDown size={20} strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </main>
@@ -837,8 +913,8 @@ export function App() {
       />
 
       <ExtendTimeModal
-        isOpen={isExtendModalOpen}
-        patientName={selectedBundle?.patient?.full_name}
+        isOpen={Boolean(extendGrantId)}
+        patientName={extendBundle?.patient?.full_name}
         isSubmitting={isExtending}
         onClose={closeExtendModal}
         onSubmit={handleExtendSubmit}

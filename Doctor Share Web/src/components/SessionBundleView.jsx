@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import {
   AlertCircle,
   Archive,
+  ChevronUp,
   Clock,
   Download,
   Eye,
@@ -64,6 +65,7 @@ export function SessionBundleView({
   onRemoveSession,
   onFileAction,
   onDownloadAll,
+  onCollapse,
 }) {
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [codeValue, setCodeValue] = useState('');
@@ -160,10 +162,23 @@ export function SessionBundleView({
       <section className="card minimal-session-card" aria-labelledby="locked-patient-title">
         <div className="minimal-session-header">
           <h1 id="locked-patient-title">{patientTitle}</h1>
-          <span className="pill pill-brand">
-            <Lock size={12} strokeWidth={2} aria-hidden="true" />
-            <span>{STATUS_LABELS[SESSION_STATUS.LOCKED_OTP_REQUIRED]}</span>
-          </span>
+          <div className="minimal-session-pills">
+            <span className="pill pill-brand">
+              <Lock size={12} strokeWidth={2} aria-hidden="true" />
+              <span>{STATUS_LABELS[SESSION_STATUS.LOCKED_OTP_REQUIRED]}</span>
+            </span>
+            {onCollapse && (
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={onCollapse}
+                aria-expanded="true"
+                aria-label={UI_TEXT.COLLAPSE_LABEL}
+              >
+                <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         {unlockState?.errorMessage && (
@@ -235,6 +250,17 @@ export function SessionBundleView({
               <Clock size={12} strokeWidth={2} aria-hidden="true" />
               <span>{STATUS_LABELS[SESSION_STATUS.EXPIRED]}</span>
             </span>
+            {onCollapse && (
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={onCollapse}
+                aria-expanded="true"
+                aria-label={UI_TEXT.COLLAPSE_LABEL}
+              >
+                <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -243,7 +269,7 @@ export function SessionBundleView({
             <button
               type="button"
               className="btn btn-primary"
-              onClick={onOpenExtendModal}
+              onClick={() => onOpenExtendModal(bundle.grant_id)}
             >
               <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
@@ -260,10 +286,23 @@ export function SessionBundleView({
       <section className="card minimal-session-card" aria-labelledby="revoked-patient-title">
         <div className="minimal-session-header">
           <h1 id="revoked-patient-title">{patientTitle}</h1>
-          <span className="pill pill-danger">
-            <ShieldOff size={12} strokeWidth={2} aria-hidden="true" />
-            <span>{STATUS_LABELS[status] || STATUS_LABELS[SESSION_STATUS.REVOKED]}</span>
-          </span>
+          <div className="minimal-session-pills">
+            <span className="pill pill-danger">
+              <ShieldOff size={12} strokeWidth={2} aria-hidden="true" />
+              <span>{STATUS_LABELS[status] || STATUS_LABELS[SESSION_STATUS.REVOKED]}</span>
+            </span>
+            {onCollapse && (
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={onCollapse}
+                aria-expanded="true"
+                aria-label={UI_TEXT.COLLAPSE_LABEL}
+              >
+                <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="minimal-session-actions">
@@ -328,11 +367,22 @@ export function SessionBundleView({
             </div>
 
             <div className="hero-action-buttons">
+              {onCollapse && (
+                <button
+                  type="button"
+                  className="btn btn-hero-ghost"
+                  onClick={onCollapse}
+                  aria-expanded="true"
+                >
+                  <ChevronUp size={14} strokeWidth={2} aria-hidden="true" />
+                  <span>{UI_TEXT.COLLAPSE_LABEL}</span>
+                </button>
+              )}
               {canExtend && (
                 <button
                   type="button"
                   className="btn btn-hero-ghost"
-                  onClick={onOpenExtendModal}
+                  onClick={() => onOpenExtendModal(bundle.grant_id)}
                 >
                   <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
                   <span>{UI_TEXT.REQUEST_MORE_TIME}</span>

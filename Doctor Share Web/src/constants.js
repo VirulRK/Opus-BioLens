@@ -105,6 +105,7 @@ export const UI_TEXT = {
   VERIFYING_LINK: 'Opening shared bundle',
   NO_SESSIONS_TITLE: 'No active sessions',
   ADD_SESSION: 'Add Session',
+  COLLAPSE_LABEL: 'Collapse',
   CANCEL: 'Cancel',
   REQUEST_MORE_TIME: 'Request More Time',
   REMOVE_SESSION: 'Remove Session',
