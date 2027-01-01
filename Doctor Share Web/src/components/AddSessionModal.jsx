@@ -6,6 +6,7 @@ import {
   formatAccessCode,
   normalizeAccessCode,
 } from '../utils/formatters.js';
+import { QrScannerSection } from './QrScannerSection.jsx';
 
 function getFocusableElements(container) {
   if (!container) return [];
@@ -43,7 +44,18 @@ export function AddSessionModal({
     const previousFocus = document.activeElement;
     linkInputRef.current?.focus();
 
-    return () => {
+    const handleQrScan = (decodedValue) => {
+    const scannedToken = extractTokenFromInput(decodedValue);
+    if (!scannedToken) return false;
+    setLinkValue(decodedValue);
+    onSubmit({
+      token: scannedToken,
+      accessCode: normalizedCode || null,
+    });
+    return true;
+  };
+
+  return () => {
       if (previousFocus instanceof HTMLElement) {
         previousFocus.focus();
       }
@@ -75,7 +87,18 @@ export function AddSessionModal({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    const handleQrScan = (decodedValue) => {
+    const scannedToken = extractTokenFromInput(decodedValue);
+    if (!scannedToken) return false;
+    setLinkValue(decodedValue);
+    onSubmit({
+      token: scannedToken,
+      accessCode: normalizedCode || null,
+    });
+    return true;
+  };
+
+  return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
   useEffect(() => {
@@ -100,6 +123,17 @@ export function AddSessionModal({
       token,
       accessCode: normalizedCode || null,
     });
+  };
+
+  const handleQrScan = (decodedValue) => {
+    const scannedToken = extractTokenFromInput(decodedValue);
+    if (!scannedToken) return false;
+    setLinkValue(decodedValue);
+    onSubmit({
+      token: scannedToken,
+      accessCode: normalizedCode || null,
+    });
+    return true;
   };
 
   return (
@@ -163,6 +197,16 @@ export function AddSessionModal({
             </span>
           </div>
         )}
+
+        <QrScannerSection
+          isModalOpen={isOpen}
+          disabled={isSubmitting}
+          onScan={handleQrScan}
+        />
+
+        <div className="modal-divider" aria-hidden="true">
+          <span>{UI_TEXT.OR_DIVIDER}</span>
+        </div>
 
         <form className="gate-form" onSubmit={handleSubmit} noValidate>
           <div className="field-group">
