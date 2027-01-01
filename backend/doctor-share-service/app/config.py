@@ -24,7 +24,7 @@ def _parse_origins(raw: str) -> list[str]:
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
-DEFAULT_ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:3000"
+DEFAULT_ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000"
 DEFAULT_LOCAL_UPLOADS_DIR = Path(__file__).resolve().parents[1] / ".local_cache" / "uploads"
 
 
