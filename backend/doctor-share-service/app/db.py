@@ -14,6 +14,7 @@ from app.constants import (
     COL_AUDIT_LOGS,
     COL_GRANTS,
     COL_NOTIFICATIONS,
+    COL_PROFILE_ACCESS,
     COL_PROFILES,
     COL_REPORTS,
     COL_USERS,
@@ -22,6 +23,7 @@ from app.constants import (
     IDX_GRANTS_PROFILE_ACTIVE,
     IDX_GRANTS_TOKEN_HASH,
     IDX_NOTIFICATIONS_USER_READ,
+    AccessRole,
     DbBackend,
 )
 
@@ -441,6 +443,84 @@ class DatabaseManager:
                         "ref_max": 99.0,
                         "reference_range": "70 - 99",
                         "status": "high",
+                    },
+                ],
+                "analysis": {"summary": "AI summary must never leak to doctor portal."},
+                "snapshot": {"raw_text": "OCR snapshot must never leak to doctor portal."},
+            }
+        )
+
+        second_user_id = "user_sample_002"
+        second_profile_id = "prof_sample_002"
+        self.col(COL_USERS).insert_one(
+            {
+                "_id": second_user_id,
+                "full_name": "Kavindi Silva",
+                "role": "patient",
+                "status": "active",
+                "created_at": now_iso,
+            }
+        )
+        self.col(COL_PROFILES).insert_one(
+            {
+                "_id": second_profile_id,
+                "user_id": second_user_id,
+                "full_name": "Kavindi Silva",
+                "gender": "Female",
+                "age_bracket": "20-29",
+                "blood_type": "A+",
+                "weight_kg": 56,
+                "created_at": now_iso,
+            }
+        )
+        self.col(COL_PROFILE_ACCESS).insert_one(
+            {
+                "_id": "pa_sample_002",
+                "profile_id": second_profile_id,
+                "grantee_user_id": settings.dev_user_id,
+                "role": AccessRole.PRIVILEGED.value,
+                "status": "active",
+                "created_at": now_iso,
+            }
+        )
+        self.col(COL_REPORTS).insert_one(
+            {
+                "_id": "rep_sample_002",
+                "profile_id": second_profile_id,
+                "user_id": second_user_id,
+                "title": "Lipid & Thyroid Panel",
+                "laboratory_name": "Nawaloka Metropolis",
+                "test_date": "2026-04-02",
+                "source": "lab_direct",
+                "abnormal_count": 1,
+                "is_ai_analyzed": True,
+                "original_file_name": "lipid_thyroid_panel.pdf",
+                "original_file_size_bytes": 98420,
+                "original_file_ext": ".pdf",
+                "created_at": now_iso,
+                "deleted_at": None,
+                "biomarkers": [
+                    {
+                        "name": "LDL Cholesterol",
+                        "raw_name": "LDL",
+                        "value_numeric": 138.0,
+                        "value_raw": "138",
+                        "unit": "mg/dL",
+                        "ref_min": 0.0,
+                        "ref_max": 129.0,
+                        "reference_range": "0 - 129",
+                        "status": "high",
+                    },
+                    {
+                        "name": "TSH",
+                        "raw_name": "TSH",
+                        "value_numeric": 2.4,
+                        "value_raw": "2.4",
+                        "unit": "uIU/mL",
+                        "ref_min": 0.4,
+                        "ref_max": 4.2,
+                        "reference_range": "0.4 - 4.2",
+                        "status": "normal",
                     },
                 ],
                 "analysis": {"summary": "AI summary must never leak to doctor portal."},
