@@ -1,6 +1,7 @@
 import {
   BIOMARKER_STATUS,
   BIOMARKER_STATUS_LABELS,
+  UI_TEXT,
 } from '../constants.js';
 import {
   formatBiomarkerValue,
@@ -77,7 +78,10 @@ export function BiomarkerRangeBar({ biomarker }) {
 
   return (
     <div className="bm-range-stack">
-      <span className="bm-range-label tabular">{rangeText}</span>
+      <div className="bm-range-row">
+        <span className="bm-range-key">{UI_TEXT.RANGE_COL}</span>
+        <span className="bm-range-label tabular">{rangeText}</span>
+      </div>
       {geometry ? (
         <div className="range-bar" role="img" aria-label={ariaLabel}>
           <div className="range-bar-track">

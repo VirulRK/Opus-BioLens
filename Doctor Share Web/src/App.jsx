@@ -746,7 +746,9 @@ export function App() {
           </section>
         ) : bundles.length === 0 ? (
           <section className="card state-card">
-            <FolderPlus size={32} strokeWidth={1.5} color="var(--bl-primary)" aria-hidden="true" />
+            <div className="state-icon" aria-hidden="true">
+              <FolderPlus size={28} strokeWidth={1.75} />
+            </div>
             <h1>{UI_TEXT.NO_SESSIONS_TITLE}</h1>
             <button
               type="button"

@@ -30,7 +30,7 @@ export function isExpiringSoon(isoString, nowMs = Date.now()) {
   const targetMs = Date.parse(isoString);
   if (Number.isNaN(targetMs)) return false;
   const remainingMs = targetMs - nowMs;
-  return remainingMs > 0 && remainingMs <= LIMITS.WARNING_WINDOW_MS;
+  return remainingMs > 0 && remainingMs <= LIMITS.EXPIRING_SOON_WINDOW_MS;
 }
 
 export function isTimestampPassed(isoString, nowMs = Date.now()) {

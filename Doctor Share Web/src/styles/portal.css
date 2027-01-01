@@ -758,7 +758,7 @@ button:disabled {
   gap: var(--bl-space-3);
   padding: var(--bl-space-3) var(--bl-space-4);
   border-radius: var(--bl-radius-control);
-  background-color: var(--bl-bg);
+  background-color: var(--bl-surface-tint);
 }
 
 .meta-item {
@@ -842,32 +842,40 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-/* Report Card */
+/* Report Group & Card */
+.report-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-4);
+}
+
 .report-card {
   display: flex;
   flex-direction: column;
-  gap: var(--bl-space-5);
+  gap: var(--bl-space-4);
 }
 
 .report-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--bl-space-3);
   flex-wrap: wrap;
 }
 
-.report-title-block {
+.hero-meta-row {
   display: flex;
-  flex-direction: column;
-  gap: var(--bl-space-2);
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--bl-space-3) var(--bl-space-6);
 }
 
-.report-meta-row {
+.report-meta-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, max-content));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: var(--bl-space-3) var(--bl-space-6);
+  padding: var(--bl-space-3) var(--bl-space-4);
+  border-radius: var(--bl-radius-control);
+  background-color: var(--bl-bg);
 }
 
 /* Original Document Inset Row */
@@ -935,7 +943,7 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-/* Extracted Biomarkers Section & Inset-Grouped Table */
+/* Extracted Biomarkers — Clinical Sage 2-Col Cards Grid */
 .section-header {
   display: flex;
   align-items: center;
@@ -950,77 +958,112 @@ button:disabled {
   gap: var(--bl-space-3);
 }
 
-.table-wrap {
-  width: 100%;
+.biomarker-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bl-space-3);
+}
+
+@media (min-width: 640px) {
+  .biomarker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.biomarker-card {
   background-color: var(--bl-surface);
-  border-radius: var(--bl-radius-control);
+  border: 1px solid var(--bl-outline-variant);
+  border-radius: var(--bl-radius-card);
+  box-shadow: var(--bl-shadow-card);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.biomarker-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--bl-text-body);
-}
-
-.biomarker-table thead th {
-  text-align: left;
-  font-size: var(--bl-text-label-sm);
-  font-weight: var(--bl-weight-semibold);
-  letter-spacing: var(--bl-tracking-label-sm);
-  color: var(--bl-on-surface-variant);
-  background-color: var(--bl-bg);
+.bm-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bl-space-3);
   padding: var(--bl-space-3) var(--bl-space-4);
-  border-bottom: 1px solid var(--bl-outline-variant);
-  white-space: nowrap;
 }
 
-.biomarker-table tbody tr {
-  background-color: var(--bl-surface);
-  border-bottom: 1px solid var(--bl-outline-variant);
+.bm-card-header.is-normal {
+  background-color: var(--bl-success);
+  color: var(--bl-on-success);
 }
 
-.biomarker-table tbody tr:last-child {
-  border-bottom: none;
+.bm-card-header.is-alert {
+  background-color: var(--bl-error);
+  color: var(--bl-on-error);
 }
 
-.biomarker-table tbody td {
-  padding: var(--bl-space-3) var(--bl-space-4);
-  vertical-align: middle;
+.bm-card-header.is-neutral {
+  background-color: var(--bl-secondary-container);
+  color: var(--bl-on-secondary-container);
 }
 
-.bm-name-cell {
-  font-weight: var(--bl-weight-semibold);
-  color: var(--bl-on-surface);
+.bm-card-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.bm-raw-name {
-  display: block;
+.bm-card-name {
+  font-size: var(--bl-text-label-md);
+  font-weight: var(--bl-weight-bold);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.bm-card-raw {
   font-size: var(--bl-text-label-sm);
   font-weight: var(--bl-weight-regular);
-  color: var(--bl-on-surface-variant);
+  opacity: 0.88;
+  overflow-wrap: break-word;
 }
 
-.bm-value-cell {
+.bm-card-status {
+  font-size: var(--bl-text-label-sm);
   font-weight: var(--bl-weight-bold);
-  color: var(--bl-on-surface);
+  letter-spacing: var(--bl-tracking-label-sm);
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bm-card-body {
+  padding: var(--bl-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-3);
+}
+
+.bm-metric-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bl-space-2);
+  min-width: 0;
+}
+
+.bm-metric-value {
+  font-size: var(--bl-text-metric);
+  font-weight: var(--bl-weight-bold);
+  letter-spacing: var(--bl-tracking-metric);
+  line-height: 1.1;
+  color: var(--bl-on-surface);
   font-variant-numeric: tabular-nums;
 }
 
-.bm-value-alert {
+.bm-metric-value.is-alert {
   color: var(--bl-error);
 }
 
-.bm-unit {
-  font-size: var(--bl-text-label-sm);
-  font-weight: var(--bl-weight-regular);
+.bm-metric-unit {
+  font-size: var(--bl-text-label-md);
+  font-weight: var(--bl-weight-semibold);
   color: var(--bl-on-surface-variant);
-  margin-left: var(--bl-space-1);
-}
-
-.bm-range-cell {
-  min-width: 196px;
 }
 
 .bm-range-stack {
@@ -1029,74 +1072,24 @@ button:disabled {
   gap: var(--bl-space-2);
 }
 
+.bm-range-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bl-space-2);
+}
+
+.bm-range-key {
+  font-size: var(--bl-text-label-sm);
+  font-weight: var(--bl-weight-regular);
+  color: var(--bl-on-surface-variant);
+}
+
 .bm-range-label {
   font-size: var(--bl-text-label-sm);
   font-weight: var(--bl-weight-semibold);
-  color: var(--bl-on-surface-variant);
+  color: var(--bl-on-surface);
   font-variant-numeric: tabular-nums;
-}
-
-.bm-status-cell {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.biomarker-table thead th.col-status {
-  text-align: right;
-}
-
-/* Mobile restacked table (< 640px, zero horizontal scroll at 390px) */
-@media (max-width: 639px) {
-  .biomarker-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
-
-  .biomarker-table,
-  .biomarker-table tbody,
-  .biomarker-table tr,
-  .biomarker-table td {
-    display: block;
-    width: 100%;
-  }
-
-  .biomarker-table tbody tr {
-    padding: var(--bl-space-3) var(--bl-space-4);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--bl-space-2) var(--bl-space-3);
-    align-items: center;
-  }
-
-  .biomarker-table tbody td {
-    padding: 0;
-  }
-
-  .bm-name-cell {
-    grid-column: 1 / 2;
-    grid-row: 1;
-  }
-
-  .bm-status-cell {
-    grid-column: 2 / 3;
-    grid-row: 1;
-    text-align: right;
-  }
-
-  .bm-value-cell {
-    grid-column: 1 / 3;
-    grid-row: 2;
-    font-size: var(--bl-text-title);
-  }
-
-  .bm-range-cell {
-    grid-column: 1 / 3;
-    grid-row: 3;
-    min-width: 0;
-  }
 }
 
 /* Clinical Sage Active-Zone Pill Range Bar with White Vertical Marker */
@@ -1106,7 +1099,6 @@ button:disabled {
   display: flex;
   align-items: center;
   width: 100%;
-  max-width: 220px;
 }
 
 .range-bar-track {
@@ -1167,6 +1159,29 @@ button:disabled {
   align-items: stretch;
   text-align: left;
   padding: var(--bl-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-4);
+}
+
+.state-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bl-space-3);
+  flex-wrap: wrap;
+}
+
+.state-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--bl-radius-control);
+  background-color: var(--bl-surface-tint);
+  color: var(--bl-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .spinner {
@@ -1218,7 +1233,7 @@ button:disabled {
   max-height: calc(100dvh - var(--bl-space-8));
   overflow-y: auto;
   background-color: var(--bl-surface);
-  border: 0;
+  border: 1px solid var(--bl-outline-variant);
   border-radius: var(--bl-radius-card);
   box-shadow: var(--bl-shadow-modal);
   padding: var(--bl-space-6);
@@ -1340,9 +1355,21 @@ button:disabled {
 }
 
 /* Toast */
+@keyframes bl-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .toast-container {
   position: fixed;
-  top: calc(var(--bl-topbar-height) + var(--bl-space-3));
+  bottom: var(--bl-space-6);
+  top: auto;
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--bl-z-toast);
@@ -1364,6 +1391,9 @@ button:disabled {
   box-shadow: var(--bl-shadow-modal);
   font-size: var(--bl-text-label-md);
   font-weight: var(--bl-weight-semibold);
+  animation: bl-toast-enter var(--bl-dur-modal-out) var(--bl-ease-modal-out);
+  transition: opacity var(--bl-dur-modal-out) var(--bl-ease-modal-out),
+    transform var(--bl-dur-modal-out) var(--bl-ease-modal-out);
 }
 
 .toast-pill.is-error {
@@ -1454,7 +1484,13 @@ button:disabled {
   }
 
   .report-card,
-  .biomarker-table tbody tr {
+  .biomarker-card {
     break-inside: avoid;
+  }
+
+  .bm-card-header.is-normal,
+  .bm-card-header.is-alert {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

@@ -35,12 +35,16 @@ import {
 import { AccessCodeGate } from './AccessCodeGate.jsx';
 import { BiomarkerRangeBar } from './BiomarkerRangeBar.jsx';
 
-function getBiomarkerPillClass(status) {
-  if (status === BIOMARKER_STATUS.NORMAL) return 'pill pill-success';
-  if (status === BIOMARKER_STATUS.LOW || status === BIOMARKER_STATUS.HIGH || status === BIOMARKER_STATUS.CRITICAL) {
-    return 'pill pill-danger';
+function getBiomarkerHeaderClass(status) {
+  if (status === BIOMARKER_STATUS.NORMAL) return 'bm-card-header is-normal';
+  if (
+    status === BIOMARKER_STATUS.LOW ||
+    status === BIOMARKER_STATUS.HIGH ||
+    status === BIOMARKER_STATUS.CRITICAL
+  ) {
+    return 'bm-card-header is-alert';
   }
-  return 'pill pill-muted';
+  return 'bm-card-header is-neutral';
 }
 
 function getExtensionPillClass(status, isHero) {
@@ -157,7 +161,7 @@ export function SessionBundleView({
             </div>
 
             {(isActive || isLocked) && (
-              <dl className="report-meta-row">
+              <dl className="hero-meta-row">
                 {bundle.expires_at && (
                   <div className="meta-item">
                     <dt className="meta-label">{UI_TEXT.EXPIRES_LABEL}</dt>
@@ -283,11 +287,17 @@ export function SessionBundleView({
 
       {isExpired && (
         <section className="card state-card-left" aria-labelledby="expired-card-title">
-          <div className="gate-header">
-            <div className="gate-icon" aria-hidden="true">
-              <Clock size={20} strokeWidth={1.75} />
+          <div className="state-card-header">
+            <div className="gate-header">
+              <div className="gate-icon" aria-hidden="true">
+                <Clock size={20} strokeWidth={1.75} />
+              </div>
+              <h2 id="expired-card-title">{UI_TEXT.GRANT_EXPIRED}</h2>
             </div>
-            <h2 id="expired-card-title">{UI_TEXT.GRANT_EXPIRED}</h2>
+            <span className="pill pill-muted">
+              <Clock size={12} strokeWidth={2} aria-hidden="true" />
+              <span>{UI_TEXT.EXPIRED_BADGE}</span>
+            </span>
           </div>
           <dl className="gate-meta">
             <div className="meta-item">
@@ -316,15 +326,21 @@ export function SessionBundleView({
 
       {isRevoked && (
         <section className="card state-card-left" aria-labelledby="revoked-card-title">
-          <div className="gate-header">
-            <div className="gate-icon gate-icon-danger" aria-hidden="true">
-              <ShieldOff size={20} strokeWidth={1.75} />
+          <div className="state-card-header">
+            <div className="gate-header">
+              <div className="gate-icon gate-icon-danger" aria-hidden="true">
+                <ShieldOff size={20} strokeWidth={1.75} />
+              </div>
+              <h2 id="revoked-card-title">
+                {status === SESSION_STATUS.REMOVED_BY_DOCTOR
+                  ? UI_TEXT.GRANT_REMOVED_DOCTOR
+                  : UI_TEXT.GRANT_REVOKED_PATIENT}
+              </h2>
             </div>
-            <h2 id="revoked-card-title">
-              {status === SESSION_STATUS.REMOVED_BY_DOCTOR
-                ? UI_TEXT.GRANT_REMOVED_DOCTOR
-                : UI_TEXT.GRANT_REVOKED_PATIENT}
-            </h2>
+            <span className="pill pill-danger">
+              <ShieldOff size={12} strokeWidth={2} aria-hidden="true" />
+              <span>{STATUS_LABELS[status] || UI_TEXT.REVOKED_BADGE}</span>
+            </span>
           </div>
           {bundle.revoked_at && (
             <dl className="gate-meta">
@@ -343,7 +359,9 @@ export function SessionBundleView({
 
       {isActive && reports.length === 0 && (
         <section className="card state-card">
-          <FileText size={28} strokeWidth={1.5} color="var(--bl-on-surface-variant)" aria-hidden="true" />
+          <div className="state-icon" aria-hidden="true">
+            <FileText size={28} strokeWidth={1.75} />
+          </div>
           <p>{UI_TEXT.NO_REPORTS}</p>
         </section>
       )}
@@ -363,11 +381,25 @@ export function SessionBundleView({
           const isDownloading = busyFileKey === downloadKey;
 
           return (
-            <article key={report.id} className="card report-card">
-              <div className="report-header">
-                <div className="report-title-block">
+            <div key={report.id} className="report-group">
+              <article className="card report-card">
+                <div className="report-header">
                   <h2>{report.title || UI_TEXT.REPORTS_LABEL}</h2>
-                  <dl className="report-meta-row">
+                  {typeof report.abnormal_count === 'number' && report.abnormal_count > 0 ? (
+                    <span className="pill pill-danger tabular">
+                      <AlertTriangle size={12} strokeWidth={2} aria-hidden="true" />
+                      <span>{UI_TEXT.ABNORMAL_COUNT(report.abnormal_count)}</span>
+                    </span>
+                  ) : (
+                    <span className="pill pill-success">
+                      <CheckCircle2 size={12} strokeWidth={2} aria-hidden="true" />
+                      <span>{BIOMARKER_STATUS_LABELS[BIOMARKER_STATUS.NORMAL]}</span>
+                    </span>
+                  )}
+                </div>
+
+                {(report.laboratory_name || report.test_date || report.source) && (
+                  <dl className="report-meta-strip">
                     {report.laboratory_name && (
                       <div className="meta-item">
                         <dt className="meta-label">{UI_TEXT.LAB_LABEL}</dt>
@@ -387,159 +419,143 @@ export function SessionBundleView({
                       </div>
                     )}
                   </dl>
-                </div>
-
-                {typeof report.abnormal_count === 'number' && report.abnormal_count > 0 ? (
-                  <span className="pill pill-danger tabular">
-                    <AlertTriangle size={12} strokeWidth={2} aria-hidden="true" />
-                    <span>{UI_TEXT.ABNORMAL_COUNT(report.abnormal_count)}</span>
-                  </span>
-                ) : (
-                  <span className="pill pill-success">
-                    <CheckCircle2 size={12} strokeWidth={2} aria-hidden="true" />
-                    <span>{BIOMARKER_STATUS_LABELS[BIOMARKER_STATUS.NORMAL]}</span>
-                  </span>
                 )}
-              </div>
 
-              <div className="doc-row">
-                <div className="doc-info">
-                  <div className="doc-icon" aria-hidden="true">
-                    {fileArchived ? (
-                      <Archive size={18} strokeWidth={1.75} />
-                    ) : (
-                      <FileText size={18} strokeWidth={1.75} />
-                    )}
-                  </div>
-                  <div className="doc-text">
-                    <span className="doc-name">
-                      {fileInfo.file_name || UI_TEXT.ORIGINAL_DOCUMENT}
-                    </span>
-                    <div className="doc-meta">
-                      <span>{UI_TEXT.ORIGINAL_DOCUMENT}</span>
-                      {typeof fileInfo.size_bytes === 'number' && (
-                        <span>{formatFileSize(fileInfo.size_bytes)}</span>
+                <div className="doc-row">
+                  <div className="doc-info">
+                    <div className="doc-icon" aria-hidden="true">
+                      {fileArchived ? (
+                        <Archive size={18} strokeWidth={1.75} />
+                      ) : (
+                        <FileText size={18} strokeWidth={1.75} />
                       )}
                     </div>
+                    <div className="doc-text">
+                      <span className="doc-name">
+                        {fileInfo.file_name || UI_TEXT.ORIGINAL_DOCUMENT}
+                      </span>
+                      <div className="doc-meta">
+                        <span>{UI_TEXT.ORIGINAL_DOCUMENT}</span>
+                        {typeof fileInfo.size_bytes === 'number' && (
+                          <span>{formatFileSize(fileInfo.size_bytes)}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="doc-actions">
+                    {fileAvailable ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={() =>
+                            onFileAction({
+                              grantId: bundle.grant_id,
+                              reportId: report.id,
+                              fileName: fileInfo.file_name || report.title || 'report',
+                              disposition: FILE_DISPOSITION.INLINE,
+                            })
+                          }
+                          disabled={isViewing || isDownloading}
+                        >
+                          {isViewing ? (
+                            <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+                          ) : (
+                            <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                          <span>{UI_TEXT.VIEW_ORIGINAL}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() =>
+                            onFileAction({
+                              grantId: bundle.grant_id,
+                              reportId: report.id,
+                              fileName: fileInfo.file_name || report.title || 'report',
+                              disposition: FILE_DISPOSITION.ATTACHMENT,
+                            })
+                          }
+                          disabled={isViewing || isDownloading}
+                        >
+                          {isDownloading ? (
+                            <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+                          ) : (
+                            <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                          <span>{UI_TEXT.DOWNLOAD}</span>
+                        </button>
+                      </>
+                    ) : (
+                      <span className="pill pill-muted">
+                        <Archive size={12} strokeWidth={2} aria-hidden="true" />
+                        <span>
+                          {fileArchived ? UI_TEXT.ARCHIVED_90D : UI_TEXT.FILE_UNAVAILABLE}
+                        </span>
+                      </span>
+                    )}
                   </div>
                 </div>
+              </article>
 
-                <div className="doc-actions">
-                  {fileAvailable ? (
-                    <>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={() =>
-                          onFileAction({
-                            grantId: bundle.grant_id,
-                            reportId: report.id,
-                            fileName: fileInfo.file_name || report.title || 'report',
-                            disposition: FILE_DISPOSITION.INLINE,
-                          })
-                        }
-                        disabled={isViewing || isDownloading}
-                      >
-                        {isViewing ? (
-                          <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
-                        ) : (
-                          <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
-                        )}
-                        <span>{UI_TEXT.VIEW_ORIGINAL}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() =>
-                          onFileAction({
-                            grantId: bundle.grant_id,
-                            reportId: report.id,
-                            fileName: fileInfo.file_name || report.title || 'report',
-                            disposition: FILE_DISPOSITION.ATTACHMENT,
-                          })
-                        }
-                        disabled={isViewing || isDownloading}
-                      >
-                        {isDownloading ? (
-                          <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
-                        ) : (
-                          <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-                        )}
-                        <span>{UI_TEXT.DOWNLOAD}</span>
-                      </button>
-                    </>
-                  ) : (
-                    <span className="pill pill-muted">
-                      <Archive size={12} strokeWidth={2} aria-hidden="true" />
-                      <span>
-                        {fileArchived ? UI_TEXT.ARCHIVED_90D : UI_TEXT.FILE_UNAVAILABLE}
-                      </span>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="biomarker-section">
+              <section className="biomarker-section" aria-label={UI_TEXT.EXTRACTED_BIOMARKERS}>
                 <div className="section-header">
                   <h3>{UI_TEXT.EXTRACTED_BIOMARKERS}</h3>
                   <span className="pill pill-muted tabular">{visibleBiomarkers.length}</span>
                 </div>
 
                 {visibleBiomarkers.length === 0 ? (
-                  <p className="sidebar-empty">
-                    {abnormalOnly ? UI_TEXT.NO_ABNORMAL_BIOMARKERS : UI_TEXT.NO_BIOMARKERS}
-                  </p>
+                  <div className="card state-card">
+                    <p>
+                      {abnormalOnly ? UI_TEXT.NO_ABNORMAL_BIOMARKERS : UI_TEXT.NO_BIOMARKERS}
+                    </p>
+                  </div>
                 ) : (
-                  <div className="table-wrap">
-                    <table className="biomarker-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">{UI_TEXT.BIOMARKER_COL}</th>
-                          <th scope="col">{UI_TEXT.VALUE_COL}</th>
-                          <th scope="col">{UI_TEXT.RANGE_COL}</th>
-                          <th scope="col" className="col-status">
-                            {UI_TEXT.STATUS_COL}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {visibleBiomarkers.map((biomarker, index) => {
-                          const bmStatus = normalizeBiomarkerStatus(biomarker.status);
-                          const isAlert =
-                            bmStatus === BIOMARKER_STATUS.LOW ||
-                            bmStatus === BIOMARKER_STATUS.HIGH ||
-                            bmStatus === BIOMARKER_STATUS.CRITICAL;
-                          const rowKey = `${report.id}-${biomarker.name || biomarker.raw_name || index}-${index}`;
+                  <div className="biomarker-grid">
+                    {visibleBiomarkers.map((biomarker, index) => {
+                      const bmStatus = normalizeBiomarkerStatus(biomarker.status);
+                      const isAlert =
+                        bmStatus === BIOMARKER_STATUS.LOW ||
+                        bmStatus === BIOMARKER_STATUS.HIGH ||
+                        bmStatus === BIOMARKER_STATUS.CRITICAL;
+                      const cardKey = `${report.id}-${biomarker.name || biomarker.raw_name || index}-${index}`;
+                      const statusLabel =
+                        BIOMARKER_STATUS_LABELS[bmStatus] || BIOMARKER_STATUS_LABELS.unknown;
 
-                          return (
-                            <tr key={rowKey}>
-                              <td className="bm-name-cell">
-                                <span>{biomarker.name || biomarker.raw_name || UI_TEXT.NOT_AVAILABLE}</span>
-                                {biomarker.raw_name && biomarker.raw_name !== biomarker.name && (
-                                  <span className="bm-raw-name">{biomarker.raw_name}</span>
-                                )}
-                              </td>
-                              <td className={`bm-value-cell ${isAlert ? 'bm-value-alert' : ''}`}>
-                                <span>{formatBiomarkerValue(biomarker)}</span>
-                                {biomarker.unit && <span className="bm-unit">{biomarker.unit}</span>}
-                              </td>
-                              <td className="bm-range-cell">
-                                <BiomarkerRangeBar biomarker={biomarker} />
-                              </td>
-                              <td className="bm-status-cell">
-                                <span className={getBiomarkerPillClass(bmStatus)}>
-                                  {BIOMARKER_STATUS_LABELS[bmStatus] || BIOMARKER_STATUS_LABELS.unknown}
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                      return (
+                        <article key={cardKey} className="biomarker-card">
+                          <div className={getBiomarkerHeaderClass(bmStatus)}>
+                            <div className="bm-card-title-wrap">
+                              <span className="bm-card-name">
+                                {biomarker.name || biomarker.raw_name || UI_TEXT.NOT_AVAILABLE}
+                              </span>
+                              {biomarker.raw_name && biomarker.raw_name !== biomarker.name && (
+                                <span className="bm-card-raw">{biomarker.raw_name}</span>
+                              )}
+                            </div>
+                            <span className="bm-card-status">{statusLabel}</span>
+                          </div>
+
+                          <div className="bm-card-body">
+                            <div className="bm-metric-row">
+                              <span className={`bm-metric-value ${isAlert ? 'is-alert' : ''}`}>
+                                {formatBiomarkerValue(biomarker)}
+                              </span>
+                              {biomarker.unit && (
+                                <span className="bm-metric-unit">{biomarker.unit}</span>
+                              )}
+                            </div>
+
+                            <BiomarkerRangeBar biomarker={biomarker} />
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
-              </div>
-            </article>
+              </section>
+            </div>
           );
         })}
     </div>

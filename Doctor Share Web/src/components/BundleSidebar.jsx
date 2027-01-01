@@ -107,7 +107,7 @@ export function BundleSidebar({
         })}
       </ul>
 
-      <button type="button" className="btn btn-soft" onClick={onOpenAddModal}>
+      <button type="button" className="btn btn-primary" onClick={onOpenAddModal}>
         <Plus size={16} strokeWidth={2} aria-hidden="true" />
         <span>{UI_TEXT.ADD_SESSION}</span>
       </button>
