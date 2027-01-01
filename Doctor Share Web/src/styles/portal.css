@@ -261,6 +261,9 @@ button:disabled {
   background: var(--bl-highlight-gradient);
   color: var(--bl-on-primary);
   padding: var(--bl-space-5) var(--bl-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-4);
 }
 
 @media (min-width: 640px) {
@@ -320,25 +323,24 @@ button:disabled {
   }
 }
 
-.bundle-toolbar-zone {
-  background-color: var(--bl-surface-tint);
-  border-top: 1px solid var(--bl-outline-variant);
-  border-bottom: 1px solid var(--bl-outline-variant);
-  padding: var(--bl-space-3) var(--bl-space-4);
+.hero-actions-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--bl-space-3);
   flex-wrap: wrap;
+  padding-top: var(--bl-space-4);
+  border-top: 1px solid var(--bl-hero-pill-border);
 }
 
-@media (min-width: 640px) {
-  .bundle-toolbar-zone {
-    padding: var(--bl-space-3) var(--bl-space-6);
-  }
+.hero-status-slot {
+  display: flex;
+  align-items: center;
+  gap: var(--bl-space-2);
+  flex-wrap: wrap;
 }
 
-.bundle-toolbar-actions {
+.hero-action-buttons {
   margin-inline-start: auto;
   display: flex;
   align-items: center;
@@ -346,15 +348,157 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-.bundle-reports-body {
-  display: flex;
-  flex-direction: column;
+.btn-hero-light {
+  background-color: var(--bl-surface);
+  color: var(--bl-primary);
+  border-color: var(--bl-surface);
 }
 
-.bundle-empty-text {
-  padding: var(--bl-space-6);
+.btn-hero-light:hover:not(:disabled) {
+  background-color: var(--bl-surface-tint);
+  border-color: var(--bl-surface-tint);
+}
+
+.btn-hero-danger {
+  background-color: var(--bl-error-container);
+  color: var(--bl-error);
+  border-color: var(--bl-error-container);
+}
+
+.btn-hero-danger:hover:not(:disabled) {
+  background-color: var(--bl-surface);
+  border-color: var(--bl-error);
+}
+
+.pill-hero-status {
+  background-color: var(--bl-surface);
+  color: var(--bl-primary);
+  border-color: var(--bl-surface);
+}
+
+.original-reports-panel {
+  padding: var(--bl-space-5) var(--bl-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-4);
+}
+
+@media (min-width: 640px) {
+  .original-reports-panel {
+    padding: var(--bl-space-6);
+  }
+}
+
+.original-reports-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bl-space-3);
+  flex-wrap: wrap;
+}
+
+.original-reports-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-3);
+}
+
+.original-report-item {
+  background-color: var(--bl-surface-tint);
+  border: 1px solid var(--bl-outline-variant);
+  border-radius: var(--bl-radius-control);
+  padding: var(--bl-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bl-space-3);
+  flex-wrap: wrap;
+}
+
+.original-report-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--bl-space-3);
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.original-report-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--bl-radius-control);
+  background-color: var(--bl-surface);
+  border: 1px solid var(--bl-outline-variant);
+  color: var(--bl-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.original-report-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.original-report-name {
+  font-size: var(--bl-text-title);
+  font-weight: var(--bl-weight-bold);
+  letter-spacing: var(--bl-tracking-title);
+  color: var(--bl-on-surface);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.original-report-filename {
+  font-size: var(--bl-text-label-sm);
+  font-weight: var(--bl-weight-semibold);
+  color: var(--bl-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.original-report-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--bl-space-2);
+  flex-wrap: wrap;
+}
+
+.panel-empty-text {
+  padding: var(--bl-space-4) 0;
   color: var(--bl-on-surface-variant);
   text-align: center;
+}
+
+.biomarkers-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-4);
+}
+
+.biomarker-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-5);
+}
+
+.biomarker-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bl-space-3);
+}
+
+.biomarker-group-title {
+  font-size: var(--bl-text-label-md);
+  font-weight: var(--bl-weight-bold);
+  color: var(--bl-on-surface-variant);
 }
 
 /* Minimal Locked / Expired / Revoked Session Cards */
@@ -733,55 +877,7 @@ button:disabled {
   min-width: 0;
 }
 
-/* Unified Report Section & Biomarkers Grid */
-.report-section {
-  padding: var(--bl-space-5) var(--bl-space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--bl-space-4);
-}
-
-@media (min-width: 640px) {
-  .report-section {
-    padding: var(--bl-space-6);
-  }
-}
-
-.report-section + .report-section {
-  border-top: 1px solid var(--bl-outline-variant);
-}
-
-.report-inline-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-3);
-  flex-wrap: wrap;
-}
-
-.report-inline-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.report-filename {
-  font-size: var(--bl-text-label-sm);
-  font-weight: var(--bl-weight-semibold);
-  color: var(--bl-on-surface-variant);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.report-inline-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--bl-space-2);
-  flex-wrap: wrap;
-}
-
+/* Biomarkers Grid */
 .biomarker-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1247,8 +1343,9 @@ button:disabled {
 
   .topbar,
   .patient-switcher,
-  .bundle-toolbar-zone,
-  .report-inline-actions,
+  .hero-actions-row,
+  .original-report-actions,
+  .original-reports-header .btn,
   .no-print,
   .toast-container,
   .modal-backdrop {
@@ -1287,7 +1384,7 @@ button:disabled {
     margin-bottom: var(--bl-space-4);
   }
 
-  .report-section,
+  .biomarker-group,
   .bm-tile {
     break-inside: avoid;
   }

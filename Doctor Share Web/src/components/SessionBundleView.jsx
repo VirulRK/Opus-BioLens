@@ -5,6 +5,7 @@ import {
   Clock,
   Download,
   Eye,
+  FileText,
   KeyRound,
   Loader2,
   Lock,
@@ -44,7 +45,8 @@ function getBiomarkerHeaderClass(status) {
   return 'bm-tile-header is-neutral';
 }
 
-function getExtensionPillClass(status) {
+function getExtensionPillClass(status, isHero = false) {
+  if (isHero) return 'pill pill-hero-status';
   if (status === 'approved') return 'pill pill-success';
   if (status === 'declined') return 'pill pill-danger';
   return 'pill pill-brand';
@@ -55,11 +57,13 @@ export function SessionBundleView({
   nowMs,
   unlockState,
   busyFileKey,
+  isDownloadingAll = false,
   isRemoving,
   onUnlock,
   onOpenExtendModal,
   onRemoveSession,
   onFileAction,
+  onDownloadAll,
 }) {
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [codeValue, setCodeValue] = useState('');
@@ -93,12 +97,15 @@ export function SessionBundleView({
     patient.weight,
   ].filter(Boolean);
 
-  const renderRemoveControls = () =>
-    confirmingRemove ? (
+  const renderRemoveControls = (onHero = false) => {
+    const cancelClass = onHero ? 'btn btn-hero-light' : 'btn btn-secondary';
+    const removeClass = onHero ? 'btn btn-hero-danger' : 'btn btn-danger-outline';
+
+    return confirmingRemove ? (
       <>
         <button
           type="button"
-          className="btn btn-secondary"
+          className={cancelClass}
           onClick={() => setConfirmingRemove(false)}
           disabled={isRemoving}
         >
@@ -121,7 +128,7 @@ export function SessionBundleView({
     ) : (
       <button
         type="button"
-        className="btn btn-danger-outline"
+        className={removeClass}
         onClick={() => setConfirmingRemove(true)}
         disabled={isRemoving}
       >
@@ -129,6 +136,7 @@ export function SessionBundleView({
         <span>{UI_TEXT.REMOVE_SESSION}</span>
       </button>
     );
+  };
 
   if (isLocked) {
     const normalizedCode = normalizeAccessCode(codeValue);
@@ -199,7 +207,7 @@ export function SessionBundleView({
               )}
               <span>{UI_TEXT.UNLOCK_BUTTON}</span>
             </button>
-            {renderRemoveControls()}
+            {renderRemoveControls(false)}
           </div>
         </form>
       </section>
@@ -213,7 +221,7 @@ export function SessionBundleView({
           <h1 id="expired-patient-title">{patientTitle}</h1>
           <div className="minimal-session-pills">
             {extensionStatus && (
-              <span className={getExtensionPillClass(extensionStatus)}>
+              <span className={getExtensionPillClass(extensionStatus, false)}>
                 <Clock size={12} strokeWidth={2} aria-hidden="true" />
                 <span>
                   {EXTENSION_STATUS_LABELS[extensionStatus] || extensionStatus}
@@ -238,7 +246,7 @@ export function SessionBundleView({
               <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
             </button>
           )}
-          {renderRemoveControls()}
+          {renderRemoveControls(false)}
         </div>
       </section>
     );
@@ -256,199 +264,263 @@ export function SessionBundleView({
         </div>
 
         <div className="minimal-session-actions">
-          {renderRemoveControls()}
+          {renderRemoveControls(false)}
         </div>
       </section>
     );
   }
 
   const reports = Array.isArray(bundle.reports) ? bundle.reports : [];
+  const availableFilesCount = reports.filter(
+    (report) =>
+      Boolean(report.original_file?.available) &&
+      !Boolean(report.original_file?.archived_after_retention)
+  ).length;
+  const hasAnyBiomarkers = reports.some(
+    (report) => Array.isArray(report.biomarkers) && report.biomarkers.length > 0
+  );
 
   return (
-    <section className="card bundle-shell" aria-labelledby="bundle-patient-title">
-      <div className="bundle-hero">
-        <div className="bundle-header-top">
-          <div className="bundle-title-group">
-            <h1 id="bundle-patient-title">{patientTitle}</h1>
-            {patientFacts.length > 0 && (
-              <ul className="hero-patient-line" aria-label={UI_TEXT.PATIENT_LABEL}>
-                {patientFacts.map((fact, idx) => (
-                  <li key={`${fact}-${idx}`} className="tabular">
-                    {fact}
-                  </li>
-                ))}
-              </ul>
+    <div className="portal-content">
+      <section className="card bundle-shell" aria-labelledby="bundle-patient-title">
+        <div className="bundle-hero">
+          <div className="bundle-header-top">
+            <div className="bundle-title-group">
+              <h1 id="bundle-patient-title">{patientTitle}</h1>
+              {patientFacts.length > 0 && (
+                <ul className="hero-patient-line" aria-label={UI_TEXT.PATIENT_LABEL}>
+                  {patientFacts.map((fact, idx) => (
+                    <li key={`${fact}-${idx}`} className="tabular">
+                      {fact}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {bundle.expires_at && (
+              <dl className="hero-expires">
+                <div className="meta-item">
+                  <dt className="meta-label">{UI_TEXT.EXPIRES_LABEL}</dt>
+                  <dd className={`meta-value tabular ${expiringSoon ? 'is-expiring' : ''}`}>
+                    {expiringSoon
+                      ? formatCountdown(bundle.expires_at, nowMs)
+                      : formatDateTime(bundle.expires_at)}
+                  </dd>
+                </div>
+              </dl>
             )}
           </div>
 
-          {bundle.expires_at && (
-            <dl className="hero-expires">
-              <div className="meta-item">
-                <dt className="meta-label">{UI_TEXT.EXPIRES_LABEL}</dt>
-                <dd className={`meta-value tabular ${expiringSoon ? 'is-expiring' : ''}`}>
-                  {expiringSoon
-                    ? formatCountdown(bundle.expires_at, nowMs)
-                    : formatDateTime(bundle.expires_at)}
-                </dd>
-              </div>
-            </dl>
-          )}
-        </div>
-      </div>
+          <div className="hero-actions-row">
+            <div className="hero-status-slot">
+              {extensionStatus && (
+                <span className={getExtensionPillClass(extensionStatus, true)}>
+                  <Clock size={12} strokeWidth={2} aria-hidden="true" />
+                  <span>
+                    {EXTENSION_STATUS_LABELS[extensionStatus] || extensionStatus}
+                  </span>
+                </span>
+              )}
+            </div>
 
-      <div className="bundle-toolbar-zone">
-        {extensionStatus ? (
-          <span className={getExtensionPillClass(extensionStatus)}>
-            <Clock size={12} strokeWidth={2} aria-hidden="true" />
-            <span>
-              {EXTENSION_STATUS_LABELS[extensionStatus] || extensionStatus}
-            </span>
-          </span>
-        ) : null}
-        <div className="bundle-toolbar-actions">
-          {canExtend && (
+            <div className="hero-action-buttons">
+              {canExtend && (
+                <button
+                  type="button"
+                  className="btn btn-hero-light"
+                  onClick={onOpenExtendModal}
+                >
+                  <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
+                </button>
+              )}
+              {renderRemoveControls(true)}
+            </div>
+          </div>
+        </div>
+
+        <div className="original-reports-panel">
+          <div className="original-reports-header">
+            <h2>{UI_TEXT.ORIGINAL_REPORTS_HEADING}</h2>
             <button
               type="button"
-              className="btn btn-secondary"
-              onClick={onOpenExtendModal}
+              className="btn btn-primary"
+              onClick={() => onDownloadAll(bundle)}
+              disabled={availableFilesCount === 0 || isDownloadingAll}
             >
-              <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
+              {isDownloadingAll ? (
+                <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+              ) : (
+                <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{UI_TEXT.DOWNLOAD_ALL}</span>
             </button>
-          )}
-          {renderRemoveControls()}
-        </div>
-      </div>
+          </div>
 
-      <div className="bundle-reports-body">
-        {reports.length === 0 ? (
-          <p className="bundle-empty-text">{UI_TEXT.NO_REPORTS}</p>
-        ) : (
-          reports.map((report) => {
-            const biomarkers = Array.isArray(report.biomarkers) ? report.biomarkers : [];
-            const fileInfo = report.original_file || {};
-            const fileArchived = Boolean(fileInfo.archived_after_retention);
-            const fileAvailable = Boolean(fileInfo.available) && !fileArchived;
-            const inlineKey = `${bundle.grant_id}:${report.id}:${FILE_DISPOSITION.INLINE}`;
-            const downloadKey = `${bundle.grant_id}:${report.id}:${FILE_DISPOSITION.ATTACHMENT}`;
-            const isViewing = busyFileKey === inlineKey;
-            const isDownloading = busyFileKey === downloadKey;
+          {reports.length === 0 ? (
+            <p className="panel-empty-text">{UI_TEXT.NO_REPORTS}</p>
+          ) : (
+            <ul className="original-reports-list">
+              {reports.map((report) => {
+                const fileInfo = report.original_file || {};
+                const fileArchived = Boolean(fileInfo.archived_after_retention);
+                const fileAvailable = Boolean(fileInfo.available) && !fileArchived;
+                const inlineKey = `${bundle.grant_id}:${report.id}:${FILE_DISPOSITION.INLINE}`;
+                const downloadKey = `${bundle.grant_id}:${report.id}:${FILE_DISPOSITION.ATTACHMENT}`;
+                const isViewing = busyFileKey === inlineKey;
+                const isDownloading = busyFileKey === downloadKey;
 
-            return (
-              <div key={report.id} className="report-section">
-                <div className="report-inline-row">
-                  <div className="report-inline-info">
-                    <h2>{report.title || UI_TEXT.ORIGINAL_DOCUMENT}</h2>
-                    {fileInfo.file_name && (
-                      <span className="report-filename">{fileInfo.file_name}</span>
-                    )}
-                  </div>
-
-                  <div className="report-inline-actions">
-                    {fileAvailable ? (
-                      <>
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          onClick={() =>
-                            onFileAction({
-                              grantId: bundle.grant_id,
-                              reportId: report.id,
-                              fileName: fileInfo.file_name || report.title || 'report',
-                              disposition: FILE_DISPOSITION.INLINE,
-                            })
-                          }
-                          disabled={isViewing || isDownloading}
-                        >
-                          {isViewing ? (
-                            <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
-                          ) : (
-                            <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
-                          )}
-                          <span>{UI_TEXT.VIEW_ORIGINAL}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() =>
-                            onFileAction({
-                              grantId: bundle.grant_id,
-                              reportId: report.id,
-                              fileName: fileInfo.file_name || report.title || 'report',
-                              disposition: FILE_DISPOSITION.ATTACHMENT,
-                            })
-                          }
-                          disabled={isViewing || isDownloading}
-                        >
-                          {isDownloading ? (
-                            <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
-                          ) : (
-                            <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-                          )}
-                          <span>{UI_TEXT.DOWNLOAD}</span>
-                        </button>
-                      </>
-                    ) : (
-                      <span className="pill pill-muted">
-                        <Archive size={12} strokeWidth={2} aria-hidden="true" />
-                        <span>
-                          {fileArchived ? UI_TEXT.ARCHIVED_90D : UI_TEXT.FILE_UNAVAILABLE}
+                return (
+                  <li key={report.id} className="original-report-item">
+                    <div className="original-report-meta">
+                      <div className="original-report-icon" aria-hidden="true">
+                        {fileArchived ? (
+                          <Archive size={18} strokeWidth={1.75} />
+                        ) : (
+                          <FileText size={18} strokeWidth={1.75} />
+                        )}
+                      </div>
+                      <div className="original-report-text">
+                        <span className="original-report-name">
+                          {report.title || UI_TEXT.ORIGINAL_DOCUMENT}
                         </span>
-                      </span>
+                        {fileInfo.file_name && (
+                          <span className="original-report-filename">
+                            {fileInfo.file_name}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="original-report-actions">
+                      {fileAvailable ? (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            onClick={() =>
+                              onFileAction({
+                                grantId: bundle.grant_id,
+                                reportId: report.id,
+                                fileName: fileInfo.file_name || report.title || 'report',
+                                disposition: FILE_DISPOSITION.INLINE,
+                              })
+                            }
+                            disabled={isViewing || isDownloading || isDownloadingAll}
+                          >
+                            {isViewing ? (
+                              <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+                            ) : (
+                              <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
+                            )}
+                            <span>{UI_TEXT.VIEW_ORIGINAL}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() =>
+                              onFileAction({
+                                grantId: bundle.grant_id,
+                                reportId: report.id,
+                                fileName: fileInfo.file_name || report.title || 'report',
+                                disposition: FILE_DISPOSITION.ATTACHMENT,
+                              })
+                            }
+                            disabled={isViewing || isDownloading || isDownloadingAll}
+                          >
+                            {isDownloading ? (
+                              <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+                            ) : (
+                              <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+                            )}
+                            <span>{UI_TEXT.DOWNLOAD}</span>
+                          </button>
+                        </>
+                      ) : (
+                        <span className="pill pill-muted">
+                          <Archive size={12} strokeWidth={2} aria-hidden="true" />
+                          <span>
+                            {fileArchived ? UI_TEXT.ARCHIVED_90D : UI_TEXT.FILE_UNAVAILABLE}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {reports.length > 0 && (
+        <section className="card biomarkers-panel" aria-labelledby="biomarkers-heading">
+          <h2 id="biomarkers-heading">{UI_TEXT.BIOMARKERS_HEADING}</h2>
+
+          {!hasAnyBiomarkers ? (
+            <p className="panel-empty-text">{UI_TEXT.NO_BIOMARKERS}</p>
+          ) : (
+            <div className="biomarker-groups">
+              {reports.map((report) => {
+                const biomarkers = Array.isArray(report.biomarkers) ? report.biomarkers : [];
+                if (biomarkers.length === 0) return null;
+
+                return (
+                  <div key={`bm-${report.id}`} className="biomarker-group">
+                    {reports.length > 1 && (
+                      <h3 className="biomarker-group-title">
+                        {report.title || UI_TEXT.ORIGINAL_DOCUMENT}
+                      </h3>
                     )}
-                  </div>
-                </div>
+                    <div className="biomarker-grid">
+                      {biomarkers.map((biomarker, index) => {
+                        const bmStatus = normalizeBiomarkerStatus(biomarker.status);
+                        const isAlert =
+                          bmStatus === BIOMARKER_STATUS.LOW ||
+                          bmStatus === BIOMARKER_STATUS.HIGH ||
+                          bmStatus === BIOMARKER_STATUS.CRITICAL;
+                        const cardKey = `${report.id}-${biomarker.name || biomarker.raw_name || index}-${index}`;
+                        const statusLabel =
+                          BIOMARKER_STATUS_LABELS[bmStatus] || BIOMARKER_STATUS_LABELS.unknown;
 
-                {biomarkers.length === 0 ? (
-                  <p className="bundle-empty-text">{UI_TEXT.NO_BIOMARKERS}</p>
-                ) : (
-                  <div className="biomarker-grid">
-                    {biomarkers.map((biomarker, index) => {
-                      const bmStatus = normalizeBiomarkerStatus(biomarker.status);
-                      const isAlert =
-                        bmStatus === BIOMARKER_STATUS.LOW ||
-                        bmStatus === BIOMARKER_STATUS.HIGH ||
-                        bmStatus === BIOMARKER_STATUS.CRITICAL;
-                      const cardKey = `${report.id}-${biomarker.name || biomarker.raw_name || index}-${index}`;
-                      const statusLabel =
-                        BIOMARKER_STATUS_LABELS[bmStatus] || BIOMARKER_STATUS_LABELS.unknown;
-
-                      return (
-                        <article key={cardKey} className="bm-tile">
-                          <div className={getBiomarkerHeaderClass(bmStatus)}>
-                            <div className="bm-tile-title-wrap">
-                              <span className="bm-tile-name">
-                                {biomarker.name || biomarker.raw_name || UI_TEXT.NOT_AVAILABLE}
-                              </span>
-                              {biomarker.raw_name && biomarker.raw_name !== biomarker.name && (
-                                <span className="bm-tile-raw">{biomarker.raw_name}</span>
-                              )}
-                            </div>
-                            <span className="bm-tile-status">{statusLabel}</span>
-                          </div>
-
-                          <div className="bm-tile-body">
-                            <div className="bm-metric-row">
-                              <span className={`bm-metric-value ${isAlert ? 'is-alert' : ''}`}>
-                                {formatBiomarkerValue(biomarker)}
-                              </span>
-                              {biomarker.unit && (
-                                <span className="bm-metric-unit">{biomarker.unit}</span>
-                              )}
+                        return (
+                          <article key={cardKey} className="bm-tile">
+                            <div className={getBiomarkerHeaderClass(bmStatus)}>
+                              <div className="bm-tile-title-wrap">
+                                <span className="bm-tile-name">
+                                  {biomarker.name || biomarker.raw_name || UI_TEXT.NOT_AVAILABLE}
+                                </span>
+                                {biomarker.raw_name && biomarker.raw_name !== biomarker.name && (
+                                  <span className="bm-tile-raw">{biomarker.raw_name}</span>
+                                )}
+                              </div>
+                              <span className="bm-tile-status">{statusLabel}</span>
                             </div>
 
-                            <BiomarkerRangeBar biomarker={biomarker} />
-                          </div>
-                        </article>
-                      );
-                    })}
+                            <div className="bm-tile-body">
+                              <div className="bm-metric-row">
+                                <span className={`bm-metric-value ${isAlert ? 'is-alert' : ''}`}>
+                                  {formatBiomarkerValue(biomarker)}
+                                </span>
+                                {biomarker.unit && (
+                                  <span className="bm-metric-unit">{biomarker.unit}</span>
+                                )}
+                              </div>
+
+                              <BiomarkerRangeBar biomarker={biomarker} />
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
-    </section>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
   );
 }

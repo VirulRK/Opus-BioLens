@@ -109,6 +109,7 @@ export function App() {
 
   const [unlockStates, setUnlockStates] = useState({});
   const [busyFileKey, setBusyFileKey] = useState('');
+  const [isDownloadingAll, setIsDownloadingAll] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [isExtending, setIsExtending] = useState(false);
   const [isExtendModalOpen, setIsExtendModalOpen] = useState(false);
@@ -514,6 +515,65 @@ export function App() {
     [sessionTokenMap, showToast, runSync, sessions]
   );
 
+  const handleDownloadAll = useCallback(
+    async (bundle) => {
+      const deviceSessionToken = sessionTokenMap.get(bundle.grant_id);
+      if (!deviceSessionToken) return;
+
+      const availableReports = (Array.isArray(bundle.reports) ? bundle.reports : []).filter(
+        (report) =>
+          Boolean(report.original_file?.available) &&
+          !Boolean(report.original_file?.archived_after_retention)
+      );
+      if (availableReports.length === 0) return;
+
+      setIsDownloadingAll(true);
+      let downloadedCount = 0;
+
+      try {
+        for (const report of availableReports) {
+          const fallbackName = report.original_file?.file_name || report.title || 'report';
+          const { blob, fileName: resolvedName } = await fetchReportFile({
+            grantId: bundle.grant_id,
+            deviceSessionToken,
+            reportId: report.id,
+            disposition: FILE_DISPOSITION.ATTACHMENT,
+            fallbackFileName: fallbackName,
+          });
+          const objectUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = objectUrl;
+          link.download = resolvedName || fallbackName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+          downloadedCount += 1;
+        }
+        showToast(UI_TEXT.DOWNLOADED_ALL(downloadedCount), 'success');
+      } catch (error) {
+        if (error instanceof PortalApiError && error.status === 403) {
+          runSync(sessions);
+          showToast(UI_TEXT.UNLOCK_REQUIRED_TITLE, 'error');
+        } else if (error instanceof PortalApiError && error.status === 410) {
+          if (error.code === ERROR_CODES.ORIGINAL_FILE_ARCHIVED) {
+            showToast(UI_TEXT.FILE_ARCHIVED_ERROR, 'error');
+          } else {
+            runSync(sessions);
+            showToast(UI_TEXT.GRANT_EXPIRED, 'error');
+          }
+        } else if (downloadedCount > 0) {
+          showToast(UI_TEXT.DOWNLOADED_ALL(downloadedCount), 'success');
+        } else {
+          showToast(UI_TEXT.DOWNLOAD_ALL_ERROR, 'error');
+        }
+      } finally {
+        setIsDownloadingAll(false);
+      }
+    },
+    [sessionTokenMap, showToast, runSync, sessions]
+  );
+
   const selectedBundle = useMemo(
     () => bundles.find((bundle) => bundle.grant_id === selectedGrantId) || null,
     [bundles, selectedGrantId]
@@ -750,11 +810,13 @@ export function App() {
                 nowMs={nowMs}
                 unlockState={unlockStates[selectedBundle.grant_id]}
                 busyFileKey={busyFileKey}
+                isDownloadingAll={isDownloadingAll}
                 isRemoving={isRemoving}
                 onUnlock={handleUnlockSession}
                 onOpenExtendModal={openExtendModal}
                 onRemoveSession={handleRemoveSession}
                 onFileAction={handleFileAction}
+                onDownloadAll={handleDownloadAll}
               />
             )}
           </div>
