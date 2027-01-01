@@ -102,7 +102,6 @@ export const FILE_DISPOSITION = {
 export const UI_TEXT = {
   APP_NAME: 'BioLens',
   PORTAL_LABEL: 'Doctor Pass',
-  READ_ONLY: 'Read-Only',
   LOADING: 'Loading sessions',
   VERIFYING_LINK: 'Opening shared bundle',
   NO_SESSIONS_TITLE: 'No active sessions',

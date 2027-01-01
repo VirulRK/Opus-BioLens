@@ -644,7 +644,6 @@ export function App() {
               <BioLensLogo />
             </span>
             <span className="brand-title">{UI_TEXT.APP_NAME}</span>
-            <span className="pill pill-brand">{UI_TEXT.READ_ONLY}</span>
           </div>
 
           <div className="topbar-meta">
