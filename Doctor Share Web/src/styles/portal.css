@@ -254,8 +254,6 @@ button:disabled {
 }
 
 .collapsed-session-card {
-  position: relative;
-  overflow: hidden;
   width: 100%;
   background: var(--bl-collapsed-surface);
   display: flex;
@@ -263,23 +261,14 @@ button:disabled {
   justify-content: space-between;
   gap: var(--bl-space-4);
   text-align: left;
-  padding: var(--bl-space-5) var(--bl-space-4) var(--bl-space-5) var(--bl-space-5);
+  padding: var(--bl-space-5) var(--bl-space-4);
   transition: border-color var(--bl-dur-state) var(--bl-ease-state),
     transform var(--bl-dur-state) var(--bl-ease-state);
 }
 
-.collapsed-session-card::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 4px;
-  background: var(--bl-highlight-gradient);
-}
-
 @media (min-width: 640px) {
   .collapsed-session-card {
-    padding: var(--bl-space-5) var(--bl-space-6) var(--bl-space-5) var(--bl-space-6);
+    padding: var(--bl-space-5) var(--bl-space-6);
   }
 }
 
@@ -324,6 +313,13 @@ button:disabled {
   flex-direction: column;
   gap: var(--bl-space-1);
   min-width: 0;
+}
+
+.collapsed-session-name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bl-space-2);
+  flex-wrap: wrap;
 }
 
 .collapsed-session-name {

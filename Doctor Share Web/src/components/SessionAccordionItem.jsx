@@ -95,6 +95,12 @@ export function SessionAccordionItem({
   const isLocked = bundle.status === SESSION_STATUS.LOCKED_OTP_REQUIRED;
   const isExpired = bundle.status === SESSION_STATUS.EXPIRED;
   const expiringSoon = isActive && isExpiringSoon(bundle.expires_at, nowMs);
+  const reportsCount =
+    typeof bundle.reports_count === 'number'
+      ? bundle.reports_count
+      : Array.isArray(bundle.reports)
+      ? bundle.reports.length
+      : 0;
   const facts = [
     patient.gender,
     patient.age_bracket,
@@ -121,7 +127,12 @@ export function SessionAccordionItem({
           {getPatientInitials(patientTitle)}
         </span>
         <div className="collapsed-session-main">
-          <span className="collapsed-session-name">{patientTitle}</span>
+          <div className="collapsed-session-name-row">
+            <span className="collapsed-session-name">{patientTitle}</span>
+            <span className="pill pill-brand tabular">
+              {UI_TEXT.REPORTS_COUNT(reportsCount)}
+            </span>
+          </div>
           {isActive ? (
             facts.length > 0 && (
               <ul className="collapsed-patient-line">

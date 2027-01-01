@@ -156,6 +156,7 @@ export const UI_TEXT = {
   VIEWER_ZOOM_RESET: 'Reset zoom',
   CLOSE: 'Close',
   NO_REPORTS: 'No lab reports in bundle',
+  REPORTS_COUNT: (count) => `${count} ${count === 1 ? 'Report' : 'Reports'}`,
   RETRY: 'Retry',
   SYNC_ERROR: 'Unable to sync sessions',
   FILE_ERROR: 'Unable to load document',
