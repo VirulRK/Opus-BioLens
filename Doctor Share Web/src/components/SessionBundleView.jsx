@@ -7,7 +7,6 @@ import {
   Download,
   Eye,
   FileText,
-  Filter,
   Loader2,
   Lock,
   ShieldOff,
@@ -25,10 +24,7 @@ import {
 import {
   formatBiomarkerValue,
   formatCountdown,
-  formatDate,
   formatDateTime,
-  formatFileSize,
-  isAbnormalBiomarker,
   isExpiringSoon,
   normalizeBiomarkerStatus,
 } from '../utils/formatters.js';
@@ -54,19 +50,6 @@ function getExtensionPillClass(status, isHero) {
   return 'pill pill-brand';
 }
 
-function getSourceLabel(source) {
-  const normalized = String(source || '').trim().toLowerCase();
-  if (normalized === 'upload' || normalized === 'patient_upload') return UI_TEXT.SOURCE_UPLOAD;
-  if (
-    normalized === 'lab' ||
-    normalized === 'lab_verified' ||
-    normalized === 'lab_direct'
-  ) {
-    return UI_TEXT.SOURCE_LAB;
-  }
-  return source || UI_TEXT.NOT_AVAILABLE;
-}
-
 export function SessionBundleView({
   bundle,
   nowMs,
@@ -78,11 +61,9 @@ export function SessionBundleView({
   onRemoveSession,
   onFileAction,
 }) {
-  const [abnormalOnly, setAbnormalOnly] = useState(false);
   const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   useEffect(() => {
-    setAbnormalOnly(false);
     setConfirmingRemove(false);
   }, [bundle.grant_id]);
 
@@ -106,40 +87,30 @@ export function SessionBundleView({
     0
   );
 
-  const statusPillClass = isActive
-    ? expiringSoon
-      ? 'pill pill-hero-error'
-      : 'pill pill-hero'
-    : isLocked
+  const showStatusPill = !isActive;
+  const statusPillClass = isLocked
     ? 'pill pill-brand'
     : isExpired
     ? 'pill pill-muted'
     : 'pill pill-danger';
-
-  const StatusIcon = isActive
-    ? expiringSoon
-      ? Clock
-      : CheckCircle2
-    : isLocked
-    ? Lock
-    : isExpired
-    ? Clock
-    : ShieldOff;
+  const StatusIcon = isLocked ? Lock : isExpired ? Clock : ShieldOff;
 
   return (
     <div className="portal-content">
-      <section className="card bundle-shell" aria-labelledby="bundle-session-title">
+      <section className="card bundle-shell" aria-labelledby="bundle-patient-title">
         <div className={isActive ? 'bundle-hero' : 'bundle-hero-inactive'}>
           <div className="bundle-header-top">
             <div className="bundle-title-group">
-              <h1 id="bundle-session-title">
-                {bundle.session_name || patient.full_name || UI_TEXT.PATIENT_LABEL}
+              <h1 id="bundle-patient-title">
+                {patient.full_name || bundle.session_name || UI_TEXT.PATIENT_LABEL}
               </h1>
               <div className="bundle-badges">
-                <span className={statusPillClass}>
-                  <StatusIcon size={12} strokeWidth={2} aria-hidden="true" />
-                  <span>{STATUS_LABELS[status] || status}</span>
-                </span>
+                {showStatusPill && (
+                  <span className={statusPillClass}>
+                    <StatusIcon size={12} strokeWidth={2} aria-hidden="true" />
+                    <span>{STATUS_LABELS[status] || status}</span>
+                  </span>
+                )}
                 <span className={isActive ? 'pill pill-hero tabular' : 'pill pill-muted tabular'}>
                   {UI_TEXT.REPORTS_COUNT(bundle.reports_count ?? reports.length)}
                 </span>
@@ -165,7 +136,11 @@ export function SessionBundleView({
                 {bundle.expires_at && (
                   <div className="meta-item">
                     <dt className="meta-label">{UI_TEXT.EXPIRES_LABEL}</dt>
-                    <dd className="meta-value tabular">{formatDateTime(bundle.expires_at)}</dd>
+                    <dd className="meta-value tabular">
+                      {expiringSoon
+                        ? formatCountdown(bundle.expires_at, nowMs)
+                        : formatDateTime(bundle.expires_at)}
+                    </dd>
                   </div>
                 )}
                 {isActive && bundle.unlocked_until && (
@@ -182,10 +157,6 @@ export function SessionBundleView({
 
           <dl className="patient-strip">
             <div className="meta-item">
-              <dt className="meta-label">{UI_TEXT.PATIENT_LABEL}</dt>
-              <dd className="meta-value">{patient.full_name || UI_TEXT.NOT_AVAILABLE}</dd>
-            </div>
-            <div className="meta-item">
               <dt className="meta-label">{UI_TEXT.GENDER_LABEL}</dt>
               <dd className="meta-value">{patient.gender || UI_TEXT.NOT_AVAILABLE}</dd>
             </div>
@@ -201,72 +172,62 @@ export function SessionBundleView({
                 {patient.blood_type || UI_TEXT.NOT_AVAILABLE}
               </dd>
             </div>
+            <div className="meta-item">
+              <dt className="meta-label">{UI_TEXT.WEIGHT_LABEL}</dt>
+              <dd className="meta-value tabular">
+                {patient.weight || UI_TEXT.NOT_AVAILABLE}
+              </dd>
+            </div>
           </dl>
         </div>
 
         <div className="bundle-toolbar-zone">
-          <div className="toolbar-actions">
-            {isActive && (
-              <button
-                type="button"
-                className="filter-chip"
-                aria-pressed={abnormalOnly}
-                onClick={() => setAbnormalOnly((prev) => !prev)}
-              >
-                <Filter size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>{UI_TEXT.ABNORMAL_ONLY}</span>
-              </button>
-            )}
-          </div>
+          {canExtend && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onOpenExtendModal}
+            >
+              <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
+            </button>
+          )}
 
-          <div className="toolbar-actions">
-            {canExtend && (
+          {confirmingRemove ? (
+            <>
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={onOpenExtendModal}
-              >
-                <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
-              </button>
-            )}
-
-            {confirmingRemove ? (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setConfirmingRemove(false)}
-                  disabled={isRemoving}
-                >
-                  {UI_TEXT.CANCEL}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-danger-solid"
-                  onClick={() => onRemoveSession(bundle)}
-                  disabled={isRemoving}
-                >
-                  {isRemoving ? (
-                    <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
-                  ) : (
-                    <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                  <span>{UI_TEXT.CONFIRM_REMOVE}</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-danger-outline"
-                onClick={() => setConfirmingRemove(true)}
+                onClick={() => setConfirmingRemove(false)}
                 disabled={isRemoving}
               >
-                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>{UI_TEXT.REMOVE_SESSION}</span>
+                {UI_TEXT.CANCEL}
               </button>
-            )}
-          </div>
+              <button
+                type="button"
+                className="btn btn-danger-solid"
+                onClick={() => onRemoveSession(bundle)}
+                disabled={isRemoving}
+              >
+                {isRemoving ? (
+                  <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+                ) : (
+                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                )}
+                <span>{UI_TEXT.CONFIRM_REMOVE}</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-danger-outline"
+              onClick={() => setConfirmingRemove(true)}
+              disabled={isRemoving}
+            >
+              <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>{UI_TEXT.REMOVE_SESSION}</span>
+            </button>
+          )}
         </div>
       </section>
 
@@ -368,10 +329,7 @@ export function SessionBundleView({
 
       {isActive &&
         reports.map((report) => {
-          const allBiomarkers = Array.isArray(report.biomarkers) ? report.biomarkers : [];
-          const visibleBiomarkers = abnormalOnly
-            ? allBiomarkers.filter(isAbnormalBiomarker)
-            : allBiomarkers;
+          const biomarkers = Array.isArray(report.biomarkers) ? report.biomarkers : [];
           const fileInfo = report.original_file || {};
           const fileArchived = Boolean(fileInfo.archived_after_retention);
           const fileAvailable = Boolean(fileInfo.available) && !fileArchived;
@@ -398,29 +356,6 @@ export function SessionBundleView({
                   )}
                 </div>
 
-                {(report.laboratory_name || report.test_date || report.source) && (
-                  <dl className="report-meta-strip">
-                    {report.laboratory_name && (
-                      <div className="meta-item">
-                        <dt className="meta-label">{UI_TEXT.LAB_LABEL}</dt>
-                        <dd className="meta-value">{report.laboratory_name}</dd>
-                      </div>
-                    )}
-                    {report.test_date && (
-                      <div className="meta-item">
-                        <dt className="meta-label">{UI_TEXT.DATE_LABEL}</dt>
-                        <dd className="meta-value tabular">{formatDate(report.test_date)}</dd>
-                      </div>
-                    )}
-                    {report.source && (
-                      <div className="meta-item">
-                        <dt className="meta-label">{UI_TEXT.SOURCE_LABEL}</dt>
-                        <dd className="meta-value">{getSourceLabel(report.source)}</dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
-
                 <div className="doc-row">
                   <div className="doc-info">
                     <div className="doc-icon" aria-hidden="true">
@@ -432,14 +367,8 @@ export function SessionBundleView({
                     </div>
                     <div className="doc-text">
                       <span className="doc-name">
-                        {fileInfo.file_name || UI_TEXT.ORIGINAL_DOCUMENT}
+                        {fileInfo.file_name || report.title || UI_TEXT.ORIGINAL_DOCUMENT}
                       </span>
-                      <div className="doc-meta">
-                        <span>{UI_TEXT.ORIGINAL_DOCUMENT}</span>
-                        {typeof fileInfo.size_bytes === 'number' && (
-                          <span>{formatFileSize(fileInfo.size_bytes)}</span>
-                        )}
-                      </div>
                     </div>
                   </div>
 
@@ -502,18 +431,16 @@ export function SessionBundleView({
               <section className="biomarker-section" aria-label={UI_TEXT.EXTRACTED_BIOMARKERS}>
                 <div className="section-header">
                   <h3>{UI_TEXT.EXTRACTED_BIOMARKERS}</h3>
-                  <span className="pill pill-muted tabular">{visibleBiomarkers.length}</span>
+                  <span className="pill pill-muted tabular">{biomarkers.length}</span>
                 </div>
 
-                {visibleBiomarkers.length === 0 ? (
+                {biomarkers.length === 0 ? (
                   <div className="card state-card">
-                    <p>
-                      {abnormalOnly ? UI_TEXT.NO_ABNORMAL_BIOMARKERS : UI_TEXT.NO_BIOMARKERS}
-                    </p>
+                    <p>{UI_TEXT.NO_BIOMARKERS}</p>
                   </div>
                 ) : (
                   <div className="biomarker-grid">
-                    {visibleBiomarkers.map((biomarker, index) => {
+                    {biomarkers.map((biomarker, index) => {
                       const bmStatus = normalizeBiomarkerStatus(biomarker.status);
                       const isAlert =
                         bmStatus === BIOMARKER_STATUS.LOW ||

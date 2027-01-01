@@ -40,28 +40,6 @@ export function isTimestampPassed(isoString, nowMs = Date.now()) {
   return nowMs >= targetMs;
 }
 
-export function formatFileSize(bytes) {
-  if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) {
-    return UI_TEXT.NOT_AVAILABLE;
-  }
-  if (bytes < 1024) return `${bytes} B`;
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${kb.toFixed(kb >= 100 ? 0 : 1)} KB`;
-  const mb = kb / 1024;
-  return `${mb.toFixed(1)} MB`;
-}
-
-export function formatDate(isoString) {
-  if (!isoString) return UI_TEXT.NOT_AVAILABLE;
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return String(isoString);
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
-}
-
 export function formatDateTime(isoString) {
   if (!isoString) return UI_TEXT.NOT_AVAILABLE;
   const date = new Date(isoString);
@@ -138,15 +116,6 @@ export function normalizeBiomarkerStatus(rawStatus) {
     return BIOMARKER_STATUS.CRITICAL;
   }
   return BIOMARKER_STATUS.UNKNOWN;
-}
-
-export function isAbnormalBiomarker(biomarker) {
-  const status = normalizeBiomarkerStatus(biomarker?.status);
-  return (
-    status === BIOMARKER_STATUS.LOW ||
-    status === BIOMARKER_STATUS.HIGH ||
-    status === BIOMARKER_STATUS.CRITICAL
-  );
 }
 
 export function formatReferenceRange(biomarker) {

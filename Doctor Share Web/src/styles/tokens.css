@@ -99,9 +99,8 @@
   --bl-radius-pill: 9999px;
 
   /* Layout */
-  --bl-container-max: 1040px;
-  --bl-sidebar-width: 280px;
-  --bl-topbar-height: 64px;
+  --bl-container-max: 960px;
+  --bl-topbar-height: 68px;
   --bl-tap-min: 44px;
 
   /* Z-index layers */

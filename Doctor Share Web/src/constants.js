@@ -39,7 +39,6 @@ export const SESSION_STATUS = {
 };
 
 export const STATUS_LABELS = {
-  [SESSION_STATUS.ACTIVE]: 'Live',
   [SESSION_STATUS.LOCKED_OTP_REQUIRED]: 'Locked',
   [SESSION_STATUS.EXPIRED]: 'Expired',
   [SESSION_STATUS.REVOKED]: 'Revoked',
@@ -106,17 +105,15 @@ export const UI_TEXT = {
   VERIFYING_LINK: 'Opening shared bundle',
   NO_SESSIONS_TITLE: 'No active sessions',
   ADD_SESSION: 'Add Session',
-  SESSIONS_TAB: 'Patients',
   CANCEL: 'Cancel',
-  PRINT: 'Print',
   REQUEST_MORE_TIME: 'Request More Time',
   REMOVE_SESSION: 'Remove Session',
   CONFIRM_REMOVE: 'Confirm Remove',
-  ABNORMAL_ONLY: 'Abnormal Only',
   PATIENT_LABEL: 'Patient',
   GENDER_LABEL: 'Gender',
   AGE_LABEL: 'Age',
   BLOOD_TYPE_LABEL: 'Blood Type',
+  WEIGHT_LABEL: 'Weight',
   SESSION_LABEL: 'Session',
   REPORTS_LABEL: 'Lab Reports',
   EXPIRES_LABEL: 'Expires',
@@ -128,7 +125,6 @@ export const UI_TEXT = {
   FILE_UNAVAILABLE: 'File unavailable',
   EXTRACTED_BIOMARKERS: 'Extracted Biomarkers',
   RANGE_COL: 'Reference Range',
-  NO_ABNORMAL_BIOMARKERS: 'No abnormal biomarkers',
   NO_BIOMARKERS: 'No biomarkers recorded',
   UNLOCK_REQUIRED_TITLE: 'Session Locked',
   ACCESS_CODE_GATE_TITLE: 'Enter Access Code',
@@ -179,11 +175,6 @@ export const UI_TEXT = {
   SESSION_ADDED: 'Patient session added',
   REMOVE_ERROR: 'Unable to remove session',
   NOT_AVAILABLE: '—',
-  SOURCE_UPLOAD: 'Upload',
-  SOURCE_LAB: 'Lab',
-  LAB_LABEL: 'Lab',
-  DATE_LABEL: 'Date',
-  SOURCE_LABEL: 'Source',
 };
 
 export const EXTENSION_STATUS_LABELS = {

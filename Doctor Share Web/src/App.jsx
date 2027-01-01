@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
-  Clock,
   FolderPlus,
   Loader2,
-  Printer,
+  Plus,
   RefreshCw,
 } from 'lucide-react';
 import {
@@ -19,7 +18,6 @@ import {
 import { AccessCodeGate } from './components/AccessCodeGate.jsx';
 import { AddSessionModal } from './components/AddSessionModal.jsx';
 import { BioLensLogo } from './components/BioLensLogo.jsx';
-import { BundleSidebar } from './components/BundleSidebar.jsx';
 import { DocumentViewerModal } from './components/DocumentViewerModal.jsx';
 import { ExtendTimeModal } from './components/ExtendTimeModal.jsx';
 import { SessionBundleView } from './components/SessionBundleView.jsx';
@@ -40,8 +38,6 @@ import {
 } from './storage/deviceSessions.js';
 import {
   extractTokenFromPathname,
-  formatCountdown,
-  isExpiringSoon,
   isTimestampPassed,
 } from './utils/formatters.js';
 
@@ -625,54 +621,29 @@ export function App() {
     }
   };
 
-  const showTopCountdown =
-    !routeToken &&
-    selectedBundle &&
-    (selectedBundle.status === SESSION_STATUS.ACTIVE ||
-      selectedBundle.status === SESSION_STATUS.LOCKED_OTP_REQUIRED) &&
-    selectedBundle.expires_at;
-
-  const topExpiringSoon =
-    showTopCountdown && isExpiringSoon(selectedBundle.expires_at, nowMs);
-
   return (
     <div className="portal-app">
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand-group">
             <span className="brand-mark" aria-hidden="true">
-              <BioLensLogo />
+              <BioLensLogo size={28} />
             </span>
             <span className="brand-title">{UI_TEXT.APP_NAME}</span>
           </div>
 
-          <div className="topbar-meta">
-            {showTopCountdown && (
-              <span
-                className={`pill pill-timer ${
-                  topExpiringSoon ? 'pill-danger' : 'pill-success'
-                }`}
-                aria-label={`${UI_TEXT.EXPIRES_LABEL} ${formatCountdown(
-                  selectedBundle.expires_at,
-                  nowMs
-                )}`}
+          {!routeToken && (
+            <div className="topbar-meta">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={openAddModal}
               >
-                <Clock size={14} strokeWidth={2} aria-hidden="true" />
-                <span>{formatCountdown(selectedBundle.expires_at, nowMs)}</span>
-              </span>
-            )}
-            {selectedBundle?.status === SESSION_STATUS.ACTIVE &&
-              !routeToken && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-icon no-print"
-                  onClick={() => window.print()}
-                  aria-label={UI_TEXT.PRINT}
-                >
-                  <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              )}
-          </div>
+                <Plus size={16} strokeWidth={2} aria-hidden="true" />
+                <span>{UI_TEXT.ADD_SESSION}</span>
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
@@ -749,40 +720,43 @@ export function App() {
               <FolderPlus size={28} strokeWidth={1.75} />
             </div>
             <h1>{UI_TEXT.NO_SESSIONS_TITLE}</h1>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={openAddModal}
-            >
-              <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>{UI_TEXT.ADD_SESSION}</span>
-            </button>
           </section>
         ) : (
-          <div className="portal-layout">
-            <BundleSidebar
-              bundles={bundles}
-              selectedGrantId={selectedGrantId}
-              nowMs={nowMs}
-              onSelectGrant={setSelectedGrantId}
-              onOpenAddModal={openAddModal}
-            />
+          <div className="portal-content">
+            {bundles.length > 1 && (
+              <nav className="patient-switcher" aria-label="Shared sessions">
+                {bundles.map((bundle) => {
+                  const isSelected = bundle.grant_id === selectedGrantId;
+                  return (
+                    <button
+                      key={bundle.grant_id}
+                      type="button"
+                      className="switcher-pill"
+                      aria-current={isSelected ? 'true' : undefined}
+                      onClick={() => setSelectedGrantId(bundle.grant_id)}
+                    >
+                      {bundle.patient?.full_name ||
+                        bundle.session_name ||
+                        UI_TEXT.PATIENT_LABEL}
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
 
-            <div className="portal-content">
-              {selectedBundle && (
-                <SessionBundleView
-                  bundle={selectedBundle}
-                  nowMs={nowMs}
-                  unlockState={unlockStates[selectedBundle.grant_id]}
-                  busyFileKey={busyFileKey}
-                  isRemoving={isRemoving}
-                  onUnlock={handleUnlockSession}
-                  onOpenExtendModal={openExtendModal}
-                  onRemoveSession={handleRemoveSession}
-                  onFileAction={handleFileAction}
-                />
-              )}
-            </div>
+            {selectedBundle && (
+              <SessionBundleView
+                bundle={selectedBundle}
+                nowMs={nowMs}
+                unlockState={unlockStates[selectedBundle.grant_id]}
+                busyFileKey={busyFileKey}
+                isRemoving={isRemoving}
+                onUnlock={handleUnlockSession}
+                onOpenExtendModal={openExtendModal}
+                onRemoveSession={handleRemoveSession}
+                onFileAction={handleFileAction}
+              />
+            )}
           </div>
         )}
       </main>

@@ -141,8 +141,8 @@ button:disabled {
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--bl-radius-control);
   background: var(--bl-highlight-gradient);
   color: var(--bl-on-primary);
@@ -154,9 +154,10 @@ button:disabled {
 
 .brand-title {
   font-family: var(--bl-font);
-  font-size: var(--bl-text-title);
+  font-size: var(--bl-text-headline);
   font-weight: var(--bl-weight-bold);
-  letter-spacing: var(--bl-tracking-title);
+  letter-spacing: var(--bl-tracking-headline);
+  line-height: 1.15;
   color: var(--bl-on-surface);
   white-space: nowrap;
 }
@@ -168,36 +169,21 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-/* Main Centered Container */
+/* Centered Single-Column Container */
 .portal-main {
   width: 100%;
   max-width: var(--bl-container-max);
   margin: 0 auto;
   padding: var(--bl-space-4);
   flex: 1;
-}
-
-/* Responsive 2-column desktop (>= 1024px) */
-.portal-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--bl-space-4);
-  align-items: start;
 }
 
 @media (min-width: 1024px) {
   .portal-main {
     padding: var(--bl-space-6) var(--bl-space-4);
-  }
-
-  .portal-layout {
-    grid-template-columns: var(--bl-sidebar-width) minmax(0, 1fr);
-    gap: var(--bl-space-6);
-  }
-
-  .sidebar-card {
-    position: sticky;
-    top: calc(var(--bl-topbar-height) + var(--bl-space-6));
   }
 }
 
@@ -206,6 +192,47 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: var(--bl-space-4);
+}
+
+/* Multi-Patient Horizontal Switcher (shown only when >1 session) */
+.patient-switcher {
+  display: flex;
+  align-items: center;
+  gap: var(--bl-space-2);
+  overflow-x: auto;
+  padding-bottom: var(--bl-space-1);
+  scrollbar-width: thin;
+}
+
+.switcher-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bl-space-2);
+  min-height: var(--bl-tap-min);
+  padding: 0 var(--bl-space-4);
+  border-radius: var(--bl-radius-pill);
+  border: 1px solid var(--bl-outline-variant);
+  background-color: var(--bl-surface);
+  color: var(--bl-on-surface);
+  font-size: var(--bl-text-label-md);
+  font-weight: var(--bl-weight-semibold);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--bl-dur-state) var(--bl-ease-state),
+    border-color var(--bl-dur-state) var(--bl-ease-state),
+    color var(--bl-dur-state) var(--bl-ease-state),
+    transform var(--bl-dur-state) var(--bl-ease-state);
+}
+
+.switcher-pill:hover {
+  background-color: var(--bl-secondary-container);
+  border-color: var(--bl-primary);
+}
+
+.switcher-pill[aria-current='true'] {
+  background: var(--bl-highlight-gradient);
+  color: var(--bl-on-primary);
+  border-color: transparent;
 }
 
 /* Verified Lab Report Card */
@@ -289,8 +316,8 @@ button:disabled {
   padding: var(--bl-space-3) var(--bl-space-4);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-3);
+  justify-content: flex-end;
+  gap: var(--bl-space-2);
   flex-wrap: wrap;
 }
 
@@ -322,9 +349,8 @@ button:disabled {
 }
 
 .btn:active:not(:disabled),
-.filter-chip:active:not(:disabled),
-.preset-btn:active:not(:disabled),
-.sidebar-item:active:not(:disabled) {
+.switcher-pill:active:not(:disabled),
+.preset-btn:active:not(:disabled) {
   transform: scale(0.98);
 }
 
@@ -453,162 +479,6 @@ button:disabled {
   background-color: var(--bl-error-container);
   color: var(--bl-error);
   border-color: var(--bl-error);
-}
-
-.pill-timer {
-  min-height: 32px;
-  padding: 0 var(--bl-space-3);
-  font-size: var(--bl-text-label-md);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Interactive Filter Chip */
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--bl-space-2);
-  min-height: var(--bl-tap-min);
-  padding: 0 var(--bl-space-4);
-  border-radius: var(--bl-radius-pill);
-  border: 1px solid var(--bl-outline-variant);
-  background-color: var(--bl-surface);
-  color: var(--bl-on-surface);
-  font-size: var(--bl-text-label-md);
-  font-weight: var(--bl-weight-semibold);
-  white-space: nowrap;
-  transition: background-color var(--bl-dur-state) var(--bl-ease-state),
-    border-color var(--bl-dur-state) var(--bl-ease-state),
-    color var(--bl-dur-state) var(--bl-ease-state),
-    transform var(--bl-dur-state) var(--bl-ease-state);
-}
-
-.filter-chip:hover:not(:disabled) {
-  background-color: var(--bl-secondary-container);
-  border-color: var(--bl-primary);
-}
-
-.filter-chip[aria-pressed='true'] {
-  background-color: var(--bl-error-container);
-  color: var(--bl-error);
-  border-color: var(--bl-error);
-}
-
-/* Sidebar */
-.sidebar-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bl-space-4);
-  padding: var(--bl-space-4);
-}
-
-.sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-2);
-}
-
-.sidebar-title-group {
-  display: flex;
-  align-items: center;
-  gap: var(--bl-space-2);
-  color: var(--bl-on-surface);
-  min-width: 0;
-}
-
-.sidebar-title {
-  font-size: var(--bl-text-title);
-  font-weight: var(--bl-weight-bold);
-}
-
-.sidebar-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bl-space-2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-@media (max-width: 1023px) {
-  .sidebar-list-scroll {
-    flex-direction: row;
-    overflow-x: auto;
-    padding-bottom: var(--bl-space-1);
-    scrollbar-width: thin;
-  }
-
-  .sidebar-list-scroll > li {
-    flex: 0 0 auto;
-    min-width: 220px;
-  }
-}
-
-.sidebar-item {
-  width: 100%;
-  min-height: 56px;
-  padding: var(--bl-space-3);
-  border-radius: var(--bl-radius-control);
-  border: 1px solid var(--bl-outline-variant);
-  background-color: var(--bl-surface);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--bl-space-2);
-  text-align: left;
-  transition: background-color var(--bl-dur-state) var(--bl-ease-state),
-    border-color var(--bl-dur-state) var(--bl-ease-state),
-    transform var(--bl-dur-state) var(--bl-ease-state);
-}
-
-.sidebar-item:hover {
-  background-color: var(--bl-secondary-container);
-}
-
-.sidebar-item.is-selected {
-  background-color: var(--bl-surface-tint);
-  border-color: var(--bl-primary);
-}
-
-.sidebar-item-top {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-2);
-  min-width: 0;
-}
-
-.sidebar-patient-name {
-  font-size: var(--bl-text-label-md);
-  font-weight: var(--bl-weight-semibold);
-  color: var(--bl-on-surface);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sidebar-session-meta {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-2);
-  font-size: var(--bl-text-label-sm);
-  color: var(--bl-on-surface-variant);
-}
-
-.sidebar-session-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sidebar-empty {
-  padding: var(--bl-space-4) var(--bl-space-2);
-  text-align: center;
-  font-size: var(--bl-text-body);
-  color: var(--bl-on-surface-variant);
 }
 
 /* Form Elements */
@@ -875,15 +745,6 @@ button:disabled {
   gap: var(--bl-space-3) var(--bl-space-6);
 }
 
-.report-meta-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: var(--bl-space-3) var(--bl-space-6);
-  padding: var(--bl-space-3) var(--bl-space-4);
-  border-radius: var(--bl-radius-control);
-  background-color: var(--bl-bg);
-}
-
 /* Original Document Inset Row */
 .doc-row {
   display: flex;
@@ -931,15 +792,6 @@ button:disabled {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.doc-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--bl-space-3);
-  font-size: var(--bl-text-label-sm);
-  color: var(--bl-on-surface-variant);
-  font-variant-numeric: tabular-nums;
 }
 
 .doc-actions {
@@ -1445,7 +1297,7 @@ button:disabled {
   }
 
   .topbar,
-  .sidebar-card,
+  .patient-switcher,
   .bundle-toolbar-zone,
   .doc-actions,
   .no-print,
@@ -1454,8 +1306,7 @@ button:disabled {
     display: none !important;
   }
 
-  .portal-main,
-  .portal-layout {
+  .portal-main {
     max-width: none;
     padding: 0;
     display: block;
