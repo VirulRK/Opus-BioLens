@@ -3,15 +3,13 @@ import 'package:biolens/core/models/models.dart';
 import 'package:biolens/core/navigation/app_router.dart';
 import 'package:biolens/core/navigation/route_args.dart';
 import 'package:biolens/core/state/reports_store.dart';
+import 'package:biolens/core/theme/biolens_theme.dart';
+import 'package:biolens/core/widgets/biomarker_range_bar.dart';
+import 'package:biolens/core/widgets/trend_line_chart.dart';
 
 import '../state/home_state.dart';
-
-import 'package:biolens/core/theme/biolens_theme.dart';
-import 'package:biolens/core/widgets/trend_line_chart.dart';
-import 'package:biolens/core/widgets/biomarker_range_bar.dart';
-
-import '../widgets/goal_modal.dart';
 import '../widgets/all_biomarkers_modal.dart';
+import '../widgets/goal_modal.dart';
 
 class HomeTab extends StatefulWidget {
   final HomeState homeState;
@@ -239,6 +237,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 child: TrendLineChartWidget(
                   biomarkerName: state.selectedPinnedBiomarker,
+                  reports: reports,
                 ),
               ),
             ],

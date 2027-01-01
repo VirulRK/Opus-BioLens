@@ -21,11 +21,16 @@ class UserProfileModel {
     this.profileImage,
   });
 
+  /// Returns up to two uppercase initials safely, handling consecutive spaces.
   String get initials {
-    final parts = fullName.trim().split(' ');
+    final parts = fullName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return 'BL';
     if (parts.length == 1) {
-      return parts[0].isNotEmpty ? parts[0][0].toUpperCase() : 'BL';
+      return parts[0][0].toUpperCase();
     }
     return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
   }

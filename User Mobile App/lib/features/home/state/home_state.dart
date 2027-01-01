@@ -9,7 +9,7 @@ class HomeState extends ChangeNotifier {
   final List<String> _homePinnedBiomarkers;
   final List<String> _trajectoryBiomarkers;
   final Map<String, List<String>> _trajectoryBiomarkerReports = {};
-  String _selectedPinnedBiomarker = 'Fasting Blood Glucose';
+  late String _selectedPinnedBiomarker;
 
   HomeState(HomeRepository repository)
     : _goals = List<HealthGoalModel>.from(repository.loadInitialGoals()),
@@ -18,7 +18,11 @@ class HomeState extends ChangeNotifier {
       ),
       _trajectoryBiomarkers = List<String>.from(
         repository.loadInitialTrajectoryBiomarkers(),
-      );
+      ) {
+    _selectedPinnedBiomarker = _trajectoryBiomarkers.isNotEmpty
+        ? _trajectoryBiomarkers.first
+        : 'Fasting Blood Glucose';
+  }
 
   List<HealthGoalModel> get goals => List.unmodifiable(_goals);
 

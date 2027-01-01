@@ -19,6 +19,7 @@ import {
   formatRelativeDate,
 } from '../components/ui/SharedUI';
 import type { AuditCategory, AuditLogEntry, TemporaryAccessGrant } from '../types/admin';
+import { buildAuditCsv, triggerDownload } from '../utils/exportUtils';
 
 const AUDIT_CATEGORIES: ('ALL' | AuditCategory)[] = [
   'ALL',
@@ -28,16 +29,6 @@ const AUDIT_CATEGORIES: ('ALL' | AuditCategory)[] = [
   'LAB_DELIVERY',
   'SYSTEM_SECURITY',
 ];
-
-function triggerDownload(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 export function CompliancePage() {
   const { auditLogs, grants, revokeDoctorGrant, pushToast } = useAdmin();
@@ -62,15 +53,9 @@ export function CompliancePage() {
   }, [auditLogs, category, search]);
 
   const exportCsv = () => {
-    const headers = ['_id', 'created_at', 'category', 'event_type', 'actor_label', 'target_id', 'ip_address', 'summary', 'reason'];
-    const rows = filteredLogs.map((l) =>
-      [l._id, l.created_at, l.category, l.event_type, l.actor_label, l.target_id, l.ip_address, l.summary, l.reason ?? '']
-        .map((val) => `"${String(val).replace(/"/g, '""')}"`)
-        .join(','),
-    );
     triggerDownload(
       `biolens_audit_logs_${new Date().toISOString().slice(0, 10)}.csv`,
-      [headers.join(','), ...rows].join('\n'),
+      buildAuditCsv(filteredLogs),
       'text/csv;charset=utf-8;',
     );
     pushToast('CSV exported', `Exported ${filteredLogs.length} audit log(s) as CSV.`, 'success');

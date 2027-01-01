@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { AdminApiError, adminApi, isLiveApiConfigured } from '../api/adminApi';
 import {
   SEED_AUDIT_LOGS,
   SEED_BROADCASTS,
@@ -12,6 +13,11 @@ import {
   SEED_UNMATCHED,
   SEED_USERS,
 } from '../data/seedData';
+import {
+  validateCatalogUpsert,
+  validateUserRoleChange,
+  validateUserStatusChange,
+} from '../utils/adminGuards';
 import type {
   AdminSession,
   AdminUser,
@@ -33,7 +39,8 @@ import type {
 
 const STORAGE_KEY = 'biolens_admin_state_v1';
 const SESSION_KEY = 'biolens_admin_session_v1';
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '';
+const TOAST_DURATION_MS = 4200;
+const MAX_VISIBLE_TOASTS = 3;
 
 interface PersistedState {
   users: AdminUser[];
@@ -179,32 +186,29 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const pushToast = useCallback(
     (title: string, description?: string, variant: ToastMessage['variant'] = 'success') => {
       const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, title, description, variant }]);
+      setToasts((prev) => [...prev.slice(-MAX_VISIBLE_TOASTS), { id, title, description, variant }]);
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 4200);
+      }, TOAST_DURATION_MS);
     },
     [],
   );
 
-  // Helper to optionally mirror write actions to FastAPI when in live mode
-  const syncLiveApi = useCallback(
-    async (path: string, method: string, body?: unknown) => {
-      if (!API_BASE || session?.mode !== 'live') return;
+  // Execute a live FastAPI mutation when in live mode and surface real server errors instead of swallowing them.
+  const runLiveMutation = useCallback(
+    async (actionLabel: string, requestFn: (token: string) => Promise<unknown>) => {
+      if (!isLiveApiConfigured() || session?.mode !== 'live') return;
       try {
-        await fetch(`${API_BASE}${path}`, {
-          method,
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.token}`,
-          },
-          body: body ? JSON.stringify(body) : undefined,
-        });
-      } catch {
-        // Non-blocking fallback
+        await requestFn(session.token);
+      } catch (err) {
+        const message =
+          err instanceof AdminApiError
+            ? err.message
+            : 'Unable to reach BioLens Admin API. Local preview updated only.';
+        pushToast(`${actionLabel} sync failed`, message, 'error');
       }
     },
-    [session],
+    [session, pushToast],
   );
 
   const appendAudit = useCallback(
@@ -220,11 +224,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         _id: `audit_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         category: 'ADMIN_ACTION',
         event_type: eventType,
-        actor_id: actor?._id ?? 'user_admin_001',
-        actor_label: `${actor?.username ?? 'randinu_admin'} (System Admin)`,
+        actor_id: actor?._id ?? 'system_admin_local',
+        actor_label: `${actor?.username ?? 'system_admin'} (System Admin)`,
         target_id: targetId,
         summary,
-        ip_address: '192.248.12.10',
+        ip_address: 'client-local',
         reason,
         metadata,
         created_at: new Date().toISOString(),
@@ -240,32 +244,42 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Please enter your administrator email and password.' };
       }
 
-      // Attempt live FastAPI backend first if configured
-      if (API_BASE) {
+      // Attempt live FastAPI backend first if VITE_API_BASE_URL is configured
+      if (isLiveApiConfigured()) {
         try {
-          const res = await fetch(`${API_BASE}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: normalized, password }),
-          });
-          if (res.ok) {
-            const data = (await res.json()) as { access_token: string; admin: AdminUser };
-            const nextSession: AdminSession = {
-              admin: data.admin,
-              token: data.access_token,
-              mode: 'live',
-              signed_in_at: new Date().toISOString(),
-            };
-            setSession(nextSession);
-            pushToast('Signed in (Live FastAPI)', `Connected as ${data.admin.full_name}`, 'success');
-            return { ok: true };
+          const data = await adminApi.login(normalized, password);
+          const nextSession: AdminSession = {
+            admin: data.admin,
+            token: data.access_token,
+            mode: 'live',
+            signed_in_at: new Date().toISOString(),
+          };
+          setSession(nextSession);
+
+          // Hydrate live MongoDB collections immediately after authentication
+          try {
+            const live = await adminApi.fetchBootstrapData(data.access_token);
+            setState((prev) => ({
+              ...prev,
+              users: live.users.length ? live.users : prev.users,
+              labs: live.labs.length ? live.labs : prev.labs,
+              catalog: live.catalog.length ? live.catalog : prev.catalog,
+              tickets: live.tickets.length ? live.tickets : prev.tickets,
+              auditLogs: live.auditLogs.length ? live.auditLogs : prev.auditLogs,
+              grants: live.grants.length ? live.grants : prev.grants,
+            }));
+          } catch (loadErr) {
+            const msg = loadErr instanceof Error ? loadErr.message : 'Failed to load live records.';
+            pushToast('Partial live sync', msg, 'warning');
           }
-          if (res.status === 401 || res.status === 403) {
-            const err = (await res.json().catch(() => ({}))) as { detail?: string };
-            return { ok: false, error: err.detail || 'Invalid System Admin credentials.' };
+
+          pushToast('Signed in (Live FastAPI)', `Connected as ${data.admin.full_name}`, 'success');
+          return { ok: true };
+        } catch (err) {
+          if (err instanceof AdminApiError && (err.status === 401 || err.status === 403)) {
+            return { ok: false, error: err.message };
           }
-        } catch {
-          // Backend not running locally — gracefully fall through to Demo Mode check
+          // Network unreachable during local demo — gracefully fall back to Demo Mode
         }
       }
 
@@ -276,7 +290,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       if (!matched) {
         return {
           ok: false,
-          error: 'Account not found. Try admin@biolens.lk with password "admin123" in Demo Mode.',
+          error: 'Administrator account not found in local demo dataset.',
         };
       }
       if (matched.role !== 'system_admin') {
@@ -355,10 +369,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         labs: [newLab, ...prev.labs],
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi('/labs', 'POST', newLab);
+      void runLiveMutation('Register lab', (token) =>
+        adminApi.registerLab(token, {
+          name: newLab.name,
+          accreditation_number: newLab.accreditation_number,
+          status: newLab.status,
+          contact_email: newLab.contact_email,
+          contact_phone: newLab.contact_phone,
+          branches: newLab.branches,
+        }),
+      );
       pushToast('Partner lab registered', `${newLab.name} added to verification queue.`);
     },
-    [appendAudit, pushToast, syncLiveApi],
+    [appendAudit, pushToast, runLiveMutation],
   );
 
   const updateLabStatus = useCallback(
@@ -394,14 +417,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         ),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/labs/${labId}/status`, 'PATCH', { status, reason });
+      void runLiveMutation('Update lab status', (token) =>
+        adminApi.updateLabStatus(token, labId, status, reason),
+      );
       pushToast(
         status === 'verified' ? 'Laboratory verified' : status === 'suspended' ? 'Laboratory suspended' : 'Lab status updated',
         `${target.name} is now ${status}.`,
         status === 'suspended' ? 'info' : 'success',
       );
     },
-    [state.labs, appendAudit, pushToast, syncLiveApi],
+    [state.labs, appendAudit, pushToast, runLiveMutation],
   );
 
   const assignLabAdmin = useCallback(
@@ -431,10 +456,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         users: prev.users.map((u) => (u._id === userId ? { ...u, role: 'lab_admin', lab_id: labId } : u)),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/labs/${labId}/admins`, 'POST', { user_id: userId });
+      void runLiveMutation('Assign lab admin', (token) =>
+        adminApi.assignLabAdmin(token, labId, userId),
+      );
       pushToast('Lab Admin assigned', `@${user.username} linked to ${lab.name}.`);
     },
-    [state.labs, state.users, appendAudit, pushToast, syncLiveApi],
+    [state.labs, state.users, appendAudit, pushToast, runLiveMutation],
   );
 
   const revokeLabAdmin = useCallback(
@@ -464,28 +491,23 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         users: prev.users.map((u) => (u._id === userId ? { ...u, lab_id: null } : u)),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/labs/${labId}/admins/${userId}`, 'DELETE');
+      void runLiveMutation('Revoke lab admin', (token) =>
+        adminApi.revokeLabAdmin(token, labId, userId),
+      );
       pushToast('Lab Admin revoked', `@${user.username} unlinked from ${lab.name}.`, 'info');
     },
-    [state.labs, state.users, appendAudit, pushToast, syncLiveApi],
+    [state.labs, state.users, appendAudit, pushToast, runLiveMutation],
   );
 
   // --- User & Role Management ---
   const updateUserStatus = useCallback(
     (userId: string, status: UserStatus, reason: string): { ok: boolean; error?: string } => {
-      const target = state.users.find((u) => u._id === userId);
-      if (!target) return { ok: false, error: 'User not found.' };
-
-      // Self-lockout & last-admin guardrails
-      if (session?.admin._id === userId && status === 'disabled') {
-        pushToast('Action blocked (Self-Lockout Guard)', 'You cannot disable your own active admin account.', 'error');
-        return { ok: false, error: 'Cannot disable your own account.' };
+      const check = validateUserStatusChange(state.users, session?.admin._id, userId, status);
+      if (!check.ok) {
+        pushToast('Action blocked', check.error, 'error');
+        return check;
       }
-      const activeAdmins = state.users.filter((u) => u.role === 'system_admin' && u.status === 'active');
-      if (target.role === 'system_admin' && status === 'disabled' && activeAdmins.length <= 1) {
-        pushToast('Action blocked', 'At least one active system_admin account must remain.', 'error');
-        return { ok: false, error: 'Cannot disable the last active system_admin.' };
-      }
+      const target = state.users.find((u) => u._id === userId)!;
 
       const audit = appendAudit(
         status === 'disabled' ? 'USER_DISABLED' : 'USER_REACTIVATED',
@@ -500,7 +522,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         users: prev.users.map((u) => (u._id === userId ? { ...u, status } : u)),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/users/${userId}/status`, 'PATCH', { status, reason });
+      void runLiveMutation('Update user status', (token) =>
+        adminApi.updateUserStatus(token, userId, status, reason),
+      );
       pushToast(
         status === 'disabled' ? 'Account disabled' : 'Account reactivated',
         `@${target.username} is now ${status}.`,
@@ -508,7 +532,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       );
       return { ok: true };
     },
-    [state.users, session, appendAudit, pushToast, syncLiveApi],
+    [state.users, session, appendAudit, pushToast, runLiveMutation],
   );
 
   const updateUserRole = useCallback(
@@ -518,18 +542,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       labId: string | null,
       reason: string,
     ): { ok: boolean; error?: string } => {
-      const target = state.users.find((u) => u._id === userId);
-      if (!target) return { ok: false, error: 'User not found.' };
-
-      if (session?.admin._id === userId && role !== 'system_admin') {
-        pushToast('Action blocked (Self-Lockout Guard)', 'You cannot demote your own system_admin role.', 'error');
-        return { ok: false, error: 'Cannot demote your own account.' };
+      const check = validateUserRoleChange(state.users, session?.admin._id, userId, role, labId);
+      if (!check.ok) {
+        pushToast('Action blocked', check.error, 'error');
+        return check;
       }
-      const activeAdmins = state.users.filter((u) => u.role === 'system_admin' && u.status === 'active');
-      if (target.role === 'system_admin' && role !== 'system_admin' && activeAdmins.length <= 1) {
-        pushToast('Action blocked', 'At least one active system_admin must remain.', 'error');
-        return { ok: false, error: 'Cannot demote the last active system_admin.' };
-      }
+      const target = state.users.find((u) => u._id === userId)!;
 
       const resolvedLabId = role === 'lab_admin' ? labId : null;
       const audit = appendAudit(
@@ -552,11 +570,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/users/${userId}/role`, 'PATCH', { role, lab_id: resolvedLabId, reason });
+      void runLiveMutation('Update user role', (token) =>
+        adminApi.updateUserRole(token, userId, role, resolvedLabId, reason),
+      );
       pushToast('User role updated', `@${target.username} is now ${role}.`);
       return { ok: true };
     },
-    [state.users, session, appendAudit, pushToast, syncLiveApi],
+    [state.users, session, appendAudit, pushToast, runLiveMutation],
   );
 
   const unlockUserAccount = useCallback(
@@ -575,10 +595,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         ),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/users/${userId}/unlock`, 'POST');
+      void runLiveMutation('Unlock user', (token) => adminApi.unlockUser(token, userId));
       pushToast('Account unlocked', `@${target.username} can now sign in again.`);
     },
-    [state.users, appendAudit, pushToast, syncLiveApi],
+    [state.users, appendAudit, pushToast, runLiveMutation],
   );
 
   // --- Biomarker Catalog ---
@@ -586,32 +606,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     (
       entry: Omit<BiomarkerCatalogEntry, '_id' | 'updated_at'> & { _id?: string },
     ): { ok: boolean; error?: string } => {
-      const normalizedKey = entry.canonical_key.trim().toLowerCase().replace(/\s+/g, '_');
-      if (!normalizedKey || !entry.display_name.trim() || !entry.loinc_code.trim()) {
-        return { ok: false, error: 'Canonical key, display name, and LOINC code are required.' };
-      }
-
-      // Check canonical key collision
-      const keyConflict = state.catalog.find(
-        (c) => c.canonical_key.toLowerCase() === normalizedKey && c._id !== entry._id,
-      );
-      if (keyConflict) {
-        return { ok: false, error: `Canonical key "${normalizedKey}" already exists.` };
-      }
-
-      // Check synonym collision across entire catalog
-      const incomingSyns = entry.synonyms.map((s) => s.trim()).filter(Boolean);
-      for (const syn of incomingSyns) {
-        const synLower = syn.toLowerCase();
-        const owner = state.catalog.find(
-          (c) => c._id !== entry._id && c.synonyms.some((existing) => existing.toLowerCase() === synLower),
-        );
-        if (owner) {
-          return {
-            ok: false,
-            error: `Synonym conflict: "${syn}" is already mapped to ${owner.display_name} (${owner.canonical_key}).`,
-          };
-        }
+      const validation = validateCatalogUpsert(state.catalog, entry);
+      if (!validation.ok || !validation.normalizedKey) {
+        return { ok: false, error: validation.error };
       }
 
       const now = new Date().toISOString();
@@ -620,8 +617,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       const saved: BiomarkerCatalogEntry = {
         ...entry,
         _id: id,
-        canonical_key: normalizedKey,
-        synonyms: Array.from(new Set(incomingSyns)),
+        canonical_key: validation.normalizedKey,
+        synonyms: validation.cleanedSynonyms ?? [],
         updated_at: now,
       };
 
@@ -640,14 +637,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           : [saved, ...prev.catalog],
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(isEdit ? `/catalog/${id}` : '/catalog', isEdit ? 'PUT' : 'POST', saved);
+      const { _id: _omitId, updated_at: _omitUpdated, ...apiEntry } = saved;
+      void runLiveMutation('Save biomarker', (token) => adminApi.upsertBiomarker(token, apiEntry));
       pushToast(
         isEdit ? 'Biomarker updated' : 'Biomarker added',
         `${saved.display_name} (${saved.synonyms.length} synonyms) saved to biomarker_catalog.`,
       );
       return { ok: true };
     },
-    [state.catalog, appendAudit, pushToast, syncLiveApi],
+    [state.catalog, appendAudit, pushToast, runLiveMutation],
   );
 
   const deleteCatalogEntry = useCallback(
@@ -665,10 +663,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         catalog: prev.catalog.filter((c) => c._id !== entryId),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/catalog/${entryId}`, 'DELETE', { reason });
+      void runLiveMutation('Delete biomarker', (token) =>
+        adminApi.deleteBiomarker(token, target.canonical_key, reason),
+      );
       pushToast('Biomarker removed', `${target.display_name} deleted from dictionary.`, 'info');
     },
-    [state.catalog, appendAudit, pushToast, syncLiveApi],
+    [state.catalog, appendAudit, pushToast, runLiveMutation],
   );
 
   const mapUnmatchedToCatalog = useCallback(
@@ -705,11 +705,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         unmatched: prev.unmatched.filter((u) => u._id !== unmatchedId),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/catalog/${target._id}/synonyms`, 'POST', { synonym: raw.raw_name });
+      void runLiveMutation('Map synonym', (token) =>
+        adminApi.addBiomarkerSynonym(token, target.canonical_key, raw.raw_name),
+      );
       pushToast('Synonym mapped in 1 click', `"${raw.raw_name}" added to ${target.display_name}.`);
       return { ok: true };
     },
-    [state.unmatched, state.catalog, appendAudit, pushToast, syncLiveApi],
+    [state.unmatched, state.catalog, appendAudit, pushToast, runLiveMutation],
   );
 
   const dismissUnmatched = useCallback(
@@ -757,16 +759,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         ),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/support-tickets/${ticketId}/reply`, 'POST', {
-        admin_reply: replyText.trim(),
-        is_resolved: markResolved,
-      });
+      void runLiveMutation('Reply ticket', (token) =>
+        adminApi.replyTicket(token, ticketId, replyText.trim(), markResolved),
+      );
       pushToast(
         markResolved ? 'Ticket resolved & user notified' : 'Reply sent to user',
         `${ticket.ticket_code} updated and notification pushed to Mobile & Web App.`,
       );
     },
-    [state.tickets, session, appendAudit, pushToast, syncLiveApi],
+    [state.tickets, session, appendAudit, pushToast, runLiveMutation],
   );
 
   // --- Doctor Share Emergency Revoke ---
@@ -790,10 +791,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         ),
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi(`/doctor-grants/${grantId}/revoke`, 'POST', { reason });
+      void runLiveMutation('Revoke grant', (token) =>
+        adminApi.revokeDoctorGrant(token, grantId, reason),
+      );
       pushToast('Doctor Share pass revoked', `Pass ${grant.pass_code} is immediately invalidated.`, 'info');
     },
-    [state.grants, appendAudit, pushToast, syncLiveApi],
+    [state.grants, appendAudit, pushToast, runLiveMutation],
   );
 
   // --- Broadcasts & Config ---
@@ -804,19 +807,21 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       audience: BroadcastAnnouncement['audience'];
       severity: BroadcastAnnouncement['severity'];
     }) => {
-      const counts = {
-        all_users: 1248,
-        patients: 1230,
-        lab_admins: 18,
-      };
+      const activeUsers = state.users.filter((u) => u.status === 'active');
+      const recipientCount =
+        payload.audience === 'patients'
+          ? activeUsers.filter((u) => u.role === 'patient').length
+          : payload.audience === 'lab_admins'
+            ? activeUsers.filter((u) => u.role === 'lab_admin').length
+            : activeUsers.length;
       const item: BroadcastAnnouncement = {
         _id: `bcast_${Date.now().toString(36)}`,
         title: payload.title.trim(),
         message: payload.message.trim(),
         audience: payload.audience,
         severity: payload.severity,
-        sent_by_admin_id: session?.admin._id ?? 'user_admin_001',
-        recipient_count: counts[payload.audience],
+        sent_by_admin_id: session?.admin._id ?? 'system_admin_local',
+        recipient_count: recipientCount,
         created_at: new Date().toISOString(),
       };
       const audit = appendAudit(
@@ -831,10 +836,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         broadcasts: [item, ...prev.broadcasts],
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi('/broadcasts', 'POST', item);
-      pushToast('Broadcast dispatched', `Delivered to ${item.recipient_count} users via notifications.`);
+      void runLiveMutation('Send broadcast', (token) => adminApi.sendBroadcast(token, payload));
+      pushToast('Broadcast dispatched', `Delivered to ${item.recipient_count} active user(s) via notifications.`);
     },
-    [session, appendAudit, pushToast, syncLiveApi],
+    [state.users, session, appendAudit, pushToast, runLiveMutation],
   );
 
   const savePlatformConfig = useCallback(
@@ -852,17 +857,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         config: updated,
         auditLogs: [audit, ...prev.auditLogs],
       }));
-      void syncLiveApi('/config', 'PUT', { config: updated, reason });
+      void runLiveMutation('Save platform config', (token) =>
+        adminApi.savePlatformConfig(token, updated, reason),
+      );
       pushToast('Platform settings saved', 'Configuration updated and recorded in audit_logs.');
     },
-    [appendAudit, pushToast, syncLiveApi],
+    [appendAudit, pushToast, runLiveMutation],
   );
 
   return (
     <AdminContext.Provider
       value={{
         session,
-        apiMode: session?.mode ?? (API_BASE ? 'live' : 'demo'),
+        apiMode: session?.mode ?? (isLiveApiConfigured() ? 'live' : 'demo'),
         users: state.users,
         labs: state.labs,
         deliveries: state.deliveries,

@@ -23,6 +23,12 @@ class _BioLensAppState extends State<BioLensApp> {
   bool _hasCompletedOnboarding = false;
 
   @override
+  void dispose() {
+    _appState.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'BioLens',
