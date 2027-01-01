@@ -150,9 +150,7 @@ export function AddSessionModal({
         {errorState?.message && (
           <div
             className={`alert-banner ${
-              errorState.requireCode || errorState.rateLimited
-                ? 'alert-warning'
-                : 'alert-danger'
+              errorState.requireCode ? 'alert-neutral' : 'alert-danger'
             }`}
             role="alert"
           >

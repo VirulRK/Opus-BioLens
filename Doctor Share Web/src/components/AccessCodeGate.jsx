@@ -42,7 +42,7 @@ export function AccessCodeGate({
   const card = (
     <div className={`gate-card ${isInline ? 'gate-card-inline' : ''}`}>
       <div className="gate-header">
-        <div className={`gate-icon ${isInline ? 'gate-icon-warning' : ''}`} aria-hidden="true">
+        <div className="gate-icon" aria-hidden="true">
           {isInline ? <Lock size={20} strokeWidth={1.75} /> : <KeyRound size={20} strokeWidth={1.75} />}
         </div>
         {isInline ? <h2>{headingText}</h2> : <h1>{headingText}</h1>}
@@ -68,7 +68,7 @@ export function AccessCodeGate({
       {errorMessage && (
         <div
           id={errorId}
-          className={`alert-banner ${isRateLimited ? 'alert-warning' : 'alert-danger'}`}
+          className="alert-banner alert-danger"
           role="alert"
         >
           <AlertCircle size={18} strokeWidth={1.75} aria-hidden="true" />

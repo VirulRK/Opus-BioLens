@@ -8,7 +8,7 @@ export function Toast({ toast, onDismiss }) {
   const Icon =
     variant === 'success'
       ? CheckCircle2
-      : variant === 'error' || variant === 'warning'
+      : variant === 'error'
       ? AlertCircle
       : Info;
 

@@ -18,7 +18,7 @@ function getStatusPillProps(bundle, nowMs) {
   if (status === SESSION_STATUS.ACTIVE) {
     if (isExpiringSoon(bundle.expires_at, nowMs)) {
       return {
-        className: 'pill pill-warning',
+        className: 'pill pill-danger',
         label: STATUS_LABELS[status],
         Icon: Clock,
       };
@@ -31,7 +31,7 @@ function getStatusPillProps(bundle, nowMs) {
   }
   if (status === SESSION_STATUS.LOCKED_OTP_REQUIRED) {
     return {
-      className: 'pill pill-warning',
+      className: 'pill pill-brand',
       label: STATUS_LABELS[status],
       Icon: Lock,
     };

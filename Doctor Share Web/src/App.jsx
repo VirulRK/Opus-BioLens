@@ -497,16 +497,16 @@ export function App() {
             error.status === 410
           ) {
             if (error.code === ERROR_CODES.ORIGINAL_FILE_ARCHIVED) {
-              showToast(UI_TEXT.FILE_ARCHIVED_ERROR, 'warning');
+              showToast(UI_TEXT.FILE_ARCHIVED_ERROR, 'error');
             } else {
               runSync(sessions);
-              showToast(UI_TEXT.GRANT_EXPIRED, 'warning');
+              showToast(UI_TEXT.GRANT_EXPIRED, 'error');
             }
             return;
           }
           if (error.code === ERROR_CODES.SESSION_LOCKED || error.status === 403) {
             runSync(sessions);
-            showToast(UI_TEXT.UNLOCK_REQUIRED_TITLE, 'warning');
+            showToast(UI_TEXT.UNLOCK_REQUIRED_TITLE, 'error');
             return;
           }
         }
@@ -651,7 +651,7 @@ export function App() {
             {showTopCountdown && (
               <span
                 className={`pill pill-timer ${
-                  topExpiringSoon ? 'pill-warning' : 'pill-success'
+                  topExpiringSoon ? 'pill-danger' : 'pill-success'
                 }`}
                 aria-label={`${UI_TEXT.EXPIRES_LABEL} ${formatCountdown(
                   selectedBundle.expires_at,
@@ -733,7 +733,7 @@ export function App() {
           </section>
         ) : syncError && bundles.length === 0 ? (
           <section className="card state-card" role="alert">
-            <AlertCircle size={28} strokeWidth={1.75} color="var(--bl-danger-fg)" aria-hidden="true" />
+            <AlertCircle size={28} strokeWidth={1.75} color="var(--bl-error)" aria-hidden="true" />
             <h1>{syncError}</h1>
             <button
               type="button"

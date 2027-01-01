@@ -45,9 +45,9 @@ function computeRangeGeometry(value, refMin, refMax) {
 
   const totalDomain = domainMax - domainMin || 1;
   const rawMarker = ((value - domainMin) / totalDomain) * 100;
-  const markerPct = Math.min(96, Math.max(4, rawMarker));
+  const markerPct = Math.min(97, Math.max(3, rawMarker));
   const clampedStart = Math.min(92, Math.max(0, bandStart));
-  const clampedEnd = Math.min(100, Math.max(clampedStart + 4, bandEnd));
+  const clampedEnd = Math.min(100, Math.max(clampedStart + 6, bandEnd));
 
   return {
     bandLeftPct: clampedStart,
@@ -82,16 +82,18 @@ export function BiomarkerRangeBar({ biomarker }) {
         <div className="range-bar" role="img" aria-label={ariaLabel}>
           <div className="range-bar-track">
             <div
-              className="range-bar-band"
+              className={`range-bar-fill ${isAlert ? 'is-alert' : 'is-normal'}`}
               style={{
                 left: `${geometry.bandLeftPct}%`,
                 width: `${geometry.bandWidthPct}%`,
               }}
             />
             <div
-              className={`range-bar-marker ${isAlert ? 'is-alert' : 'is-normal'}`}
-              style={{ left: `${geometry.markerPct}%` }}
-            />
+              className="range-bar-marker-rail"
+              style={{ transform: `translateX(${geometry.markerPct}%)` }}
+            >
+              <div className="range-bar-marker" />
+            </div>
           </div>
         </div>
       ) : null}

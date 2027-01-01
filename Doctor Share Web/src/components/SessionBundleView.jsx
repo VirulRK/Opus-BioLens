@@ -43,10 +43,11 @@ function getBiomarkerPillClass(status) {
   return 'pill pill-muted';
 }
 
-function getExtensionPillClass(status) {
+function getExtensionPillClass(status, isHero) {
+  if (isHero) return 'pill pill-hero';
   if (status === 'approved') return 'pill pill-success';
   if (status === 'declined') return 'pill pill-danger';
-  return 'pill pill-warning';
+  return 'pill pill-brand';
 }
 
 function getSourceLabel(source) {
@@ -103,10 +104,10 @@ export function SessionBundleView({
 
   const statusPillClass = isActive
     ? expiringSoon
-      ? 'pill pill-warning'
-      : 'pill pill-success'
+      ? 'pill pill-hero-error'
+      : 'pill pill-hero'
     : isLocked
-    ? 'pill pill-warning'
+    ? 'pill pill-brand'
     : isExpired
     ? 'pill pill-muted'
     : 'pill pill-danger';
@@ -123,81 +124,83 @@ export function SessionBundleView({
 
   return (
     <div className="portal-content">
-      <section className="card bundle-header" aria-labelledby="bundle-session-title">
-        <div className="bundle-header-top">
-          <div className="bundle-title-group">
-            <h1 id="bundle-session-title">
-              {bundle.session_name || patient.full_name || UI_TEXT.PATIENT_LABEL}
-            </h1>
-            <div className="bundle-badges">
-              <span className={statusPillClass}>
-                <StatusIcon size={12} strokeWidth={2} aria-hidden="true" />
-                <span>{STATUS_LABELS[status] || status}</span>
-              </span>
-              <span className="pill pill-muted tabular">
-                {UI_TEXT.REPORTS_COUNT(bundle.reports_count ?? reports.length)}
-              </span>
-              {isActive && totalAbnormal > 0 && (
-                <span className="pill pill-danger tabular">
-                  <AlertTriangle size={12} strokeWidth={2} aria-hidden="true" />
-                  <span>{UI_TEXT.ABNORMAL_COUNT(totalAbnormal)}</span>
+      <section className="card bundle-shell" aria-labelledby="bundle-session-title">
+        <div className={isActive ? 'bundle-hero' : 'bundle-hero-inactive'}>
+          <div className="bundle-header-top">
+            <div className="bundle-title-group">
+              <h1 id="bundle-session-title">
+                {bundle.session_name || patient.full_name || UI_TEXT.PATIENT_LABEL}
+              </h1>
+              <div className="bundle-badges">
+                <span className={statusPillClass}>
+                  <StatusIcon size={12} strokeWidth={2} aria-hidden="true" />
+                  <span>{STATUS_LABELS[status] || status}</span>
                 </span>
-              )}
-              {extensionStatus && (
-                <span className={getExtensionPillClass(extensionStatus)}>
-                  <Clock size={12} strokeWidth={2} aria-hidden="true" />
-                  <span>
-                    {EXTENSION_STATUS_LABELS[extensionStatus] || extensionStatus}
+                <span className={isActive ? 'pill pill-hero tabular' : 'pill pill-muted tabular'}>
+                  {UI_TEXT.REPORTS_COUNT(bundle.reports_count ?? reports.length)}
+                </span>
+                {isActive && totalAbnormal > 0 && (
+                  <span className="pill pill-hero-error tabular">
+                    <AlertTriangle size={12} strokeWidth={2} aria-hidden="true" />
+                    <span>{UI_TEXT.ABNORMAL_COUNT(totalAbnormal)}</span>
                   </span>
-                </span>
-              )}
+                )}
+                {extensionStatus && (
+                  <span className={getExtensionPillClass(extensionStatus, isActive)}>
+                    <Clock size={12} strokeWidth={2} aria-hidden="true" />
+                    <span>
+                      {EXTENSION_STATUS_LABELS[extensionStatus] || extensionStatus}
+                    </span>
+                  </span>
+                )}
+              </div>
             </div>
+
+            {(isActive || isLocked) && (
+              <dl className="report-meta-row">
+                {bundle.expires_at && (
+                  <div className="meta-item">
+                    <dt className="meta-label">{UI_TEXT.EXPIRES_LABEL}</dt>
+                    <dd className="meta-value tabular">{formatDateTime(bundle.expires_at)}</dd>
+                  </div>
+                )}
+                {isActive && bundle.unlocked_until && (
+                  <div className="meta-item">
+                    <dt className="meta-label">{UI_TEXT.UNLOCK_WINDOW_LABEL}</dt>
+                    <dd className="meta-value tabular">
+                      {formatCountdown(bundle.unlocked_until, nowMs)}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
 
-          {(isActive || isLocked) && (
-            <dl className="report-meta-row">
-              {bundle.expires_at && (
-                <div className="meta-item">
-                  <dt className="meta-label">{UI_TEXT.EXPIRES_LABEL}</dt>
-                  <dd className="meta-value tabular">{formatDateTime(bundle.expires_at)}</dd>
-                </div>
-              )}
-              {isActive && bundle.unlocked_until && (
-                <div className="meta-item">
-                  <dt className="meta-label">{UI_TEXT.UNLOCK_WINDOW_LABEL}</dt>
-                  <dd className="meta-value tabular">
-                    {formatCountdown(bundle.unlocked_until, nowMs)}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          )}
+          <dl className="patient-strip">
+            <div className="meta-item">
+              <dt className="meta-label">{UI_TEXT.PATIENT_LABEL}</dt>
+              <dd className="meta-value">{patient.full_name || UI_TEXT.NOT_AVAILABLE}</dd>
+            </div>
+            <div className="meta-item">
+              <dt className="meta-label">{UI_TEXT.GENDER_LABEL}</dt>
+              <dd className="meta-value">{patient.gender || UI_TEXT.NOT_AVAILABLE}</dd>
+            </div>
+            <div className="meta-item">
+              <dt className="meta-label">{UI_TEXT.AGE_LABEL}</dt>
+              <dd className="meta-value tabular">
+                {patient.age_bracket || UI_TEXT.NOT_AVAILABLE}
+              </dd>
+            </div>
+            <div className="meta-item">
+              <dt className="meta-label">{UI_TEXT.BLOOD_TYPE_LABEL}</dt>
+              <dd className="meta-value tabular">
+                {patient.blood_type || UI_TEXT.NOT_AVAILABLE}
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        <dl className="patient-strip">
-          <div className="meta-item">
-            <dt className="meta-label">{UI_TEXT.PATIENT_LABEL}</dt>
-            <dd className="meta-value">{patient.full_name || UI_TEXT.NOT_AVAILABLE}</dd>
-          </div>
-          <div className="meta-item">
-            <dt className="meta-label">{UI_TEXT.GENDER_LABEL}</dt>
-            <dd className="meta-value">{patient.gender || UI_TEXT.NOT_AVAILABLE}</dd>
-          </div>
-          <div className="meta-item">
-            <dt className="meta-label">{UI_TEXT.AGE_LABEL}</dt>
-            <dd className="meta-value tabular">
-              {patient.age_bracket || UI_TEXT.NOT_AVAILABLE}
-            </dd>
-          </div>
-          <div className="meta-item">
-            <dt className="meta-label">{UI_TEXT.BLOOD_TYPE_LABEL}</dt>
-            <dd className="meta-value tabular">
-              {patient.blood_type || UI_TEXT.NOT_AVAILABLE}
-            </dd>
-          </div>
-        </dl>
-
-        <div className="bundle-toolbar">
+        <div className="bundle-toolbar-zone">
           <div className="toolbar-actions">
             {isActive && (
               <button
@@ -281,7 +284,7 @@ export function SessionBundleView({
       {isExpired && (
         <section className="card state-card-left" aria-labelledby="expired-card-title">
           <div className="gate-header">
-            <div className="gate-icon gate-icon-warning" aria-hidden="true">
+            <div className="gate-icon" aria-hidden="true">
               <Clock size={20} strokeWidth={1.75} />
             </div>
             <h2 id="expired-card-title">{UI_TEXT.GRANT_EXPIRED}</h2>
@@ -340,7 +343,7 @@ export function SessionBundleView({
 
       {isActive && reports.length === 0 && (
         <section className="card state-card">
-          <FileText size={28} strokeWidth={1.5} color="var(--bl-text-muted)" aria-hidden="true" />
+          <FileText size={28} strokeWidth={1.5} color="var(--bl-on-surface-variant)" aria-hidden="true" />
           <p>{UI_TEXT.NO_REPORTS}</p>
         </section>
       )}

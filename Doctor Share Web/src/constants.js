@@ -39,7 +39,7 @@ export const SESSION_STATUS = {
 };
 
 export const STATUS_LABELS = {
-  [SESSION_STATUS.ACTIVE]: 'Active',
+  [SESSION_STATUS.ACTIVE]: 'Live',
   [SESSION_STATUS.LOCKED_OTP_REQUIRED]: 'Locked',
   [SESSION_STATUS.EXPIRED]: 'Expired',
   [SESSION_STATUS.REVOKED]: 'Revoked',
@@ -101,7 +101,7 @@ export const FILE_DISPOSITION = {
 
 export const UI_TEXT = {
   APP_NAME: 'BioLens',
-  PORTAL_LABEL: 'Doctor Portal',
+  PORTAL_LABEL: 'Doctor Pass',
   READ_ONLY: 'Read-Only',
   LOADING: 'Loading sessions',
   VERIFYING_LINK: 'Opening shared bundle',
@@ -119,7 +119,7 @@ export const UI_TEXT = {
   AGE_LABEL: 'Age',
   BLOOD_TYPE_LABEL: 'Blood Type',
   SESSION_LABEL: 'Session',
-  REPORTS_LABEL: 'Reports',
+  REPORTS_LABEL: 'Lab Reports',
   EXPIRES_LABEL: 'Expires',
   UNLOCK_WINDOW_LABEL: 'Unlock Window',
   ORIGINAL_DOCUMENT: 'Original Document',
@@ -169,9 +169,9 @@ export const UI_TEXT = {
   LOCKED_BADGE: 'Locked',
   REVOKED_BADGE: 'Revoked',
   REMOVED_ON_LABEL: 'Removed',
-  NO_REPORTS: 'No reports in bundle',
+  NO_REPORTS: 'No lab reports in bundle',
   ABNORMAL_COUNT: (count) => `${count} abnormal`,
-  REPORTS_COUNT: (count) => `${count} ${count === 1 ? 'report' : 'reports'}`,
+  REPORTS_COUNT: (count) => `${count} ${count === 1 ? 'lab report' : 'lab reports'}`,
   RETRY: 'Retry',
   SYNC_ERROR: 'Unable to sync sessions',
   FILE_ERROR: 'Unable to load document',
