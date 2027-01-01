@@ -45,6 +45,7 @@ import {
   extractTokenFromPathname,
   formatCountdown,
   formatDateTime,
+  getPatientInitials,
   isExpiringSoon,
   isTimestampPassed,
 } from './utils/formatters.js';
@@ -856,26 +857,31 @@ export function App() {
                   aria-expanded="false"
                   onClick={() => setExpandedGrantId(bundle.grant_id)}
                 >
-                  <div className="collapsed-session-main">
-                    <span className="collapsed-session-name">{patientTitle}</span>
-                    {isActive ? (
-                      facts.length > 0 && (
-                        <ul className="collapsed-patient-line">
-                          {facts.map((fact, idx) => (
-                            <li key={`${fact}-${idx}`} className="tabular">
-                              {fact}
-                            </li>
-                          ))}
-                        </ul>
-                      )
-                    ) : (
-                      <div>
-                        <span className={badgeClass}>
-                          <BadgeIcon size={12} strokeWidth={2} aria-hidden="true" />
-                          <span>{STATUS_LABELS[bundle.status] || bundle.status}</span>
-                        </span>
-                      </div>
-                    )}
+                  <div className="collapsed-session-left">
+                    <span className="collapsed-avatar" aria-hidden="true">
+                      {getPatientInitials(patientTitle)}
+                    </span>
+                    <div className="collapsed-session-main">
+                      <span className="collapsed-session-name">{patientTitle}</span>
+                      {isActive ? (
+                        facts.length > 0 && (
+                          <ul className="collapsed-patient-line">
+                            {facts.map((fact, idx) => (
+                              <li key={`${fact}-${idx}`} className="tabular">
+                                {fact}
+                              </li>
+                            ))}
+                          </ul>
+                        )
+                      ) : (
+                        <div>
+                          <span className={badgeClass}>
+                            <BadgeIcon size={12} strokeWidth={2} aria-hidden="true" />
+                            <span>{STATUS_LABELS[bundle.status] || bundle.status}</span>
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div className="collapsed-session-right">
@@ -890,7 +896,9 @@ export function App() {
                           : formatDateTime(bundle.expires_at)}
                       </span>
                     )}
-                    <ChevronDown size={20} strokeWidth={1.75} aria-hidden="true" />
+                    <span className="collapsed-chevron-badge" aria-hidden="true">
+                      <ChevronDown size={20} strokeWidth={2} />
+                    </span>
                   </div>
                 </button>
               );

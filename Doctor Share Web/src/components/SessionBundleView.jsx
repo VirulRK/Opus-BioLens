@@ -28,6 +28,7 @@ import {
   formatBiomarkerValue,
   formatCountdown,
   formatDateTime,
+  formatReportDisplayTitle,
   isExpiringSoon,
   normalizeAccessCode,
   normalizeBiomarkerStatus,
@@ -323,25 +324,39 @@ export function SessionBundleView({
   );
 
   return (
-    <div className="portal-content">
-      <section className="card bundle-shell" aria-labelledby="bundle-patient-title">
-        <div className="bundle-hero">
-          <div className="bundle-header-top">
-            <div className="bundle-title-group">
-              <h1 id="bundle-patient-title">{patientTitle}</h1>
-              {patientFacts.length > 0 && (
-                <ul className="hero-patient-line" aria-label={UI_TEXT.PATIENT_LABEL}>
-                  {patientFacts.map((fact, idx) => (
-                    <li key={`${fact}-${idx}`} className="tabular">
-                      {fact}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+    <article className="card bundle-shell" aria-labelledby="bundle-patient-title">
+      <div className="bundle-hero">
+        <div className="bundle-header-top">
+          <div className="bundle-title-group">
+            <h1 id="bundle-patient-title">{patientTitle}</h1>
+            {patientFacts.length > 0 && (
+              <ul className="hero-patient-line" aria-label={UI_TEXT.PATIENT_LABEL}>
+                {patientFacts.map((fact, idx) => (
+                  <li key={`${fact}-${idx}`} className="tabular">
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
+          {onCollapse && (
+            <button
+              type="button"
+              className="hero-collapse-btn"
+              onClick={onCollapse}
+              aria-expanded="true"
+              aria-label={UI_TEXT.COLLAPSE_LABEL}
+            >
+              <ChevronUp size={24} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <div className="hero-actions-row">
+          <div className="hero-meta-left">
             {bundle.expires_at && (
-              <dl className="hero-expires">
+              <dl>
                 <div className="meta-item">
                   <dt className="meta-label">{UI_TEXT.EXPIRES_LABEL}</dt>
                   <dd className={`meta-value tabular ${expiringSoon ? 'is-expiring' : ''}`}>
@@ -352,156 +367,140 @@ export function SessionBundleView({
                 </div>
               </dl>
             )}
+            {extensionStatus && (
+              <span className={getExtensionPillClass(extensionStatus, true)}>
+                <Clock size={12} strokeWidth={2} aria-hidden="true" />
+                <span>
+                  {EXTENSION_STATUS_LABELS[extensionStatus] || extensionStatus}
+                </span>
+              </span>
+            )}
           </div>
 
-          <div className="hero-actions-row">
-            <div className="hero-status-slot">
-              {extensionStatus && (
-                <span className={getExtensionPillClass(extensionStatus, true)}>
-                  <Clock size={12} strokeWidth={2} aria-hidden="true" />
-                  <span>
-                    {EXTENSION_STATUS_LABELS[extensionStatus] || extensionStatus}
-                  </span>
-                </span>
-              )}
-            </div>
-
-            <div className="hero-action-buttons">
-              {onCollapse && (
-                <button
-                  type="button"
-                  className="btn btn-hero-ghost"
-                  onClick={onCollapse}
-                  aria-expanded="true"
-                >
-                  <ChevronUp size={14} strokeWidth={2} aria-hidden="true" />
-                  <span>{UI_TEXT.COLLAPSE_LABEL}</span>
-                </button>
-              )}
-              {canExtend && (
-                <button
-                  type="button"
-                  className="btn btn-hero-ghost"
-                  onClick={() => onOpenExtendModal(bundle.grant_id)}
-                >
-                  <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
-                  <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
-                </button>
-              )}
-              {renderRemoveControls(true)}
-            </div>
+          <div className="hero-action-buttons">
+            {canExtend && (
+              <button
+                type="button"
+                className="btn btn-hero-ghost"
+                onClick={() => onOpenExtendModal(bundle.grant_id)}
+              >
+                <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
+              </button>
+            )}
+            {renderRemoveControls(true)}
           </div>
         </div>
+      </div>
 
-        <div className="original-reports-panel">
-          <div className="original-reports-header">
-            <h2 className="section-heading">{UI_TEXT.ORIGINAL_REPORTS_HEADING}</h2>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              onClick={() => onDownloadAll(bundle)}
-              disabled={availableFilesCount === 0 || isDownloadingAll}
-            >
-              {isDownloadingAll ? (
-                <Loader2 size={14} strokeWidth={2} className="spinner" aria-hidden="true" />
-              ) : (
-                <Download size={14} strokeWidth={1.75} aria-hidden="true" />
-              )}
-              <span>{UI_TEXT.DOWNLOAD_ALL}</span>
-            </button>
-          </div>
+      <div className="original-reports-panel">
+        <div className="original-reports-header">
+          <h2 className="section-heading">{UI_TEXT.ORIGINAL_REPORTS_HEADING}</h2>
+          <button
+            type="button"
+            className="btn btn-quiet"
+            onClick={() => onDownloadAll(bundle)}
+            disabled={availableFilesCount === 0 || isDownloadingAll}
+          >
+            {isDownloadingAll ? (
+              <Loader2 size={14} strokeWidth={2} className="spinner" aria-hidden="true" />
+            ) : (
+              <Download size={14} strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>{UI_TEXT.DOWNLOAD_ALL}</span>
+          </button>
+        </div>
 
-          {reports.length === 0 ? (
-            <p className="panel-empty-text">{UI_TEXT.NO_REPORTS}</p>
-          ) : (
-            <ul className="original-reports-list">
-              {reports.map((report) => {
-                const fileInfo = report.original_file || {};
-                const fileArchived = Boolean(fileInfo.archived_after_retention);
-                const fileAvailable = Boolean(fileInfo.available) && !fileArchived;
-                const inlineKey = `${bundle.grant_id}:${report.id}:${FILE_DISPOSITION.INLINE}`;
-                const downloadKey = `${bundle.grant_id}:${report.id}:${FILE_DISPOSITION.ATTACHMENT}`;
-                const isViewing = busyFileKey === inlineKey;
-                const isDownloading = busyFileKey === downloadKey;
+        {reports.length === 0 ? (
+          <p className="panel-empty-text">{UI_TEXT.NO_REPORTS}</p>
+        ) : (
+          <ul className="original-reports-list">
+            {reports.map((report) => {
+              const fileInfo = report.original_file || {};
+              const fileArchived = Boolean(fileInfo.archived_after_retention);
+              const fileAvailable = Boolean(fileInfo.available) && !fileArchived;
+              const inlineKey = `${bundle.grant_id}:${report.id}:${FILE_DISPOSITION.INLINE}`;
+              const downloadKey = `${bundle.grant_id}:${report.id}:${FILE_DISPOSITION.ATTACHMENT}`;
+              const isViewing = busyFileKey === inlineKey;
+              const isDownloading = busyFileKey === downloadKey;
 
-                return (
-                  <li key={report.id} className="original-report-item">
-                    <div className="original-report-meta">
-                      <div className="original-report-icon" aria-hidden="true">
-                        {fileArchived ? (
-                          <Archive size={18} strokeWidth={1.75} />
-                        ) : (
-                          <FileText size={18} strokeWidth={1.75} />
-                        )}
-                      </div>
-                      <span className="original-report-name">
-                        {report.title || UI_TEXT.ORIGINAL_DOCUMENT}
-                      </span>
-                    </div>
-
-                    <div className="original-report-actions">
-                      {fileAvailable ? (
-                        <>
-                          <button
-                            type="button"
-                            className="btn btn-secondary"
-                            onClick={() =>
-                              onFileAction({
-                                grantId: bundle.grant_id,
-                                reportId: report.id,
-                                fileName: fileInfo.file_name || report.title || 'report',
-                                disposition: FILE_DISPOSITION.INLINE,
-                              })
-                            }
-                            disabled={isViewing || isDownloading || isDownloadingAll}
-                          >
-                            {isViewing ? (
-                              <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
-                            ) : (
-                              <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
-                            )}
-                            <span>{UI_TEXT.VIEW_ORIGINAL}</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-primary"
-                            onClick={() =>
-                              onFileAction({
-                                grantId: bundle.grant_id,
-                                reportId: report.id,
-                                fileName: fileInfo.file_name || report.title || 'report',
-                                disposition: FILE_DISPOSITION.ATTACHMENT,
-                              })
-                            }
-                            disabled={isViewing || isDownloading || isDownloadingAll}
-                          >
-                            {isDownloading ? (
-                              <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
-                            ) : (
-                              <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-                            )}
-                            <span>{UI_TEXT.DOWNLOAD}</span>
-                          </button>
-                        </>
+              return (
+                <li key={report.id} className="original-report-item">
+                  <div className="original-report-meta">
+                    <div className="original-report-icon" aria-hidden="true">
+                      {fileArchived ? (
+                        <Archive size={18} strokeWidth={1.75} />
                       ) : (
-                        <span className="pill pill-muted">
-                          <Archive size={12} strokeWidth={2} aria-hidden="true" />
-                          <span>
-                            {fileArchived ? UI_TEXT.ARCHIVED_90D : UI_TEXT.FILE_UNAVAILABLE}
-                          </span>
-                        </span>
+                        <FileText size={18} strokeWidth={1.75} />
                       )}
                     </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </section>
+                    <span className="original-report-name">
+                      {formatReportDisplayTitle(report)}
+                    </span>
+                  </div>
+
+                  <div className="original-report-actions">
+                    {fileAvailable ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={() =>
+                            onFileAction({
+                              grantId: bundle.grant_id,
+                              reportId: report.id,
+                              fileName: fileInfo.file_name || report.title || 'report',
+                              disposition: FILE_DISPOSITION.INLINE,
+                            })
+                          }
+                          disabled={isViewing || isDownloading || isDownloadingAll}
+                        >
+                          {isViewing ? (
+                            <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+                          ) : (
+                            <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                          <span>{UI_TEXT.VIEW_ORIGINAL}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() =>
+                            onFileAction({
+                              grantId: bundle.grant_id,
+                              reportId: report.id,
+                              fileName: fileInfo.file_name || report.title || 'report',
+                              disposition: FILE_DISPOSITION.ATTACHMENT,
+                            })
+                          }
+                          disabled={isViewing || isDownloading || isDownloadingAll}
+                        >
+                          {isDownloading ? (
+                            <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+                          ) : (
+                            <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                          <span>{UI_TEXT.DOWNLOAD}</span>
+                        </button>
+                      </>
+                    ) : (
+                      <span className="pill pill-muted">
+                        <Archive size={12} strokeWidth={2} aria-hidden="true" />
+                        <span>
+                          {fileArchived ? UI_TEXT.ARCHIVED_90D : UI_TEXT.FILE_UNAVAILABLE}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
       {reports.length > 0 && (
-        <section className="card biomarkers-panel" aria-labelledby="biomarkers-heading">
+        <div className="biomarkers-panel" aria-labelledby="biomarkers-heading">
           <h2 id="biomarkers-heading" className="section-heading">
             {UI_TEXT.BIOMARKERS_HEADING}
           </h2>
@@ -567,8 +566,8 @@ export function SessionBundleView({
               })}
             </div>
           )}
-        </section>
+        </div>
       )}
-    </div>
+    </article>
   );
 }

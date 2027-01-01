@@ -202,31 +202,69 @@ button:disabled {
 }
 
 .collapsed-session-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
+  background: var(--bl-collapsed-surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--bl-space-4);
   text-align: left;
-  padding: var(--bl-space-5) var(--bl-space-4);
-  transition: background-color var(--bl-dur-state) var(--bl-ease-state),
-    border-color var(--bl-dur-state) var(--bl-ease-state),
+  padding: var(--bl-space-5) var(--bl-space-4) var(--bl-space-5) var(--bl-space-5);
+  transition: border-color var(--bl-dur-state) var(--bl-ease-state),
     transform var(--bl-dur-state) var(--bl-ease-state);
+}
+
+.collapsed-session-card::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  background: var(--bl-highlight-gradient);
 }
 
 @media (min-width: 640px) {
   .collapsed-session-card {
-    padding: var(--bl-space-5) var(--bl-space-6);
+    padding: var(--bl-space-5) var(--bl-space-6) var(--bl-space-5) var(--bl-space-6);
   }
 }
 
 .collapsed-session-card:hover {
-  background-color: var(--bl-surface-tint);
   border-color: var(--bl-primary);
+  transform: translateY(-1px);
+}
+
+.collapsed-session-card:hover .collapsed-chevron-badge {
+  background-color: var(--bl-primary);
+  color: var(--bl-on-primary);
 }
 
 .collapsed-session-card:active {
   transform: scale(0.99);
+}
+
+.collapsed-session-left {
+  display: flex;
+  align-items: center;
+  gap: var(--bl-space-4);
+  min-width: 0;
+}
+
+.collapsed-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--bl-radius-control);
+  background: var(--bl-highlight-gradient);
+  color: var(--bl-on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--bl-text-body);
+  font-weight: var(--bl-weight-bold);
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
 }
 
 .collapsed-session-main {
@@ -237,17 +275,11 @@ button:disabled {
 }
 
 .collapsed-session-name {
-  font-size: var(--bl-text-title);
+  font-size: 1.125rem;
   font-weight: var(--bl-weight-bold);
   letter-spacing: var(--bl-tracking-title);
   color: var(--bl-on-surface);
   overflow-wrap: break-word;
-}
-
-@media (min-width: 640px) {
-  .collapsed-session-name {
-    font-size: 1.25rem;
-  }
 }
 
 .collapsed-patient-line {
@@ -273,7 +305,20 @@ button:disabled {
   align-items: center;
   gap: var(--bl-space-3);
   flex-shrink: 0;
-  color: var(--bl-on-surface-variant);
+}
+
+.collapsed-chevron-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--bl-radius-pill);
+  background-color: var(--bl-surface-tint);
+  color: var(--bl-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--bl-dur-state) var(--bl-ease-state),
+    color var(--bl-dur-state) var(--bl-ease-state);
 }
 
 .collapsed-session-expires {
@@ -292,7 +337,12 @@ button:disabled {
 
 @media (max-width: 519px) {
   .collapsed-session-card {
-    align-items: flex-start;
+    padding: var(--bl-space-4);
+    gap: var(--bl-space-3);
+  }
+
+  .collapsed-session-left {
+    gap: var(--bl-space-3);
   }
 
   .collapsed-session-expires {
@@ -378,30 +428,46 @@ button:disabled {
   padding-inline-start: var(--bl-space-3);
 }
 
-.hero-expires {
-  text-align: left;
+.hero-collapse-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--bl-radius-pill);
+  border: 0;
+  background-color: transparent;
+  color: var(--bl-on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color var(--bl-dur-state) var(--bl-ease-state),
+    transform var(--bl-dur-state) var(--bl-ease-state);
 }
 
-@media (min-width: 640px) {
-  .hero-expires {
-    text-align: right;
-  }
+.hero-collapse-btn:hover {
+  background-color: var(--bl-hero-btn-bg-hover);
+}
+
+.hero-collapse-btn:active {
+  transform: scale(0.96);
+}
+
+.hero-collapse-btn:focus-visible {
+  outline: 2px solid var(--bl-on-primary);
+  outline-offset: 2px;
 }
 
 .hero-actions-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--bl-space-3);
   flex-wrap: wrap;
-  padding-top: var(--bl-space-4);
-  border-top: 1px solid var(--bl-hero-pill-border);
 }
 
-.hero-status-slot {
+.hero-meta-left {
   display: flex;
   align-items: center;
-  gap: var(--bl-space-2);
+  gap: var(--bl-space-3);
   flex-wrap: wrap;
 }
 
@@ -556,9 +622,17 @@ button:disabled {
 }
 
 .biomarkers-panel {
+  border-top: 1px solid var(--bl-outline-variant);
+  padding: var(--bl-space-5) var(--bl-space-4);
   display: flex;
   flex-direction: column;
   gap: var(--bl-space-4);
+}
+
+@media (min-width: 640px) {
+  .biomarkers-panel {
+    padding: var(--bl-space-6);
+  }
 }
 
 .biomarker-groups {

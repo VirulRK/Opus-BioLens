@@ -152,3 +152,42 @@ export function extractFileNameFromDisposition(headerValue, fallbackName) {
   if (asciiMatch?.[1]) return asciiMatch[1].trim();
   return fallbackName;
 }
+
+const MIME_EXTENSION_MAP = {
+  'application/pdf': '.pdf',
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/webp': '.webp',
+};
+
+export function formatReportDisplayTitle(report) {
+  const baseTitle = report?.title || UI_TEXT.ORIGINAL_DOCUMENT;
+  const fileInfo = report?.original_file || {};
+  let ext = '';
+
+  if (typeof fileInfo.file_name === 'string') {
+    const match = fileInfo.file_name.trim().match(/(\.[a-zA-Z0-9]{1,8})$/);
+    if (match?.[1]) {
+      ext = match[1].toLowerCase();
+    }
+  }
+
+  if (!ext && typeof fileInfo.content_type === 'string') {
+    const mime = fileInfo.content_type.split(';')[0].trim().toLowerCase();
+    ext = MIME_EXTENSION_MAP[mime] || '';
+  }
+
+  if (!ext) return baseTitle;
+  if (baseTitle.toLowerCase().endsWith(ext)) return baseTitle;
+  return `${baseTitle}${ext}`;
+}
+
+export function getPatientInitials(fullName) {
+  const words = String(fullName || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'P';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
+}

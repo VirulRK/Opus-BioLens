@@ -41,6 +41,7 @@
   --bl-hero-btn-bg: rgba(255, 255, 255, 0.12);
   --bl-hero-btn-bg-hover: rgba(255, 255, 255, 0.2);
   --bl-hero-text-muted: rgba(255, 255, 255, 0.84);
+  --bl-collapsed-surface: linear-gradient(135deg, #ffffff 0%, #f5f9f6 100%);
 
   /* Semantic Status (STRICTLY NO amber/warning/yellow) */
   --bl-success: #065f46;
