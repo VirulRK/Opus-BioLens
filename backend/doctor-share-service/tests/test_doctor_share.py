@@ -317,6 +317,7 @@ def test_create_pass_hashes_only_and_validates_inputs(env):
     raw_code = data["access_code"]
     grant_id = data["grant"]["id"]
 
+    assert re.fullmatch(r"[A-Za-z0-9]{32}", raw_token)
     assert re.fullmatch(r"[A-Z0-9]{4}-[A-Z0-9]{4}", raw_code)
     assert all(ch in ACCESS_CODE_CHARSET for ch in raw_code.replace("-", ""))
     assert data["share_url"] == f"http://portal.test/dr/{raw_token}"

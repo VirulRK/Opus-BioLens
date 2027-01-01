@@ -20,7 +20,8 @@ from app.constants import (
     MAX_VERIFY_ATTEMPTS,
     MIN_DURATION_HOURS,
     OTP_GRACE_MINUTES,
-    URL_TOKEN_BYTES,
+    SHARE_TOKEN_CHARSET,
+    SHARE_TOKEN_LENGTH,
     VERIFY_WINDOW_MINUTES,
     ErrorCode,
 )
@@ -30,8 +31,8 @@ from app.schemas import DurationConfig
 
 
 def generate_share_token() -> str:
-    """Generate a high-entropy URL-safe share token."""
-    return secrets.token_urlsafe(URL_TOKEN_BYTES)
+    """Generate a high-entropy 32-character alphanumeric share token."""
+    return "".join(secrets.choice(SHARE_TOKEN_CHARSET) for _ in range(SHARE_TOKEN_LENGTH))
 
 
 def generate_access_code() -> str:

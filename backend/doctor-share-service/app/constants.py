@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from enum import Enum
+import string
 
 SERVICE_NAME = "doctor-share-service"
 API_VERSION = "1.0.0"
@@ -19,7 +20,8 @@ BLOB_RETENTION_DAYS = 90
 ACCESS_CODE_LENGTH = 8
 ACCESS_CODE_GROUP_SIZE = 4
 ACCESS_CODE_CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-URL_TOKEN_BYTES = 24
+SHARE_TOKEN_CHARSET = string.ascii_letters + string.digits
+SHARE_TOKEN_LENGTH = 32
 SHARE_PATH_PREFIX = "/dr/"
 SHORT_PATH_PREFIX = "/dr/"
 
