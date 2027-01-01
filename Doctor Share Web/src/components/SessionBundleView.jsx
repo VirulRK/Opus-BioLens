@@ -98,8 +98,11 @@ export function SessionBundleView({
   ].filter(Boolean);
 
   const renderRemoveControls = (onHero = false) => {
-    const cancelClass = onHero ? 'btn btn-hero-light' : 'btn btn-secondary';
-    const removeClass = onHero ? 'btn btn-hero-danger' : 'btn btn-danger-outline';
+    const cancelClass = onHero ? 'btn btn-hero-ghost' : 'btn btn-secondary';
+    const removeClass = onHero ? 'btn btn-hero-ghost' : 'btn btn-danger-outline';
+    const confirmClass = onHero
+      ? 'btn btn-danger-solid btn-compact'
+      : 'btn btn-danger-solid';
 
     return confirmingRemove ? (
       <>
@@ -113,7 +116,7 @@ export function SessionBundleView({
         </button>
         <button
           type="button"
-          className="btn btn-danger-solid"
+          className={confirmClass}
           onClick={() => onRemoveSession(bundle)}
           disabled={isRemoving}
         >
@@ -132,7 +135,7 @@ export function SessionBundleView({
         onClick={() => setConfirmingRemove(true)}
         disabled={isRemoving}
       >
-        <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+        <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
         <span>{UI_TEXT.REMOVE_SESSION}</span>
       </button>
     );
@@ -328,10 +331,10 @@ export function SessionBundleView({
               {canExtend && (
                 <button
                   type="button"
-                  className="btn btn-hero-light"
+                  className="btn btn-hero-ghost"
                   onClick={onOpenExtendModal}
                 >
-                  <Clock size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <Clock size={14} strokeWidth={1.75} aria-hidden="true" />
                   <span>{UI_TEXT.REQUEST_MORE_TIME}</span>
                 </button>
               )}
@@ -342,17 +345,17 @@ export function SessionBundleView({
 
         <div className="original-reports-panel">
           <div className="original-reports-header">
-            <h2>{UI_TEXT.ORIGINAL_REPORTS_HEADING}</h2>
+            <h2 className="section-heading">{UI_TEXT.ORIGINAL_REPORTS_HEADING}</h2>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-quiet"
               onClick={() => onDownloadAll(bundle)}
               disabled={availableFilesCount === 0 || isDownloadingAll}
             >
               {isDownloadingAll ? (
-                <Loader2 size={16} strokeWidth={2} className="spinner" aria-hidden="true" />
+                <Loader2 size={14} strokeWidth={2} className="spinner" aria-hidden="true" />
               ) : (
-                <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+                <Download size={14} strokeWidth={1.75} aria-hidden="true" />
               )}
               <span>{UI_TEXT.DOWNLOAD_ALL}</span>
             </button>
@@ -381,16 +384,9 @@ export function SessionBundleView({
                           <FileText size={18} strokeWidth={1.75} />
                         )}
                       </div>
-                      <div className="original-report-text">
-                        <span className="original-report-name">
-                          {report.title || UI_TEXT.ORIGINAL_DOCUMENT}
-                        </span>
-                        {fileInfo.file_name && (
-                          <span className="original-report-filename">
-                            {fileInfo.file_name}
-                          </span>
-                        )}
-                      </div>
+                      <span className="original-report-name">
+                        {report.title || UI_TEXT.ORIGINAL_DOCUMENT}
+                      </span>
                     </div>
 
                     <div className="original-report-actions">
@@ -456,7 +452,9 @@ export function SessionBundleView({
 
       {reports.length > 0 && (
         <section className="card biomarkers-panel" aria-labelledby="biomarkers-heading">
-          <h2 id="biomarkers-heading">{UI_TEXT.BIOMARKERS_HEADING}</h2>
+          <h2 id="biomarkers-heading" className="section-heading">
+            {UI_TEXT.BIOMARKERS_HEADING}
+          </h2>
 
           {!hasAnyBiomarkers ? (
             <p className="panel-empty-text">{UI_TEXT.NO_BIOMARKERS}</p>

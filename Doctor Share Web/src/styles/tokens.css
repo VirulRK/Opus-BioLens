@@ -38,6 +38,8 @@
 
   /* Hero Gradient Foreground Tokens */
   --bl-hero-pill-border: rgba(255, 255, 255, 0.28);
+  --bl-hero-btn-bg: rgba(255, 255, 255, 0.12);
+  --bl-hero-btn-bg-hover: rgba(255, 255, 255, 0.2);
   --bl-hero-text-muted: rgba(255, 255, 255, 0.84);
 
   /* Semantic Status (STRICTLY NO amber/warning/yellow) */

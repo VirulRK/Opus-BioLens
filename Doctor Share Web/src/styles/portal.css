@@ -348,26 +348,55 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-.btn-hero-light {
-  background-color: var(--bl-surface);
-  color: var(--bl-primary);
-  border-color: var(--bl-surface);
+.btn-hero-ghost {
+  background-color: var(--bl-hero-btn-bg);
+  color: var(--bl-on-primary);
+  border-color: var(--bl-hero-pill-border);
+  min-height: 36px;
+  padding: 0 var(--bl-space-3);
+  font-size: 0.8125rem;
+  font-weight: var(--bl-weight-semibold);
 }
 
-.btn-hero-light:hover:not(:disabled) {
-  background-color: var(--bl-surface-tint);
-  border-color: var(--bl-surface-tint);
+.btn-hero-ghost:hover:not(:disabled) {
+  background-color: var(--bl-hero-btn-bg-hover);
+  border-color: var(--bl-hero-pill-border);
 }
 
-.btn-hero-danger {
-  background-color: var(--bl-error-container);
-  color: var(--bl-error);
-  border-color: var(--bl-error-container);
+.btn-compact {
+  min-height: 36px;
+  padding: 0 var(--bl-space-3);
+  font-size: 0.8125rem;
 }
 
-.btn-hero-danger:hover:not(:disabled) {
-  background-color: var(--bl-surface);
-  border-color: var(--bl-error);
+.btn-quiet {
+  background-color: transparent;
+  color: var(--bl-on-surface-variant);
+  border-color: var(--bl-outline-variant);
+  min-height: 36px;
+  padding: 0 var(--bl-space-3);
+  font-size: 0.8125rem;
+  font-weight: var(--bl-weight-semibold);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  background-color: var(--bl-secondary-container);
+  color: var(--bl-on-surface);
+  border-color: var(--bl-outline-variant);
+}
+
+.btn-quiet:disabled {
+  background-color: var(--bl-bg);
+  color: var(--bl-on-surface-variant);
+  border-color: var(--bl-outline-variant);
+  cursor: not-allowed;
+}
+
+.section-heading {
+  font-size: var(--bl-text-headline);
+  font-weight: var(--bl-weight-bold);
+  letter-spacing: -0.35px;
+  line-height: 1.2;
 }
 
 .pill-hero-status {
@@ -439,13 +468,6 @@ button:disabled {
   flex-shrink: 0;
 }
 
-.original-report-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
 .original-report-name {
   font-size: var(--bl-text-title);
   font-weight: var(--bl-weight-bold);
@@ -453,15 +475,6 @@ button:disabled {
   color: var(--bl-on-surface);
   line-height: 1.25;
   overflow-wrap: break-word;
-}
-
-.original-report-filename {
-  font-size: var(--bl-text-label-sm);
-  font-weight: var(--bl-weight-semibold);
-  color: var(--bl-on-surface-variant);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .original-report-actions {
@@ -877,17 +890,11 @@ button:disabled {
   min-width: 0;
 }
 
-/* Biomarkers Grid */
+/* Biomarkers Grid (2-col on ALL viewports including 390px mobile) */
 .biomarker-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--bl-space-3);
-}
-
-@media (min-width: 640px) {
-  .biomarker-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .bm-tile {
@@ -1010,6 +1017,36 @@ button:disabled {
   font-weight: var(--bl-weight-semibold);
   color: var(--bl-on-surface);
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 519px) {
+  .bm-tile-header {
+    padding: var(--bl-space-2) var(--bl-space-3);
+    gap: var(--bl-space-1);
+    flex-wrap: wrap;
+  }
+
+  .bm-tile-name {
+    font-size: 0.8125rem;
+  }
+
+  .bm-tile-body {
+    padding: var(--bl-space-3);
+    gap: var(--bl-space-2);
+  }
+
+  .bm-metric-row {
+    flex-wrap: wrap;
+    gap: var(--bl-space-1);
+  }
+
+  .bm-metric-value {
+    font-size: 1.375rem;
+  }
+
+  .bm-range-row {
+    flex-wrap: wrap;
+  }
 }
 
 /* Clinical Sage Active-Zone Pill Range Bar with White Vertical Marker */
