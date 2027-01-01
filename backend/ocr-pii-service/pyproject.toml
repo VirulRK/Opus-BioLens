@@ -2,32 +2,31 @@
 pythonpath = ["."]
 testpaths = ["tests"]
 
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
 extraPaths = ["."]
-typeCheckingMode = "off"
+typeCheckingMode = "basic"
 
 [tool.basedpyright]
 venvPath = "."
 venv = ".venv"
 extraPaths = ["."]
-typeCheckingMode = "off"
+typeCheckingMode = "basic"
 
 [tool.pylint.main]
 extension-pkg-allow-list = ["cv2", "pymupdf"]
-init-hook = "import os, sys; sys.path.insert(0, os.path.abspath('Backend/ocr-pii-service') if os.path.isdir('Backend/ocr-pii-service') else os.path.abspath('.'))"
 
 [tool.pylint.typecheck]
 generated-members = ["cv2.*", "pymupdf.*"]
 
 [tool.pylint.format]
-max-line-length = 260
-
-[tool.pylint."messages control"]
-disable = [
-    "missing-module-docstring",
-    "missing-class-docstring",
-    "missing-function-docstring",
-    "broad-exception-caught",
-]
+max-line-length = 120
