@@ -61,6 +61,20 @@ def _compute_age_bracket(profile: dict[str, Any], now: datetime) -> str | None:
     return f"{lower}-{lower + 9}"
 
 
+def _format_weight(profile: dict[str, Any]) -> str | None:
+    raw = profile.get("weight_kg")
+    if raw is None:
+        raw = profile.get("weight")
+    if raw is None:
+        return None
+    if isinstance(raw, bool):
+        return None
+    if isinstance(raw, (int, float)):
+        return f"{raw:g} kg"
+    text = str(raw).strip()
+    return text or None
+
+
 def resolve_patient_summary(
     db: DatabaseManager,
     profile_id: str,
@@ -68,7 +82,25 @@ def resolve_patient_summary(
 ) -> dict[str, Any]:
     """Build portal-safe patient summary without email, password, NIC, phone, or exact DOB."""
     current = now or utc_now()
-    profile = db.col(COL_PROFILES).find_one({"_id": profile_id}) or {}
+    profile = (
+        db.col(COL_PROFILES).find_one(
+            {"_id": profile_id},
+            {
+                "full_name": 1,
+                "display_name": 1,
+                "name": 1,
+                "user_id": 1,
+                "owner_user_id": 1,
+                "gender": 1,
+                "age_bracket": 1,
+                "birth_year": 1,
+                "blood_type": 1,
+                "weight_kg": 1,
+                "weight": 1,
+            },
+        )
+        or {}
+    )
 
     full_name = profile.get("full_name") or profile.get("display_name") or profile.get("name")
     if not full_name:
@@ -83,6 +115,7 @@ def resolve_patient_summary(
         "gender": profile.get("gender"),
         "age_bracket": _compute_age_bracket(profile, current),
         "blood_type": profile.get("blood_type"),
+        "weight": _format_weight(profile),
     }
 
 

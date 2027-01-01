@@ -399,6 +399,7 @@ class DatabaseManager:
                 "gender": "Male",
                 "age_bracket": "30-39",
                 "blood_type": "O+",
+                "weight_kg": 68,
                 "created_at": now_iso,
             }
         )

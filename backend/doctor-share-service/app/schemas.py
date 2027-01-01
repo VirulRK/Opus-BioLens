@@ -193,6 +193,7 @@ class PortalPatientOut(BaseModel):
     gender: str | None = None
     age_bracket: str | None = None
     blood_type: str | None = None
+    weight: str | None = None
 
 
 class PortalOriginalFileOut(BaseModel):

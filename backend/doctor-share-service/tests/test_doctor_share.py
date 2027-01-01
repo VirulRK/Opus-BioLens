@@ -73,6 +73,7 @@ def _seed_db(test_db: DatabaseManager, now: datetime) -> None:
             "gender": "Male",
             "age_bracket": "30-39",
             "blood_type": "A+",
+            "weight_kg": 68,
             "created_at": now_iso,
         }
     )
@@ -405,6 +406,7 @@ def test_grace_window_two_devices_then_otp_and_rate_limit(env):
     bundle = d1.json()["bundle"]
     assert bundle["status"] == "active"
     assert bundle["patient"]["full_name"] == "Kamal Silva"
+    assert bundle["patient"]["weight"] == "68 kg"
     # Rule 3 & PII guard: zero AI/OCR/private user fields leaked.
     raw_text = d1.text
     for forbidden in ("SECRET_AI_ANALYSIS", "SECRET_OCR_SNAPSHOT", "kamal@secret.example", "$2b$12", "199012345678", "+94771234567", "1990-05-14"):
