@@ -861,6 +861,16 @@ button:disabled {
   border-color: var(--bl-outline-variant);
 }
 
+.pill-count {
+  height: 20px;
+  min-height: 20px;
+  padding: 0 var(--bl-space-2);
+  gap: var(--bl-space-1);
+  font-size: 11px;
+  font-weight: var(--bl-weight-semibold);
+  line-height: 1;
+}
+
 .pill-success {
   background-color: var(--bl-success-container);
   color: var(--bl-on-success-container);

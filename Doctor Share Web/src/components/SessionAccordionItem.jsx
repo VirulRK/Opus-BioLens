@@ -129,7 +129,7 @@ export function SessionAccordionItem({
         <div className="collapsed-session-main">
           <div className="collapsed-session-name-row">
             <span className="collapsed-session-name">{patientTitle}</span>
-            <span className="pill pill-brand tabular">
+            <span className="pill pill-brand pill-count tabular">
               {UI_TEXT.REPORTS_COUNT(reportsCount)}
             </span>
           </div>
