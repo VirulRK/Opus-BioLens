@@ -113,7 +113,7 @@ export function QrScannerSection({ isModalOpen, disabled = false, onScan }) {
     ctx.drawImage(videoEl, 0, 0, width, height);
     const imageData = ctx.getImageData(0, 0, width, height);
     const result = jsQR(imageData.data, width, height, {
-      inversionAttempts: 'dontInvert',
+      inversionAttempts: 'attemptBoth',
     });
     return typeof result?.data === 'string' ? result.data.trim() : '';
   }, []);
@@ -176,22 +176,35 @@ export function QrScannerSection({ isModalOpen, disabled = false, onScan }) {
     streamRef.current = stream;
     detectorRef.current = createBarcodeDetector();
     setStatus('scanning');
-
-    const videoEl = videoRef.current;
-    if (videoEl) {
-      videoEl.srcObject = stream;
-      try {
-        await videoEl.play();
-      } catch {
-        stopCamera();
-        setErrorMessage(UI_TEXT.CAMERA_UNAVAILABLE);
-        return;
-      }
-      if (activeRef.current) {
-        startScanLoop();
-      }
-    }
   };
+
+  useEffect(() => {
+    if (status !== 'scanning' || !streamRef.current || !videoRef.current) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const videoEl = videoRef.current;
+    videoEl.srcObject = streamRef.current;
+
+    videoEl
+      .play()
+      .then(() => {
+        if (!cancelled && activeRef.current) {
+          startScanLoop();
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          stopCamera();
+          setErrorMessage(UI_TEXT.CAMERA_UNAVAILABLE);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [status, startScanLoop, stopCamera]);
 
   const isActive = status === 'starting' || status === 'scanning';
 

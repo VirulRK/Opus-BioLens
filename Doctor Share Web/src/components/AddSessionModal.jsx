@@ -44,18 +44,7 @@ export function AddSessionModal({
     const previousFocus = document.activeElement;
     linkInputRef.current?.focus();
 
-    const handleQrScan = (decodedValue) => {
-    const scannedToken = extractTokenFromInput(decodedValue);
-    if (!scannedToken) return false;
-    setLinkValue(decodedValue);
-    onSubmit({
-      token: scannedToken,
-      accessCode: normalizedCode || null,
-    });
-    return true;
-  };
-
-  return () => {
+    return () => {
       if (previousFocus instanceof HTMLElement) {
         previousFocus.focus();
       }
@@ -87,18 +76,7 @@ export function AddSessionModal({
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    const handleQrScan = (decodedValue) => {
-    const scannedToken = extractTokenFromInput(decodedValue);
-    if (!scannedToken) return false;
-    setLinkValue(decodedValue);
-    onSubmit({
-      token: scannedToken,
-      accessCode: normalizedCode || null,
-    });
-    return true;
-  };
-
-  return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
   useEffect(() => {
