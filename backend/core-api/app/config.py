@@ -51,6 +51,20 @@ class Settings:
     jwt_secret: str = field(default_factory=lambda: os.getenv("JWT_SECRET", "").strip())
     jwt_algorithm: str = field(default_factory=lambda: os.getenv("JWT_ALGORITHM", "HS256").strip())
     jwt_expire_minutes: int = field(default_factory=lambda: _parse_int("JWT_EXPIRE_MINUTES", 60))
+    max_failed_login_attempts: int = field(
+        default_factory=lambda: _parse_int("MAX_FAILED_LOGIN_ATTEMPTS", 5)
+    )
+    ai_provider: str = field(
+        default_factory=lambda: os.getenv("AI_PROVIDER", "mock").strip().lower()
+    )
+    ai_api_key: str = field(default_factory=lambda: os.getenv("AI_API_KEY", "").strip())
+    ai_model: str = field(default_factory=lambda: os.getenv("AI_MODEL", "").strip())
+    azure_openai_endpoint: str = field(
+        default_factory=lambda: os.getenv("AZURE_OPENAI_ENDPOINT", "").strip()
+    )
+    azure_openai_api_version: str = field(
+        default_factory=lambda: os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21").strip()
+    )
     allowed_origins: list[str] = field(
         default_factory=lambda: [
             origin.strip()
